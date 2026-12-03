@@ -14,7 +14,10 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization.pkcs12 import load_key_and_certificates
 
-ORIGIN = 'https://modmate-australia.jaymonengineering.chatgpt.site'
+ALLOWED_ORIGINS = {
+    'https://modmate-australia.jaymonengineering.chatgpt.site',
+    'https://shopthebuild-frontend.onrender.com',
+}
 ENDPOINT = 'https://robot.uat.motorweb.com.au/b2b/autodescription/generate/xml/1.1'
 # Limit the public UAT interface to the examples supplied by MotorWeb.
 TEST_VEHICLES = {
@@ -58,8 +61,10 @@ def lookup(query):
         for v in root.findall('vehicle')]
 
 def application(env, start):
+    request_origin = env.get('HTTP_ORIGIN', '')
+    allow_origin = request_origin if request_origin in ALLOWED_ORIGINS else 'https://modmate-australia.jaymonengineering.chatgpt.site'
     headers = [('Content-Type','application/json'), ('Cache-Control','no-store'),
-               ('Access-Control-Allow-Origin',ORIGIN), ('Vary','Origin')]
+               ('Access-Control-Allow-Origin', allow_origin), ('Vary','Origin')]
     def reply(status, value):
         start(status, headers)
         return [json.dumps(value).encode()]
