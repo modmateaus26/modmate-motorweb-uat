@@ -17,6 +17,8 @@ from cryptography.hazmat.primitives.serialization.pkcs12 import load_key_and_cer
 ALLOWED_ORIGINS = {
     'https://modmate-australia.jaymonengineering.chatgpt.site',
     'https://shopthebuild-frontend.onrender.com',
+    'https://shopthebuild.online',
+    'https://www.shopthebuild.online',
 }
 ENDPOINT = 'https://robot.uat.motorweb.com.au/b2b/autodescription/generate/xml/1.1'
 # Limit the public UAT interface to the examples supplied by MotorWeb.
