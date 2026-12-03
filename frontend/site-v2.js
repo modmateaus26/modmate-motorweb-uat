@@ -1,0 +1,304 @@
+/* ModMate site-v2: mobile menu, workshop directory, contact + workshop apply submit.
+   Do not point FORM_ENDPOINT at a live service until Shannon confirms. */
+
+const FORM_ENDPOINT = '';
+const FORM_MAILTO = 'modmate.aus@gmail.com';
+
+// To preview fictional sample listings, change this to 'workshops.sample.json'.
+// Never use the invitation list in melbourne_workshops.csv as live data.
+const WORKSHOPS_DATA_URL = 'workshops.json';
+
+(function mobileMenu(){
+  const toggle = document.getElementById('menuToggle');
+  const nav = document.getElementById('site-nav');
+  if(!toggle || !nav) return;
+
+  const mq = window.matchMedia('(max-width: 850px)');
+
+  function isOpen(){ return toggle.getAttribute('aria-expanded') === 'true'; }
+
+  function setOpen(open){
+    if(!mq.matches){
+      toggle.setAttribute('aria-expanded','false');
+      toggle.setAttribute('aria-label','Open menu');
+      nav.classList.remove('is-open');
+      document.body.classList.remove('menu-open');
+      return;
+    }
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    nav.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+    if(open){
+      const first = nav.querySelector('a');
+      if(first) first.focus();
+    }else{
+      toggle.focus();
+    }
+  }
+
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+  nav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => { if(mq.matches) setOpen(false); });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(!mq.matches || !isOpen()) return;
+    if(e.key === 'Escape'){
+      e.preventDefault();
+      setOpen(false);
+      return;
+    }
+    if(e.key !== 'Tab') return;
+    const focusable = [toggle, ...nav.querySelectorAll('a')];
+    const i = focusable.indexOf(document.activeElement);
+    if(e.shiftKey){
+      if(i <= 0){ e.preventDefault(); focusable[focusable.length-1].focus(); }
+    }else if(i === focusable.length-1){
+      e.preventDefault();
+      focusable[0].focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if(!mq.matches || !isOpen()) return;
+    if(!nav.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      setOpen(false);
+    }
+  });
+
+  const onBreak = () => setOpen(false);
+  if(mq.addEventListener) mq.addEventListener('change', onBreak);
+  else mq.addListener(onBreak);
+})();
+
+(function workshopDirectory(){
+  const root = document.getElementById('workshopDirectory');
+  if(!root) return;
+
+  const filters = document.getElementById('directoryFilters');
+  const suburbInput = document.getElementById('directorySuburb');
+  const specialtyInput = document.getElementById('directorySpecialty');
+  const banner = document.getElementById('directoryBanner');
+  const placeholder = document.getElementById('directoryPlaceholder');
+  const results = document.getElementById('directoryResults');
+  const empty = document.getElementById('directoryEmpty');
+
+  let workshops = [];
+  let mode = 'placeholder';
+
+  function textOf(w){
+    return [w.name, w.suburb, w.state, w.postcode, w.specialty, w.summary].join(' ').toLowerCase();
+  }
+
+  function applyFilters(){
+    if(mode === 'placeholder') return;
+    const suburb = (suburbInput.value || '').trim().toLowerCase();
+    const specialty = (specialtyInput.value || '').trim().toLowerCase();
+    const matched = workshops.filter(w => {
+      const suburbHay = `${w.suburb || ''} ${w.state || ''} ${w.postcode || ''}`.toLowerCase();
+      const specHay = (w.specialty || '').toLowerCase();
+      const suburbOk = !suburb || suburbHay.includes(suburb) || textOf(w).includes(suburb);
+      const specOk = !specialty || specHay === specialty;
+      return suburbOk && specOk;
+    });
+    results.replaceChildren();
+    matched.forEach(w => {
+      const li = document.createElement('li');
+      li.className = 'directory-card';
+      const loc = [w.suburb, w.state, w.postcode].filter(Boolean).join(' ');
+      li.innerHTML = `<h3></h3><p class="directory-meta"></p><p class="directory-summary"></p>`;
+      li.querySelector('h3').textContent = w.name || 'Workshop';
+      li.querySelector('.directory-meta').textContent = [loc, w.specialty].filter(Boolean).join(' · ');
+      li.querySelector('.directory-summary').textContent = w.summary || '';
+      results.appendChild(li);
+    });
+    results.hidden = matched.length === 0;
+    empty.hidden = matched.length !== 0;
+    placeholder.hidden = true;
+    filters.hidden = false;
+  }
+
+  function showPlaceholder(){
+    mode = 'placeholder';
+    placeholder.hidden = false;
+    filters.hidden = true;
+    results.hidden = true;
+    empty.hidden = true;
+    banner.hidden = true;
+  }
+
+  function showListings(data){
+    workshops = Array.isArray(data.workshops) ? data.workshops : [];
+    if(!workshops.length){ showPlaceholder(); return; }
+    mode = data.status === 'sample' ? 'sample' : 'live';
+    placeholder.hidden = true;
+    filters.hidden = false;
+    if(mode === 'sample'){
+      banner.hidden = false;
+      banner.textContent = 'Showing sample listings for demonstration — these are not real workshops.';
+    }else{
+      banner.hidden = true;
+    }
+    applyFilters();
+  }
+
+  fetch(WORKSHOPS_DATA_URL, { cache: 'no-store' })
+    .then(r => { if(!r.ok) throw new Error('Directory data unavailable'); return r.json(); })
+    .then(showListings)
+    .catch(() => showPlaceholder());
+
+  suburbInput.addEventListener('input', applyFilters);
+  specialtyInput.addEventListener('change', applyFilters);
+})();
+
+function setFieldError(input, errorEl, message){
+  if(!input) return;
+  if(message){
+    input.setAttribute('aria-invalid','true');
+    if(errorEl){
+      errorEl.hidden = false;
+      errorEl.textContent = message;
+      input.setAttribute('aria-describedby', errorEl.id);
+    }
+  }else{
+    input.removeAttribute('aria-invalid');
+    if(errorEl){
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+    }
+  }
+}
+
+function isValidEmail(value){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function openMailto(subject, body){
+  const url = `mailto:${FORM_MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function setStatus(el, type, text){
+  if(!el) return;
+  el.classList.remove('is-success','is-error');
+  if(type) el.classList.add(type === 'success' ? 'is-success' : 'is-error');
+  el.textContent = text;
+}
+
+async function submitPayload({ payload, subject, body, statusEl, honeypotFilled }){
+  if(honeypotFilled){
+    setStatus(statusEl, 'success', 'Thanks — your message has been prepared.');
+    return { ok: true, skipped: true };
+  }
+  if(FORM_ENDPOINT){
+    try{
+      const response = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if(!response.ok) throw new Error('Request failed');
+      setStatus(statusEl, 'success', 'Thanks — your message has been sent. We will reply by email.');
+      return { ok: true };
+    }catch(err){
+      setStatus(statusEl, 'error', 'We could not send that just now. Please email modmate.aus@gmail.com or try again.');
+      return { ok: false };
+    }
+  }
+  openMailto(subject, body);
+  setStatus(statusEl, 'success', 'Your email app will open with the message. Review it, then press Send. If it does not open, email modmate.aus@gmail.com.');
+  return { ok: true, mailto: true };
+}
+
+(function contactForm(){
+  const form = document.getElementById('contactForm');
+  if(!form) return;
+  const nameInput = document.getElementById('contactName');
+  const emailInput = document.getElementById('contactEmail');
+  const typeInput = document.getElementById('contactType');
+  const messageInput = document.getElementById('contactMessage');
+  const honey = document.getElementById('contactCompany');
+  const statusEl = document.getElementById('contactStatus');
+  const nameError = document.getElementById('contactNameError');
+  const emailError = document.getElementById('contactEmailError');
+  const messageError = document.getElementById('contactMessageError');
+
+  function validate(){
+    let ok = true;
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const message = messageInput.value.trim();
+    if(!name){ setFieldError(nameInput, nameError, 'Please enter your name.'); ok = false; }
+    else setFieldError(nameInput, nameError, '');
+    if(!email){ setFieldError(emailInput, emailError, 'Please enter your email address.'); ok = false; }
+    else if(!isValidEmail(email)){ setFieldError(emailInput, emailError, 'Please enter a valid email address.'); ok = false; }
+    else setFieldError(emailInput, emailError, '');
+    if(!message){ setFieldError(messageInput, messageError, 'Please enter a message.'); ok = false; }
+    else setFieldError(messageInput, messageError, '');
+    if(!ok) setStatus(statusEl, 'error', 'Please fix the highlighted fields and try again.');
+    else setStatus(statusEl, '', '');
+    return ok;
+  }
+
+  [nameInput, emailInput, messageInput].forEach(input => {
+    input.addEventListener('input', () => {
+      if(input.getAttribute('aria-invalid') === 'true') validate();
+    });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if(!validate()){
+      const first = form.querySelector('[aria-invalid="true"]');
+      if(first) first.focus();
+      return;
+    }
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const enquiryType = typeInput.value;
+    const message = messageInput.value.trim();
+    const payload = { source: 'modmate-contact', name, email, enquiryType, message, sentAt: new Date().toISOString() };
+    const typeLabel = enquiryType ? ` (${enquiryType})` : '';
+    const subject = `ModMate enquiry${typeLabel} — ${name}`;
+    const body = `CONTACT FORM\n\nName: ${name}\nEmail: ${email}\nEnquiry type: ${enquiryType || 'Not specified'}\n\nMessage:\n${message}\n`;
+    const result = await submitPayload({
+      payload, subject, body, statusEl,
+      honeypotFilled: !!(honey && honey.value.trim())
+    });
+    if(result.ok) form.reset();
+  });
+})();
+
+(function workshopApplication(){
+  const form = document.getElementById('workshopApplication');
+  if(!form) return;
+  const statusEl = document.getElementById('applicationStatus');
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if(!form.reportValidity()) return;
+    const values = {
+      plan: document.getElementById('listingPlan').value,
+      business: document.getElementById('listingBusiness').value.trim(),
+      contact: document.getElementById('listingContact').value.trim(),
+      email: document.getElementById('listingEmail').value.trim(),
+      phone: document.getElementById('listingPhone').value.trim(),
+      location: document.getElementById('listingLocation').value.trim(),
+      website: document.getElementById('listingWebsite').value.trim() || 'Not supplied',
+      specialty: document.getElementById('listingSpecialty').value,
+      details: document.getElementById('listingDetails').value.trim()
+    };
+    const payload = { source: 'modmate-workshop-application', ...values, sentAt: new Date().toISOString() };
+    const subject = `ModMate workshop application — ${values.business}`;
+    const body = `WORKSHOP LISTING APPLICATION\n\nPreferred plan: ${values.plan}\nWorkshop: ${values.business}\nContact: ${values.contact}\nEmail: ${values.email}\nPhone: ${values.phone}\nLocation: ${values.location}\nWebsite/social: ${values.website}\nSpecialty: ${values.specialty}\n\nVehicles and services:\n${values.details}\n\nI confirm these details are accurate and I am authorised to submit this workshop.`;
+    const result = await submitPayload({ payload, subject, body, statusEl, honeypotFilled: false });
+    if(result.ok && !result.mailto) form.reset();
+  };
+})();
