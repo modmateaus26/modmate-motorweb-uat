@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="commission-factory-verification" content="a8dcc88a6d534359819592212bf9a743">
+  <meta name="description" content="Plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <title>ModMate Australia — Performance &amp; Build Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mod-links.css">
+  <link rel="stylesheet" href="workshops.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site-v2.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="ModMate Australia home"><span class="brand-mark">M</span><span>MODMATE <b>AU</b></span></a>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
+    <nav id="site-nav"><a href="#finder">Performance planner</a><a href="#guides">Build guides</a><a href="#workshops">Workshops</a><a href="#list-workshop">List your workshop</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main id="top">
+    <section class="finder-shell" id="finder">
+      <div class="intro">
+        <p class="eyebrow">AUSTRALIAN CAR MOD PLANNER</p>
+        <h1>Your car.<br><span>Your build.</span></h1>
+        <p class="lede">Find the right upgrades, see realistic power gains and price the complete build before buying a part.</p>
+        <div class="hero-stats"><div><strong id="vehicleCount">350+</strong><span>Model and year groups</span></div><div><strong>AUD</strong><span>Indicative price ranges</span></div><div><strong>3</strong><span>Upgrade categories</span></div></div>
+        <div class="trust-row"><span>Estimated gains</span><span>Parts search links</span><span>Road-use reminders</span></div>
+      </div>
+
+      <form class="vehicle-card" id="vehicleForm">
+        <div class="card-head"><span class="step">01</span><div><h2>Find your car</h2><p>Choose a listed car, or enter any make, model and year below.</p></div></div>
+        <div class="finder-tabs" role="tablist" aria-label="Choose how to find your car"><button type="button" class="finder-tab active" data-finder-tab="manual" aria-selected="true">Make &amp; model</button><button type="button" class="finder-tab" data-finder-tab="rego" aria-selected="false">Check rego</button></div>
+        <div class="rego-panel hidden" id="regoPanel">
+          <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
+          <button type="button" class="rego-submit" id="regoLookup">OPEN OFFICIAL REGO CHECK <span>↗</span></button>
+          <p class="rego-status" id="regoStatus" aria-live="polite">This opens your state’s registration website. ModMate cannot identify a vehicle from its plate yet. Return to select the confirmed model.</p>
+        </div>
+        <div class="manual-panel" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Holden" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. Commodore VF II SS" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
+          <label>Make<select id="make" required><option value="">Select make</option></select></label>
+          <label>Model<select id="model" required disabled><option value="">Select model</option></select></label>
+          <div class="split">
+            <label>Model years<select id="year" required disabled><option value="">Model years</option></select></label>
+            <label>Engine<select id="engine" required disabled><option value="">Engine</option></select></label>
+          </div>
+          <button type="submit">SHOW MY MODS <span>→</span></button>
+        </div>
+        <p class="fine">Australian-market guide. Factory output can vary by build date and trim; confirm your VIN and engine before buying parts.</p>
+      </form>
+    </section>
+
+    <section class="guide-section" id="guides">
+      <div class="guide-heading"><div><p class="eyebrow">START WITH A SOUND PLAN</p><h2>Build guides for popular Australian cars</h2></div><p>Read the reasoning before choosing parts. These guides explain what to check, what each upgrade changes and where a workshop quote matters.</p></div>
+      <div class="guide-layout">
+        <figure class="guide-photo"><img src="workshop-build.webp" alt="Technician inspecting a performance hatchback in a workshop" width="1600" height="900" loading="lazy"><figcaption>Check the car's condition before asking it for more power.</figcaption></figure>
+        <div class="guide-list">
+          <a href="guides/audi-s3-8v.html"><span>AUDI S3 8V · 2017–2020</span><strong>Make the most of a stock S3</strong><small>Service and scan first, then balance a tune with heat and drivetrain checks.</small><b>Read guide ↗</b></a>
+          <a href="guides/holden-vf-ss.html"><span>HOLDEN VF SS · 2013–2017</span><strong>A sensible V8 upgrade order</strong><small>Tyres, brakes, intake, exhaust and calibration in a practical sequence.</small><b>Read guide ↗</b></a>
+          <a href="guides/honda-civic-type-r-fk8.html"><span>HONDA CIVIC TYPE R FK8 · 2017–2021</span><strong>Plan a reliable turbo hatch build</strong><small>Understand tyre, cooling and fuel choices before chasing a dyno figure.</small><b>Read guide ↗</b></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="results hidden" id="results" aria-live="polite">
+      <div class="result-title"><div><p class="eyebrow">YOUR UPGRADE MAP</p><h2 id="vehicleName"></h2><p id="vehicleSpec"></p></div><button class="ghost" id="changeCar">Change car</button></div>
+      <div class="baseline" id="baseline"></div>
+      <div class="vehicle-advice" id="vehicleAdvice"></div>
+      <section class="planner" id="builder">
+        <div class="planner-head">
+          <div><p class="eyebrow">BUILD PLANNER</p><h3>Plan it before you buy it.</h3></div>
+          <div class="planner-controls">
+            <label>Maximum fitted budget<select id="budget"><option value="999999">Any budget</option><option value="2000">Under $2,000</option><option value="5000">Under $5,000</option><option value="10000">Under $10,000</option><option value="20000">Under $20,000</option></select></label>
+            <label>Your state<select id="state"><option value="VIC">Victoria</option><option value="NSW">New South Wales</option><option value="QLD">Queensland</option><option value="SA">South Australia</option><option value="WA">Western Australia</option><option value="TAS">Tasmania</option><option value="ACT">ACT</option><option value="NT">Northern Territory</option></select></label>
+          </div>
+        </div>
+        <div class="planner-summary">
+          <div><small>Selected upgrades</small><strong id="buildCount">0</strong></div>
+          <div><small>Parts estimate</small><strong id="partsTotal">$0</strong></div>
+          <div><small>Fitted estimate</small><strong id="fittedTotal">$0</strong></div>
+          <div><small>Indicative gain</small><strong id="gainTotal">Start selecting</strong></div>
+          <div class="planner-actions"><button id="saveBuild" type="button">Save to garage</button><button id="shareBuild" class="outline" type="button">Share build</button></div>
+        </div>
+        <p class="legal-alert" id="legalAlert"></p>
+        <ol class="build-order" id="buildOrder"><li>Add upgrades below to create a recommended install order.</li></ol>
+      </section>
+      <div class="stage-tabs" role="tablist" aria-label="Filter modifications by stage"><button class="active" data-stage="all">All mods</button><button data-stage="1">Stage 1</button><button data-stage="2">Stage 2</button><button data-stage="support">Supporting</button></div>
+      <p class="price-note"><strong>Australian price guide:</strong> typical retail and workshop ranges in AUD. Exact quotes vary by vehicle, brand, location and condition.</p>
+      <p class="price-note"><strong>Horsepower guide:</strong> individual rough estimates use the listed factory output. Gains from multiple parts overlap and must not be added together. Actual gains and wheel horsepower vary with fuel, tune, parts, condition and dyno.</p>
+      <p class="price-note"><strong>Vehicle-specific brands:</strong> a named product appears only when its maker lists an application for the selected model group. Confirm exact year, trim and part number before ordering. Prices and gains remain generic estimates. Shopping links open third-party searches, not verified fitment or affiliate offers.</p>
+      <div class="mods-grid" id="modsGrid"></div>
+      <div class="reality-check"><div class="check-icon">!</div><div><h3>Before you modify</h3><p>“Stage” labels are a guide, not an industry standard. Get a health check and baseline dyno first, then have a specialist confirm which parts work together on your exact car. Check engineering, emissions and noise requirements with your insurer and registration authority before fitting anything.</p></div></div>
+
+      <section class="feature-grid">
+        <article class="feature-card" id="garage"><p class="eyebrow">MY GARAGE</p><h3>Saved builds</h3><div id="garageList" class="empty-state">No saved builds yet.</div></article>
+        
+        <article class="feature-card reviews-card"><p class="eyebrow">OWNER REVIEWS</p><h3>Record your result</h3><form id="reviewForm"><label>Name<input id="reviewName" maxlength="30" placeholder="First name or nickname" required></label><label>Rating<select id="reviewRating"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Disappointing</option><option value="1">1 — Poor</option></select></label><label>What changed?<textarea id="reviewText" maxlength="240" placeholder="What did you fit and how did it drive?" required></textarea></label><button type="submit">Save review</button></form><div id="reviewList"></div><p class="local-note">Your reviews and garage are saved on this device.</p></article>
+      </section>
+    </section>
+
+    <section class="workshop-finder" id="workshops">
+      <div>
+        <p class="eyebrow">WORKSHOP DIRECTORY</p>
+        <h2>Find a local specialist</h2>
+        <p>Browse workshops that have applied and been approved to appear here. Check reviews, experience with your vehicle and a written quote before booking.</p>
+      </div>
+      <div class="workshop-directory" id="workshopDirectory">
+        <p class="directory-banner" id="directoryBanner" hidden></p>
+        <form class="workshop-finder-form" id="directoryFilters" hidden>
+          <label for="directorySuburb">Suburb or postcode<input id="directorySuburb" type="search" placeholder="e.g. Sunshine North" autocomplete="off"></label>
+          <label for="directorySpecialty">Specialty<select id="directorySpecialty"><option value="">All specialties</option><option>Performance tuning</option><option>Exhaust fabrication</option><option>Suspension and brakes</option><option>Dyno tuning</option><option>Auto electrical</option><option>4WD upgrades</option><option>General performance workshop</option></select></label>
+        </form>
+        <div class="directory-placeholder" id="directoryPlaceholder">
+          <p class="directory-launch">Directory launching soon — workshops are joining now</p>
+          <p>Approved listings will appear here after a workshop applies and ModMate reviews the application. Invited businesses are not published until they opt in.</p>
+          <a class="primary-link" href="#list-workshop">List your workshop</a>
+        </div>
+        <ul class="directory-results" id="directoryResults" hidden></ul>
+        <p class="directory-empty" id="directoryEmpty" hidden>No approved workshops match those filters yet. Try another suburb or specialty, or <a href="#list-workshop">list your workshop</a>.</p>
+      </div>
+    </section>
+
+    <section class="workshop-partners" id="list-workshop">
+      <div class="partner-intro">
+        <div><p class="eyebrow">FOR AUSTRALIAN WORKSHOPS</p><h2>Put your workshop in front of drivers ready to modify.</h2></div>
+        <p>List your tuning, fabrication, suspension, auto electrical or 4WD business where ModMate users are already planning their next upgrade. Every application is reviewed before publication.</p>
+      </div>
+      <div class="founding-offer"><strong>Founding workshop offer</strong><span>The first five approved workshops can secure a Featured listing for $49 per month for their first six months.</span></div>
+      <div class="listing-plans">
+        <article class="listing-plan"><p class="plan-name">Basic</p><h3>Free</h3><p class="plan-summary">A simple presence in the workshop directory.</p><ul><li>Business name and suburb</li><li>Workshop specialty</li><li>Standard directory placement</li></ul><button type="button" class="choose-plan" data-plan="Basic — Free">Apply for Basic</button></article>
+        <article class="listing-plan featured-plan"><span class="popular">BEST VALUE</span><p class="plan-name">Featured</p><h3>$79 <small>/ month</small></h3><p class="plan-summary">Better visibility and direct customer enquiries.</p><ul><li>Priority directory placement</li><li>Phone, website and booking link</li><li>Vehicle and service specialities</li><li>Featured Workshop badge</li></ul><button type="button" class="choose-plan" data-plan="Featured — $79/month">Apply for Featured</button></article>
+        <article class="listing-plan"><p class="plan-name">Premium</p><h3>$149 <small>/ month</small></h3><p class="plan-summary">Maximum exposure for established specialists.</p><ul><li>Top placement in relevant searches</li><li>Logo, workshop description and photos</li><li>Prominent call and booking buttons</li><li>Monthly listing performance summary</li></ul><button type="button" class="choose-plan" data-plan="Premium — $149/month">Apply for Premium</button></article>
+      </div>
+      <div class="workshop-application">
+        <div class="application-copy"><p class="eyebrow">APPLY TO JOIN</p><h3>Tell us about your workshop.</h3><p>Submitting this form does not start a subscription. ModMate will review your details first and send an approved workshop a secure Square payment link for any paid plan.</p><ol><li>Submit your workshop details</li><li>ModMate reviews the application</li><li>Approved workshops receive a Square payment link</li><li>Your listing goes live after payment</li></ol></div>
+        <form id="workshopApplication">
+          <div class="form-pair"><label>Workshop name<input id="listingBusiness" required maxlength="80" autocomplete="organization"></label><label>Contact person<input id="listingContact" required maxlength="60" autocomplete="name"></label></div>
+          <div class="form-pair"><label>Email<input id="listingEmail" type="email" required autocomplete="email"></label><label>Phone<input id="listingPhone" type="tel" required autocomplete="tel"></label></div>
+          <div class="form-pair"><label>Suburb and postcode<input id="listingLocation" required maxlength="80" placeholder="e.g. Sunshine North 3020"></label><label>Website or social page<input id="listingWebsite" type="url" placeholder="https://"></label></div>
+          <div class="form-pair"><label>Main specialty<select id="listingSpecialty" required><option value="">Select specialty</option><option>Performance tuning</option><option>Dyno tuning</option><option>Exhaust fabrication</option><option>Suspension and brakes</option><option>4WD upgrades</option><option>Auto electrical</option><option>General performance workshop</option></select></label><label>Preferred listing<select id="listingPlan" required><option>Basic — Free</option><option selected>Featured — $79/month</option><option>Premium — $149/month</option></select></label></div>
+          <label>Vehicles and services you specialise in<textarea id="listingDetails" required maxlength="600" placeholder="Tell drivers what you do best, the makes you work on and your main services."></textarea></label>
+          <label class="confirm-row"><input id="listingConfirm" type="checkbox" required> I confirm these business details are accurate and I am authorised to submit this workshop.</label>
+          <button type="submit" class="application-submit">Prepare application <span>→</span></button><p class="application-status" id="applicationStatus" aria-live="polite"></p>
+        </form>
+      </div>
+      <p class="partner-terms">Paid listings renew monthly and can be cancelled before the next billing date. Placement does not guarantee enquiries or sales. Featured and Premium listings are clearly identified as paid placements.</p>
+    </section>
+
+    <section class="method" id="how">
+      <div><p class="eyebrow">THE MODMATE METHOD</p><h2>Power is only useful<br>when the whole car works.</h2></div>
+      <ol>
+        <li><span>01</span><div><h3>Start healthy</h3><p>Service, scan and inspect the car. A tune cannot repair a mechanical fault.</p></div></li>
+        <li><span>02</span><div><h3>Build in order</h3><p>Tyres, brakes and cooling belong in the plan—not at the end of it.</p></div></li>
+        <li><span>03</span><div><h3>Use a specialist</h3><p>Choose a reputable Australian workshop familiar with your exact engine and gearbox.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="editorial" id="about"><p class="eyebrow">HOW THE ESTIMATES WORK</p><h2>Useful starting figures, then a quote for your car.</h2><div class="editorial-grid"><p>ModMate groups vehicles by model years and broad engine type. Factory kW figures, prices and gain ranges are indicative. A trim, market variant or previous modification can change the answer; confirm the VIN, engine code and current condition with a workshop.</p><p>Part prices and installation vary by brand, location and labour. The planner uses the midpoint of each displayed range for its budget total. Power changes depend on the complete combination and calibration, so it shows one indicative range for the strongest selected power upgrade rather than adding every advertised gain.</p><p>Shopping buttons search external marketplaces; they do not verify stock or fitment. Workshop search opens a map search. Saved builds and owner notes stay only in your browser, and workshop applications open your email app for you to send.</p></div></section>
+
+    <section class="legal" id="legal">
+      <p class="eyebrow">AUSTRALIAN ROAD USE</p><h2>Modified doesn’t automatically mean road legal.</h2>
+      <p>Rules differ by state and territory. Noise, emissions, ride height, wheel fitment, lighting and engine changes may need inspection or engineering approval. Before fitting parts, check your registration authority and tell your insurer.</p>
+      <div class="legal-links"><a href="https://www.infrastructure.gov.au/infrastructure-transport-vehicles/vehicles/vehicle-design-regulation/rvs/bulletins/ncop" target="_blank" rel="noopener">National modification code ↗</a><a href="https://www.vicroads.vic.gov.au/registration/modify-or-build-a-vehicle" target="_blank" rel="noopener">Victoria ↗</a><a href="https://www.nsw.gov.au/driving-boating-and-transport/vehicle-registration/how-to-register/modified-and-non-standard-vehicles" target="_blank" rel="noopener">NSW ↗</a><a href="https://www.qld.gov.au/transport/vehicle-safety/vehicle-standards-and-modifications" target="_blank" rel="noopener">Queensland ↗</a></div>
+    </section>
+  </main>
+    <section class="contact-section" id="contact">
+      <div class="contact-intro">
+        <p class="eyebrow">GET IN TOUCH</p>
+        <h2>Send a message to ModMate.</h2>
+        <p>Questions from drivers, workshop enquiries, or a reply to an invitation — use this form and we will come back to you at the email you provide.</p>
+      </div>
+      <form class="contact-form" id="contactForm" novalidate>
+        <div class="hp-field" aria-hidden="true">
+          <label for="contactCompany">Company website<input type="text" id="contactCompany" name="company_website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="form-pair">
+          <div class="field">
+            <label for="contactName">Name</label>
+            <input id="contactName" name="name" type="text" maxlength="80" autocomplete="name" required>
+            <p class="field-error" id="contactNameError" hidden></p>
+          </div>
+          <div class="field">
+            <label for="contactEmail">Email</label>
+            <input id="contactEmail" name="email" type="email" maxlength="120" autocomplete="email" required>
+            <p class="field-error" id="contactEmailError" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="contactType">Enquiry type <span class="optional">(optional)</span></label>
+          <select id="contactType" name="enquiryType">
+            <option value="">Select (optional)</option>
+            <option value="driver">Driver</option>
+            <option value="workshop">Workshop</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="contactMessage">Message</label>
+          <textarea id="contactMessage" name="message" maxlength="2000" required placeholder="How can we help?"></textarea>
+          <p class="field-error" id="contactMessageError" hidden></p>
+        </div>
+        <button type="submit" class="contact-submit" id="contactSubmit">Send message <span>→</span></button>
+        <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+  <footer><div class="brand"><span class="brand-mark">M</span><span>MODMATE <b>AU</b></span></div><p>Independent educational guide. Not mechanical, engineering or legal advice.</p><p><a href="#about">How estimates work</a> · <a href="#contact">Contact</a></p></footer>
+  <script src="vehicle-catalogue.js"></script>
+  <script src="fitment.js"></script>
+  <script src="app.js"></script>
+  <script src="vehicle-entry.js"></script>
+  <script src="motorweb-config.js"></script>
+  <script src="motorweb-lookup.js"></script>
+  <script src="site-v2.js"></script>
+</body>
+</html>

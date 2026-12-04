@@ -1,0 +1,269 @@
+/* Add space so in-page anchors sit below the sticky header */
+#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how{scroll-margin-top:84px}
+
+/* ModMate site-v2 additions: mobile menu, workshop directory, contact form.
+   Loaded after the original stylesheets so these rules can override nav hiding under 850px. */
+
+.menu-toggle{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  margin:0;
+  padding:0;
+  border:1px solid #3a4146;
+  border-radius:3px;
+  background:transparent;
+  color:#f3f2ee;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.menu-toggle:focus-visible{
+  outline:2px solid #c6a779;
+  outline-offset:2px;
+}
+.menu-toggle-bars,
+.menu-toggle-bars:before,
+.menu-toggle-bars:after{
+  display:block;
+  width:18px;
+  height:2px;
+  background:currentColor;
+  border-radius:1px;
+  position:relative;
+  transition:transform .2s ease, opacity .2s ease;
+}
+.menu-toggle-bars:before,
+.menu-toggle-bars:after{
+  content:"";
+  position:absolute;
+  left:0;
+}
+.menu-toggle-bars:before{top:-6px}
+.menu-toggle-bars:after{top:6px}
+.menu-toggle[aria-expanded="true"] .menu-toggle-bars{background:transparent}
+.menu-toggle[aria-expanded="true"] .menu-toggle-bars:before{top:0;transform:rotate(45deg)}
+.menu-toggle[aria-expanded="true"] .menu-toggle-bars:after{top:0;transform:rotate(-45deg)}
+
+@media(min-width:851px){
+  .menu-toggle{display:none !important}
+  nav#site-nav{
+    display:flex !important;
+    position:static !important;
+    flex-direction:row !important;
+    width:auto !important;
+    padding:0 !important;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    overflow:visible !important;
+    white-space:normal !important;
+  }
+}
+
+@media(max-width:850px){
+  .topbar{
+    flex-wrap:nowrap !important;
+    height:64px !important;
+    min-height:64px !important;
+    padding-block:0 !important;
+    align-items:center !important;
+    position:sticky !important;
+    top:0;
+    z-index:30;
+  }
+  .menu-toggle{display:inline-flex}
+  nav#site-nav{
+    display:none !important;
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    flex-direction:column;
+    align-items:stretch;
+    gap:0 !important;
+    width:100%;
+    padding:8px 0 16px !important;
+    background:#0b0d10;
+    border-bottom:1px solid #30363b;
+    box-shadow:0 18px 40px #0009;
+    white-space:normal !important;
+    overflow:visible !important;
+  }
+  nav#site-nav.is-open{display:flex !important}
+  nav#site-nav a{
+    display:block;
+    padding:14px clamp(20px,4vw,74px);
+    font-size:.8rem !important;
+  }
+  nav#site-nav a:hover,
+  nav#site-nav a:focus-visible{
+    background:#161a1e;
+    color:#e3cba5 !important;
+  }
+  body.menu-open{overflow:hidden}
+}
+
+/* Workshop directory */
+.workshop-directory{display:flex;flex-direction:column;gap:18px}
+.directory-banner{
+  margin:0;
+  padding:12px 16px;
+  border:1px solid #b9a15a;
+  background:#2a261c;
+  color:#f3e6c4;
+  border-radius:10px;
+  font-size:.85rem;
+  font-weight:700;
+}
+.directory-placeholder{
+  background:#fff;
+  border:1px solid #c7d3dc;
+  border-radius:16px;
+  padding:28px 24px;
+}
+.directory-launch{
+  margin:0 0 10px;
+  font:800 clamp(1.6rem,3vw,2.2rem)/1.1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:#102030;
+}
+.directory-placeholder p:not(.directory-launch){
+  margin:0 0 20px;
+  max-width:none;
+  color:#4d6170;
+}
+.directory-placeholder .primary-link{
+  display:inline-block;
+  text-decoration:none;
+  color:#fff;
+  padding:14px 18px;
+  border-radius:9px;
+  font-weight:800;
+  font-size:.9rem;
+}
+.directory-results{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:12px;
+}
+.directory-card{
+  background:#fff;
+  border:1px solid #c7d3dc;
+  border-radius:14px;
+  padding:18px 20px;
+}
+.directory-card h3{
+  margin:0 0 4px;
+  font:800 1.35rem/1.15 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:#102030;
+}
+.directory-meta{
+  margin:0 0 8px;
+  color:#176b98;
+  font-size:.78rem;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.directory-card p{margin:0;color:#4d6170;font-size:.9rem;max-width:none}
+.directory-empty{margin:0;color:#4d6170;font-size:.9rem}
+.directory-empty a{color:#176b98;font-weight:700}
+
+/* Contact */
+.contact-section{
+  display:grid;
+  grid-template-columns:1fr 1.15fr;
+  gap:6vw;
+  align-items:start;
+  padding:90px clamp(20px,7vw,110px);
+  background:#111519;
+  color:#f3f2ee;
+}
+.contact-intro h2{
+  font:800 clamp(2.6rem,5vw,5rem)/.9 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:-.02em;
+  margin:0 0 16px;
+}
+.contact-intro p:not(.eyebrow){margin:0;max-width:520px;color:#aeb6ba}
+.contact-form{
+  background:#e9e7e1;
+  color:#151a1e;
+  border-radius:16px;
+  padding:32px;
+  box-shadow:0 30px 80px #0009;
+}
+.contact-form .field{margin-bottom:14px}
+.contact-form .form-pair{margin-bottom:2px}
+.contact-form label{
+  display:block;
+  font-size:.78rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#3e4e45;
+}
+.contact-form .optional{
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:600;
+  color:#68756e;
+}
+.contact-form input,
+.contact-form select,
+.contact-form textarea{
+  display:block;
+  width:100%;
+  margin-top:7px;
+  border:1px solid #bdc8c0;
+  background:#fff;
+  color:#17221c;
+  border-radius:9px;
+  padding:13px;
+  font:500 .93rem Manrope,sans-serif;
+}
+.contact-form textarea{min-height:140px;resize:vertical}
+.contact-form input[aria-invalid="true"],
+.contact-form textarea[aria-invalid="true"]{border-color:#a33;box-shadow:0 0 0 2px #a332}
+.field-error{margin:6px 0 0;color:#8b1e1e;font-size:.8rem;font-weight:700}
+.contact-submit{
+  width:100%;
+  margin-top:8px;
+  border:0;
+  border-radius:9px;
+  background:#c6a779;
+  color:#161a1e;
+  padding:14px 16px;
+  font-weight:800;
+  cursor:pointer;
+}
+.contact-submit span{float:right}
+.contact-submit:hover{filter:brightness(.95)}
+.contact-submit:focus-visible{outline:2px solid #161a1e;outline-offset:2px}
+.form-status{min-height:22px;margin:12px 0 0;font-size:.85rem;font-weight:700}
+.form-status.is-success{color:#2d5a24}
+.form-status.is-error{color:#8b1e1e}
+.application-status.is-success{color:#2d5a24}
+.application-status.is-error{color:#8b1e1e}
+
+/* Honeypot: visually hidden but present in the DOM for bots */
+.hp-field{
+  position:absolute;
+  left:-10000px;
+  top:auto;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+}
+
+@media(max-width:850px){
+  .contact-section{grid-template-columns:1fr;padding:64px 20px}
+  .contact-form{padding:22px}
+}

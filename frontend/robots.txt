@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://modmate-australia.jaymonengineering.chatgpt.site/sitemap.xml
