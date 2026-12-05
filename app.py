@@ -19,6 +19,8 @@ ALLOWED_ORIGINS = {
     'https://shopthebuild-frontend.onrender.com',
     'https://shopthebuild.online',
     'https://www.shopthebuild.online',
+    'https://shopthebuild.com.au',
+    'https://www.shopthebuild.com.au',
 }
 ENDPOINT = 'https://robot.uat.motorweb.com.au/b2b/autodescription/generate/xml/1.1'
 # Limit the public UAT interface to the examples supplied by MotorWeb.
