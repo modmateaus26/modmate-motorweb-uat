@@ -1,7 +1,7 @@
 /* Add space so in-page anchors sit below the sticky header */
 #finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how{scroll-margin-top:84px}
 
-/* ModMate site-v2 additions: mobile menu, workshop directory, contact form.
+/* ShopTheBuild site additions: mobile menu, workshop directory, contact form.
    Loaded after the original stylesheets so these rules can override nav hiding under 850px. */
 
 .menu-toggle{
@@ -20,7 +20,7 @@
   flex-shrink:0;
 }
 .menu-toggle:focus-visible{
-  outline:2px solid #c6a779;
+  outline:2px solid #C6FF00;
   outline-offset:2px;
 }
 .menu-toggle-bars,
@@ -85,7 +85,7 @@
     gap:0 !important;
     width:100%;
     padding:8px 0 16px !important;
-    background:#0b0d10;
+    background:#0B0B0C;
     border-bottom:1px solid #30363b;
     box-shadow:0 18px 40px #0009;
     white-space:normal !important;
@@ -100,7 +100,7 @@
   nav#site-nav a:hover,
   nav#site-nav a:focus-visible{
     background:#161a1e;
-    color:#e3cba5 !important;
+    color:#C6FF00 !important;
   }
   body.menu-open{overflow:hidden}
 }
@@ -110,9 +110,9 @@
 .directory-banner{
   margin:0;
   padding:12px 16px;
-  border:1px solid #b9a15a;
-  background:#2a261c;
-  color:#f3e6c4;
+  border:1px solid #8FBF00;
+  background:#2B2D31;
+  color:#F4F5F2;
   border-radius:10px;
   font-size:.85rem;
   font-weight:700;
@@ -125,10 +125,10 @@
 }
 .directory-launch{
   margin:0 0 10px;
-  font:800 clamp(1.6rem,3vw,2.2rem)/1.1 'Barlow Condensed',sans-serif;
+  font:italic 900 expanded clamp(1.35rem,2.4vw,1.8rem)/1.05 "Archivo",sans-serif;
   text-transform:uppercase;
   letter-spacing:.02em;
-  color:#102030;
+  color:#2B2D31;
 }
 .directory-placeholder p:not(.directory-launch){
   margin:0 0 20px;
@@ -138,7 +138,8 @@
 .directory-placeholder .primary-link{
   display:inline-block;
   text-decoration:none;
-  color:#fff;
+  background:#C6FF00;
+  color:#0B0B0C;
   padding:14px 18px;
   border-radius:9px;
   font-weight:800;
@@ -159,14 +160,14 @@
 }
 .directory-card h3{
   margin:0 0 4px;
-  font:800 1.35rem/1.15 'Barlow Condensed',sans-serif;
+  font:italic 900 expanded 1.2rem/1.1 "Archivo",sans-serif;
   text-transform:uppercase;
   letter-spacing:.02em;
-  color:#102030;
+  color:#2B2D31;
 }
 .directory-meta{
   margin:0 0 8px;
-  color:#176b98;
+  color:#2B2D31;
   font-size:.78rem;
   font-weight:800;
   letter-spacing:.06em;
@@ -174,7 +175,7 @@
 }
 .directory-card p{margin:0;color:#4d6170;font-size:.9rem;max-width:none}
 .directory-empty{margin:0;color:#4d6170;font-size:.9rem}
-.directory-empty a{color:#176b98;font-weight:700}
+.directory-empty a{color:#2B2D31;font-weight:700}
 
 /* Contact */
 .contact-section{
@@ -183,11 +184,11 @@
   gap:6vw;
   align-items:start;
   padding:90px clamp(20px,7vw,110px);
-  background:#111519;
+  background:#0B0B0C;
   color:#f3f2ee;
 }
 .contact-intro h2{
-  font:800 clamp(2.6rem,5vw,5rem)/.9 'Barlow Condensed',sans-serif;
+  font:italic 900 expanded clamp(1.9rem,3.4vw,3rem)/1.02 "Archivo",sans-serif;
   text-transform:uppercase;
   letter-spacing:-.02em;
   margin:0 0 16px;
@@ -227,7 +228,7 @@
   color:#17221c;
   border-radius:9px;
   padding:13px;
-  font:500 .93rem Manrope,sans-serif;
+  font:500 .93rem Inter,system-ui,sans-serif;
 }
 .contact-form textarea{min-height:140px;resize:vertical}
 .contact-form input[aria-invalid="true"],
@@ -238,8 +239,8 @@
   margin-top:8px;
   border:0;
   border-radius:9px;
-  background:#c6a779;
-  color:#161a1e;
+  background:#C6FF00;
+  color:#0B0B0C;
   padding:14px 16px;
   font-weight:800;
   cursor:pointer;
@@ -266,4 +267,16 @@
 @media(max-width:850px){
   .contact-section{grid-template-columns:1fr;padding:64px 20px}
   .contact-form{padding:22px}
+}
+
+.contact-intro a{color:#C6FF00;font-weight:700}
+.contact-intro a:hover{color:#8FBF00}
+
+/* Display face wins over earlier font shorthands. Body copy stays Inter.
+   Lime is reserved for dark surfaces; light sections keep Graphite text. */
+:is(h1,h2,h3,.step,.method h3,.method li>span,.stat strong,.hero-stats strong,.card-head h2,.mod-card h3,.result-title h2,.guide-heading h2,.editorial h2,.guide-list strong,.workshop-finder h2,.partner-intro h2,.listing-plan h3,.application-copy h3,.contact-intro h2,.directory-launch,.directory-card h3,.article h1,.article h2,.finder-shell:before,.brand,.wordmark,.planner-head h3,.planner-summary strong){
+  font-family:"Archivo",sans-serif;
+  font-style:italic;
+  font-weight:900;
+  font-stretch:expanded;
 }

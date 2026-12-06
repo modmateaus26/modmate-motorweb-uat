@@ -1,6 +1,8 @@
-# ModMate site-v2 — local changes (not deployed)
+# ShopTheBuild frontend notes
 
-Updated copy of the live static frontend at `https://modmate-australia.jaymonengineering.chatgpt.site/`. Built 28 November 2026. **This folder has not been published.** Do not upload it until Shannon confirms.
+The public site is ShopTheBuild. Contact email is hello@shopthebuild.com.au. Canonical URLs use https://www.shopthebuild.com.au. Hostnames and storage keys below that still say modmate are internal or historical and were left in place so lookups, saved builds and form payloads keep working.
+
+Updated copy of the earlier static frontend at `https://modmate-australia.jaymonengineering.chatgpt.site/`. Built 28 November 2026.
 
 No source repository was found on the box. The live site exposes its HTML, CSS, JS and the workshop image as static files, so those were mirrored faithfully, then only the three requested features were added. Invited Melbourne workshops from `melbourne_workshops.csv` are **not** included. There was no `applicants.csv` (no confirmed opt-ins).
 
@@ -43,7 +45,7 @@ A new `#contact` section includes name, email, message, and an optional enquiry 
 - Accessible labels, `aria-invalid` / field errors, and a form-level status message.
 - Client-side validation before send (required name, valid email, required message).
 - Honeypot field (`company_website`, visually hidden). If a bot fills it, the UI shows a generic success and nothing is sent.
-- `FORM_ENDPOINT` is at the top of `site-v2.js` and is currently `''`. When it is set, the form `POST`s JSON. When it is unset, it falls back to opening a pre-filled email to **modmate.aus@gmail.com** and shows a success note telling the user to press Send in their email app.
+- `FORM_ENDPOINT` is at the top of `site-v2.js` and is currently `''`. When it is set, the form `POST`s JSON. When it is unset, it falls back to opening a pre-filled email to **hello@shopthebuild.com.au** and shows a success note telling the user to press Send in their email app.
 - No Formspree (or other) account was created.
 
 **Form endpoint options (for Shannon to choose later)**
@@ -82,7 +84,7 @@ Original mirrored CSS/JS/image (`styles.css`, `theme.css`, `workshops.css`, `app
 
 This copy was **not** deployed.
 
-1. **Who hosts the live frontend?** The current URL is a ChatGPT published site: `modmate-australia.jaymonengineering.chatgpt.site`. Access likely sits with whoever published it under the `jaymonengineering` ChatGPT/OpenAI site account (not Render). Shannon needs that login, or to move the files to a proper ModMate domain.
+1. **Who hosts the live frontend?** The current URL is a ChatGPT published site: `modmate-australia.jaymonengineering.chatgpt.site`. Access likely sits with whoever published it under the `jaymonengineering` ChatGPT/OpenAI site account (not Render). Shannon needs that login, or to move the files to www.shopthebuild.com.au.
 2. **Do not publish until** she has chosen a form endpoint (or is happy with the mailto fallback), a production domain, and — when available — real opted-in workshop data in `workshops.json`.
 3. Upload this `site-v2` folder (or its files) to that host / domain. Keep `FORM_ENDPOINT` empty until the chosen backend is ready. Leave `WORKSHOPS_DATA_URL` on `workshops.json` (not the sample file) for production.
 4. Vehicle lookup is wired to the Render API. There is still no contact route, so leave `FORM_ENDPOINT` empty. Browser lookups from a new origin stay blocked until `app.py` allows that origin.

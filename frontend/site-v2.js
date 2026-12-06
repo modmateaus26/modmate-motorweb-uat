@@ -1,8 +1,8 @@
-/* ModMate site-v2: mobile menu, workshop directory, contact + workshop apply submit.
+/* ShopTheBuild: mobile menu, workshop directory, contact + workshop apply submit.
    Do not point FORM_ENDPOINT at a live service until Shannon confirms. */
 
 const FORM_ENDPOINT = '';
-const FORM_MAILTO = 'modmate.aus@gmail.com';
+const FORM_MAILTO = 'hello@shopthebuild.com.au';
 
 // To preview fictional sample listings, change this to 'workshops.sample.json'.
 // Never use the invitation list in melbourne_workshops.csv as live data.
@@ -208,12 +208,12 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
       setStatus(statusEl, 'success', 'Thanks — your message has been sent. We will reply by email.');
       return { ok: true };
     }catch(err){
-      setStatus(statusEl, 'error', 'We could not send that just now. Please email modmate.aus@gmail.com or try again.');
+      setStatus(statusEl, 'error', 'We could not send that just now. Please email hello@shopthebuild.com.au or try again.');
       return { ok: false };
     }
   }
   openMailto(subject, body);
-  setStatus(statusEl, 'success', 'Your email app will open with the message. Review it, then press Send. If it does not open, email modmate.aus@gmail.com.');
+  setStatus(statusEl, 'success', 'Your email app will open with the message. Review it, then press Send. If it does not open, email hello@shopthebuild.com.au.');
   return { ok: true, mailto: true };
 }
 
@@ -266,7 +266,7 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
     const message = messageInput.value.trim();
     const payload = { source: 'modmate-contact', name, email, enquiryType, message, sentAt: new Date().toISOString() };
     const typeLabel = enquiryType ? ` (${enquiryType})` : '';
-    const subject = `ModMate enquiry${typeLabel} — ${name}`;
+    const subject = `ShopTheBuild enquiry${typeLabel} — ${name}`;
     const body = `CONTACT FORM\n\nName: ${name}\nEmail: ${email}\nEnquiry type: ${enquiryType || 'Not specified'}\n\nMessage:\n${message}\n`;
     const result = await submitPayload({
       payload, subject, body, statusEl,
@@ -296,7 +296,7 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
       details: document.getElementById('listingDetails').value.trim()
     };
     const payload = { source: 'modmate-workshop-application', ...values, sentAt: new Date().toISOString() };
-    const subject = `ModMate workshop application — ${values.business}`;
+    const subject = `ShopTheBuild workshop application — ${values.business}`;
     const body = `WORKSHOP LISTING APPLICATION\n\nPreferred plan: ${values.plan}\nWorkshop: ${values.business}\nContact: ${values.contact}\nEmail: ${values.email}\nPhone: ${values.phone}\nLocation: ${values.location}\nWebsite/social: ${values.website}\nSpecialty: ${values.specialty}\n\nVehicles and services:\n${values.details}\n\nI confirm these details are accurate and I am authorised to submit this workshop.`;
     const result = await submitPayload({ payload, subject, body, statusEl, honeypotFilled: false });
     if(result.ok && !result.mailto) form.reset();

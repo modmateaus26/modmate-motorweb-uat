@@ -3,13 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#070a0f">
+  <meta name="theme-color" content="#0B0B0C">
   <meta name="commission-factory-verification" content="a8dcc88a6d534359819592212bf9a743">
-  <meta name="description" content="Plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
-  <title>ModMate Australia — Performance &amp; Build Planner</title>
+  <meta name="description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <link rel="canonical" href="https://www.shopthebuild.com.au/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShopTheBuild">
+  <meta property="og:title" content="ShopTheBuild — Performance &amp; Build Planner">
+  <meta property="og:description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <meta property="og:url" content="https://www.shopthebuild.com.au/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ShopTheBuild — Performance &amp; Build Planner">
+  <meta name="twitter:description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <title>ShopTheBuild — Performance &amp; Build Planner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800;1,125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mod-links.css">
   <link rel="stylesheet" href="workshops.css">
@@ -19,7 +28,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="ModMate Australia home"><span class="brand-mark">M</span><span>MODMATE <b>AU</b></span></a>
+    <a class="brand" href="#top" aria-label="ShopTheBuild home"><img class="brand-mark" src="brand-mark.svg" alt="" width="36" height="36"><span class="wordmark">SHOPTHEBUILD</span></a>
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
     <nav id="site-nav"><a href="#finder">Performance planner</a><a href="#guides">Build guides</a><a href="#workshops">Workshops</a><a href="#list-workshop">List your workshop</a><a href="#contact">Contact</a></nav>
   </header>
@@ -40,7 +49,7 @@
         <div class="rego-panel hidden" id="regoPanel">
           <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
           <button type="button" class="rego-submit" id="regoLookup">OPEN OFFICIAL REGO CHECK <span>↗</span></button>
-          <p class="rego-status" id="regoStatus" aria-live="polite">This opens your state’s registration website. ModMate cannot identify a vehicle from its plate yet. Return to select the confirmed model.</p>
+          <p class="rego-status" id="regoStatus" aria-live="polite">This opens your state’s registration website. ShopTheBuild cannot identify a vehicle from its plate yet. Return to select the confirmed model.</p>
         </div>
         <div class="manual-panel" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Holden" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. Commodore VF II SS" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
           <label>Make<select id="make" required><option value="">Select make</option></select></label>
@@ -117,7 +126,7 @@
         </form>
         <div class="directory-placeholder" id="directoryPlaceholder">
           <p class="directory-launch">Directory launching soon — workshops are joining now</p>
-          <p>Approved listings will appear here after a workshop applies and ModMate reviews the application. Invited businesses are not published until they opt in.</p>
+          <p>Approved listings will appear here after a workshop applies and ShopTheBuild reviews the application. Invited businesses are not published until they opt in.</p>
           <a class="primary-link" href="#list-workshop">List your workshop</a>
         </div>
         <ul class="directory-results" id="directoryResults" hidden></ul>
@@ -128,7 +137,7 @@
     <section class="workshop-partners" id="list-workshop">
       <div class="partner-intro">
         <div><p class="eyebrow">FOR AUSTRALIAN WORKSHOPS</p><h2>Put your workshop in front of drivers ready to modify.</h2></div>
-        <p>List your tuning, fabrication, suspension, auto electrical or 4WD business where ModMate users are already planning their next upgrade. Every application is reviewed before publication.</p>
+        <p>List your tuning, fabrication, suspension, auto electrical or 4WD business where ShopTheBuild drivers are already planning their next upgrade. Every application is reviewed before publication.</p>
       </div>
       <div class="founding-offer"><strong>Founding workshop offer</strong><span>The first five approved workshops can secure a Featured listing for $49 per month for their first six months.</span></div>
       <div class="listing-plans">
@@ -137,7 +146,7 @@
         <article class="listing-plan"><p class="plan-name">Premium</p><h3>$149 <small>/ month</small></h3><p class="plan-summary">Maximum exposure for established specialists.</p><ul><li>Top placement in relevant searches</li><li>Logo, workshop description and photos</li><li>Prominent call and booking buttons</li><li>Monthly listing performance summary</li></ul><button type="button" class="choose-plan" data-plan="Premium — $149/month">Apply for Premium</button></article>
       </div>
       <div class="workshop-application">
-        <div class="application-copy"><p class="eyebrow">APPLY TO JOIN</p><h3>Tell us about your workshop.</h3><p>Submitting this form does not start a subscription. ModMate will review your details first and send an approved workshop a secure Square payment link for any paid plan.</p><ol><li>Submit your workshop details</li><li>ModMate reviews the application</li><li>Approved workshops receive a Square payment link</li><li>Your listing goes live after payment</li></ol></div>
+        <div class="application-copy"><p class="eyebrow">APPLY TO JOIN</p><h3>Tell us about your workshop.</h3><p>Submitting this form does not start a subscription. ShopTheBuild will review your details first and send an approved workshop a secure Square payment link for any paid plan.</p><ol><li>Submit your workshop details</li><li>ShopTheBuild reviews the application</li><li>Approved workshops receive a Square payment link</li><li>Your listing goes live after payment</li></ol></div>
         <form id="workshopApplication">
           <div class="form-pair"><label>Workshop name<input id="listingBusiness" required maxlength="80" autocomplete="organization"></label><label>Contact person<input id="listingContact" required maxlength="60" autocomplete="name"></label></div>
           <div class="form-pair"><label>Email<input id="listingEmail" type="email" required autocomplete="email"></label><label>Phone<input id="listingPhone" type="tel" required autocomplete="tel"></label></div>
@@ -152,7 +161,7 @@
     </section>
 
     <section class="method" id="how">
-      <div><p class="eyebrow">THE MODMATE METHOD</p><h2>Power is only useful<br>when the whole car works.</h2></div>
+      <div><p class="eyebrow">THE SHOPTHEBUILD METHOD</p><h2>Power is only useful when the whole car works.</h2></div>
       <ol>
         <li><span>01</span><div><h3>Start healthy</h3><p>Service, scan and inspect the car. A tune cannot repair a mechanical fault.</p></div></li>
         <li><span>02</span><div><h3>Build in order</h3><p>Tyres, brakes and cooling belong in the plan—not at the end of it.</p></div></li>
@@ -160,7 +169,7 @@
       </ol>
     </section>
 
-    <section class="editorial" id="about"><p class="eyebrow">HOW THE ESTIMATES WORK</p><h2>Useful starting figures, then a quote for your car.</h2><div class="editorial-grid"><p>ModMate groups vehicles by model years and broad engine type. Factory kW figures, prices and gain ranges are indicative. A trim, market variant or previous modification can change the answer; confirm the VIN, engine code and current condition with a workshop.</p><p>Part prices and installation vary by brand, location and labour. The planner uses the midpoint of each displayed range for its budget total. Power changes depend on the complete combination and calibration, so it shows one indicative range for the strongest selected power upgrade rather than adding every advertised gain.</p><p>Shopping buttons search external marketplaces; they do not verify stock or fitment. Workshop search opens a map search. Saved builds and owner notes stay only in your browser, and workshop applications open your email app for you to send.</p></div></section>
+    <section class="editorial" id="about"><p class="eyebrow">HOW THE ESTIMATES WORK</p><h2>Useful starting figures, then a quote for your car.</h2><div class="editorial-grid"><p>ShopTheBuild groups vehicles by model years and broad engine type. Factory kW figures, prices and gain ranges are indicative. A trim, market variant or previous modification can change the answer; confirm the VIN, engine code and current condition with a workshop.</p><p>Part prices and installation vary by brand, location and labour. The planner uses the midpoint of each displayed range for its budget total. Power changes depend on the complete combination and calibration, so it shows one indicative range for the strongest selected power upgrade rather than adding every advertised gain.</p><p>Shopping buttons search external marketplaces; they do not verify stock or fitment. Workshop search opens a map search. Saved builds and owner notes stay only in your browser, and workshop applications open your email app for you to send.</p></div></section>
 
     <section class="legal" id="legal">
       <p class="eyebrow">AUSTRALIAN ROAD USE</p><h2>Modified doesn’t automatically mean road legal.</h2>
@@ -171,8 +180,8 @@
     <section class="contact-section" id="contact">
       <div class="contact-intro">
         <p class="eyebrow">GET IN TOUCH</p>
-        <h2>Send a message to ModMate.</h2>
-        <p>Questions from drivers, workshop enquiries, or a reply to an invitation — use this form and we will come back to you at the email you provide.</p>
+        <h2>Send a message to ShopTheBuild.</h2>
+        <p>Questions from drivers, workshop enquiries, or a reply to an invitation — use this form and we will come back to you at the email you provide. You can also write to <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a>.</p>
       </div>
       <form class="contact-form" id="contactForm" novalidate>
         <div class="hp-field" aria-hidden="true">
@@ -208,7 +217,7 @@
       </form>
     </section>
 
-  <footer><div class="brand"><span class="brand-mark">M</span><span>MODMATE <b>AU</b></span></div><p>Independent educational guide. Not mechanical, engineering or legal advice.</p><p><a href="#about">How estimates work</a> · <a href="#contact">Contact</a></p></footer>
+  <footer><div class="brand"><img class="brand-mark" src="brand-mark.svg" alt="" width="36" height="36"><span class="wordmark">SHOPTHEBUILD</span></div><p>Independent educational guide. Not mechanical, engineering or legal advice.</p><p><a href="#about">How estimates work</a> · <a href="#contact">Contact</a></p></footer>
   <script src="vehicle-catalogue.js"></script>
   <script src="fitment.js"></script>
   <script src="app.js"></script>
