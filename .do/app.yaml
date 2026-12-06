@@ -1,0 +1,61 @@
+# DigitalOcean App Platform spec for the Sydney production MotorWeb API.
+# Create with: doctl apps create --spec .do/app.yaml
+# Placeholder SECRET values are not real credentials. Replace them in the
+# dashboard, then set MOTORWEB_ENABLED=true. Until then the app stays up and
+# /health reports motorweb inactive.
+name: shopthebuild-motorweb
+region: syd
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
+domains:
+  - domain: api.shopthebuild.com.au
+    type: PRIMARY
+    minimum_tls_version: "1.2"
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /
+      component:
+        name: api
+        preserve_path_prefix: true
+services:
+  - name: api
+    github:
+      repo: modmateaus26/modmate-motorweb-uat
+      branch: production-au
+      deploy_on_push: true
+    dockerfile_path: Dockerfile
+    source_dir: /
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 10
+      period_seconds: 10
+      timeout_seconds: 5
+      success_threshold: 1
+      failure_threshold: 5
+    envs:
+      - key: MOTORWEB_ENABLED
+        scope: RUN_TIME
+        value: "false"
+      - key: PLATE_ALLOWLIST_ENABLED
+        scope: RUN_TIME
+        value: "false"
+      - key: MOTORWEB_BASE_URL
+        scope: RUN_TIME
+        value: "https://robot.motorweb.com.au/b2b/autodescription/generate/xml/1.1"
+      - key: LOOKUP_RATE_LIMIT_PER_MINUTE
+        scope: RUN_TIME
+        value: "30"
+      - key: MOTORWEB_P12_BASE64
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_WITH_P12_BASE64
+      - key: MOTORWEB_P12_PASSWORD
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_WITH_P12_PASSWORD
