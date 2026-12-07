@@ -6,9 +6,12 @@ certificate variables. Production overrides those with environment variables
 and can boot before a certificate is installed.
 """
 import base64
+import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import ssl
 import tempfile
 import threading
@@ -172,6 +175,172 @@ def allow_lookup(ip):
         return True
 
 
+CHECKOUT_PATH = '/api/create-checkout-session'
+WEBHOOK_PATH = '/api/stripe/webhook'
+UNLOCK_PATH = '/api/report-unlock'
+_PAYWALL_LOCK = threading.Lock()
+_REPORTS = {}
+_FREE_LOOKUPS = {}
+
+
+def paywall_enabled():
+    return env_flag('PAYWALL_ENABLED', False)
+
+
+def stripe_price_aud():
+    raw = os.environ.get('STRIPE_PRICE_AUD', '1000')
+    try:
+        value = int(str(raw).strip())
+    except (TypeError, ValueError):
+        return 1000
+    if value < 1:
+        return 1000
+    return value
+
+
+def free_lookup_daily_limit():
+    raw = os.environ.get('FREE_LOOKUP_DAILY_LIMIT', '3')
+    try:
+        value = int(str(raw).strip())
+    except (TypeError, ValueError):
+        return 3
+    if value < 1:
+        return 3
+    return min(value, 100000)
+
+
+def clear_paywall_state():
+    with _PAYWALL_LOCK:
+        _REPORTS.clear()
+        _FREE_LOOKUPS.clear()
+
+
+def allow_free_lookup(ip):
+    """Count a MotorWeb call against the free daily cap. Paywall off means no cap."""
+    if not paywall_enabled():
+        return True
+    limit = free_lookup_daily_limit()
+    day = time.strftime('%Y-%m-%d', time.gmtime())
+    with _PAYWALL_LOCK:
+        bucket = _FREE_LOOKUPS.setdefault(ip, {})
+        for key in list(bucket):
+            if key != day:
+                del bucket[key]
+        count = bucket.get(day, 0)
+        if count >= limit:
+            return False
+        bucket[day] = count + 1
+        return True
+
+
+def issue_report(vehicles):
+    report_id = secrets.token_urlsafe(18)
+    summary = [{
+        'make': item.get('make', ''),
+        'model': item.get('model', ''),
+        'year': item.get('year', ''),
+        'variant': item.get('variant', ''),
+        'body-style': item.get('body-style', ''),
+    } for item in vehicles]
+    with _PAYWALL_LOCK:
+        _REPORTS[report_id] = {'paid': False, 'vehicles': summary}
+    return report_id
+
+
+def report_unlocked(report_id):
+    if not report_id:
+        return None
+    with _PAYWALL_LOCK:
+        report = _REPORTS.get(report_id)
+        if report is None:
+            return None
+        return bool(report['paid'])
+
+
+def mark_report_paid(report_id):
+    if not report_id:
+        return False
+    with _PAYWALL_LOCK:
+        report = _REPORTS.get(report_id)
+        if report is None:
+            return False
+        report['paid'] = True
+        return True
+
+
+def read_body(environ, limit=65536):
+    try:
+        length = int(environ.get('CONTENT_LENGTH') or 0)
+    except (TypeError, ValueError):
+        length = 0
+    if length < 0 or length > limit:
+        return None
+    return environ['wsgi.input'].read(length)
+
+
+def allowed_return_url(url):
+    parsed = urllib.parse.urlparse(url or '')
+    if parsed.scheme not in {'http', 'https'} or not parsed.netloc:
+        return False
+    origin = f'{parsed.scheme}://{parsed.netloc}'
+    if origin in ALLOWED_ORIGINS:
+        return True
+    return parsed.hostname in {'localhost', '127.0.0.1'}
+
+
+def verify_stripe_signature(payload, header, secret, tolerance=300):
+    if not payload or not header or not secret:
+        return False
+    parts = {}
+    for item in header.split(','):
+        if '=' not in item:
+            continue
+        key, value = item.split('=', 1)
+        parts.setdefault(key.strip(), []).append(value.strip())
+    timestamps = parts.get('t') or []
+    signatures = parts.get('v1') or []
+    if not timestamps or not signatures:
+        return False
+    try:
+        timestamp = int(timestamps[0])
+    except ValueError:
+        return False
+    if abs(int(time.time()) - timestamp) > tolerance:
+        return False
+    signed = str(timestamp).encode() + b'.' + payload
+    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(expected, signature) for signature in signatures)
+
+
+def stripe_checkout(report_id, success_url, cancel_url):
+    secret = (os.environ.get('STRIPE_SECRET_KEY') or '').strip()
+    if not secret:
+        return None
+    amount = stripe_price_aud()
+    form = urllib.parse.urlencode({
+        'mode': 'payment',
+        'success_url': success_url,
+        'cancel_url': cancel_url,
+        'client_reference_id': report_id,
+        'metadata[report_id]': report_id,
+        'line_items[0][quantity]': '1',
+        'line_items[0][price_data][currency]': 'aud',
+        'line_items[0][price_data][unit_amount]': str(amount),
+        'line_items[0][price_data][product_data][name]': 'ShopTheBuild full build report',
+    }).encode()
+    request = urllib.request.Request(
+        'https://api.stripe.com/v1/checkout/sessions',
+        data=form,
+        headers={'Authorization': f'Bearer {secret}', 'Content-Type': 'application/x-www-form-urlencoded'},
+        method='POST',
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        data = json.loads(response.read().decode())
+    if not data.get('url'):
+        raise ValueError('stripe checkout missing url')
+    return data
+
+
 @lru_cache(maxsize=4)
 def client_context(encoded, password):
     try:
@@ -250,9 +419,22 @@ def application(environ, start_response):
         return [json.dumps(value).encode()]
 
     path = environ.get('PATH_INFO') or '/'
+    method = environ.get('REQUEST_METHOD') or 'GET'
     if path == '/health':
         state = 'active' if motorweb_active() else 'inactive'
         return reply('200 OK', {'status': 'running', 'motorweb': state})
+    if path in {CHECKOUT_PATH, UNLOCK_PATH} and method == 'OPTIONS':
+        return reply('204 No Content', {}, (
+            ('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'),
+            ('Access-Control-Allow-Headers', 'Content-Type'),
+            ('Access-Control-Max-Age', '600'),
+        ))
+    if path == CHECKOUT_PATH:
+        return create_checkout_response(environ, reply)
+    if path == WEBHOOK_PATH:
+        return stripe_webhook_response(environ, reply)
+    if path == UNLOCK_PATH:
+        return unlock_response(environ, reply)
     if path != LOOKUP_PATH:
         return reply('404 Not Found', {})
     if environ.get('REQUEST_METHOD') == 'GET' and not allow_lookup(client_ip(environ)):
@@ -271,6 +453,12 @@ def application(environ, start_response):
         if plate_allowlist_enabled():
             return reply('400 Bad Request', {'error': 'Use a MotorWeb test vehicle, such as QLD CB03.'})
         return reply('400 Bad Request', {'error': 'Provide a 17-character VIN, or a plate and Australian jurisdiction.'})
+    if paywall_enabled() and not allow_free_lookup(client_ip(environ)):
+        return reply(
+            '429 Too Many Requests',
+            {'error': 'Free lookup limit reached for today.'},
+            (('Retry-After', '86400'),),
+        )
     try:
         vehicles = lookup(motorweb_base_url(), query)
     except urllib.error.HTTPError as exc:
@@ -280,4 +468,75 @@ def application(environ, start_response):
         return reply('502 Bad Gateway', {'error': 'MotorWeb could not complete the test lookup.'})
     except (OSError, ValueError, KeyError, ET.ParseError):
         return reply('503 Service Unavailable', {'error': 'The MotorWeb test connection is unavailable.'})
-    return reply('200 OK', {'vehicles': vehicles})
+    payload = {'vehicles': vehicles}
+    if paywall_enabled():
+        payload['reportId'] = issue_report(vehicles)
+    return reply('200 OK', payload)
+
+
+def create_checkout_response(environ, reply):
+    if not paywall_enabled():
+        return reply('404 Not Found', {'error': 'paywall disabled'})
+    if environ.get('REQUEST_METHOD') != 'POST':
+        return reply('405 Method Not Allowed', {})
+    raw = read_body(environ)
+    if raw is None:
+        return reply('400 Bad Request', {'error': 'Invalid request body.'})
+    try:
+        body = json.loads(raw.decode() or '{}')
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return reply('400 Bad Request', {'error': 'Invalid request body.'})
+    report_id = str(body.get('reportId') or '').strip()
+    unlocked = report_unlocked(report_id)
+    if unlocked is None:
+        return reply('404 Not Found', {'error': 'Unknown report.'})
+    if unlocked:
+        return reply('200 OK', {'reportId': report_id, 'unlocked': True})
+    success_url = str(body.get('successUrl') or '')
+    cancel_url = str(body.get('cancelUrl') or '')
+    if not allowed_return_url(success_url) or not allowed_return_url(cancel_url):
+        return reply('400 Bad Request', {'error': 'Return URL is not allowed.'})
+    if not (os.environ.get('STRIPE_SECRET_KEY') or '').strip():
+        return reply('503 Service Unavailable', {'error': 'stripe not configured'})
+    try:
+        session = stripe_checkout(report_id, success_url, cancel_url)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        return reply('502 Bad Gateway', {'error': 'Stripe could not start checkout.'})
+    return reply('200 OK', {'reportId': report_id, 'sessionId': session.get('id', ''), 'url': session['url']})
+
+
+def stripe_webhook_response(environ, reply):
+    if environ.get('REQUEST_METHOD') != 'POST':
+        return reply('405 Method Not Allowed', {})
+    secret = (os.environ.get('STRIPE_WEBHOOK_SECRET') or '').strip()
+    if not secret:
+        return reply('503 Service Unavailable', {'error': 'stripe webhook not configured'})
+    raw = read_body(environ)
+    if raw is None:
+        return reply('400 Bad Request', {'error': 'Invalid webhook body.'})
+    header = environ.get('HTTP_STRIPE_SIGNATURE', '')
+    if not verify_stripe_signature(raw, header, secret):
+        return reply('400 Bad Request', {'error': 'Invalid Stripe signature.'})
+    try:
+        event = json.loads(raw.decode())
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return reply('400 Bad Request', {'error': 'Invalid webhook body.'})
+    if event.get('type') == 'checkout.session.completed':
+        session = (event.get('data') or {}).get('object') or {}
+        if session.get('payment_status') == 'paid':
+            report_id = ((session.get('metadata') or {}).get('report_id') or session.get('client_reference_id') or '')
+            mark_report_paid(str(report_id))
+    return reply('200 OK', {'received': True})
+
+
+def unlock_response(environ, reply):
+    if not paywall_enabled():
+        return reply('404 Not Found', {'error': 'paywall disabled'})
+    if environ.get('REQUEST_METHOD') != 'GET':
+        return reply('405 Method Not Allowed', {})
+    params = urllib.parse.parse_qs(environ.get('QUERY_STRING', ''))
+    report_id = (params.get('reportId') or [''])[0].strip()
+    unlocked = report_unlocked(report_id)
+    if unlocked is None:
+        return reply('404 Not Found', {'error': 'Unknown report.'})
+    return reply('200 OK', {'reportId': report_id, 'unlocked': unlocked})
