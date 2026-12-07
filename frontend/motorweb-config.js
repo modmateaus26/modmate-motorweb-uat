@@ -1,1 +1,1 @@
-window.modmateMotorWebEndpoint = 'https://modmate-motorweb-uat.onrender.com/api/motorweb/lookup';
+window.modmateMotorWebEndpoint = 'https://api.shopthebuild.com.au/api/motorweb/lookup';
