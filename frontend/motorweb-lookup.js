@@ -7,8 +7,8 @@
   const status = document.getElementById('regoStatus');
   plate.maxLength = 17;
   plate.parentNode.firstChild.textContent = 'Registration or VIN';
-  button.textContent = 'Look up test vehicle';
-  status.textContent = 'MotorWeb test lookup. Try plate CB03 with QLD.';
+  button.textContent = 'Look up vehicle';
+  status.textContent = 'Enter your registration or VIN and choose your state.';
   let sequence = 0;
   function clearResults() {
     sequence++;
@@ -19,7 +19,7 @@
   plate.addEventListener('input', clearResults);
   button.onclick = async () => {
     const value = plate.value.trim();
-    if (!value) { status.textContent = 'Enter a test plate or VIN.'; plate.focus(); return; }
+    if (!value) { status.textContent = 'Enter your registration or VIN.'; plate.focus(); return; }
     const id = ++sequence;
     const url = new URL(endpoint);
     url.search = new URLSearchParams(value.length === 17 ? {vin:value} : {plate:value,jurisdiction:state.value});
