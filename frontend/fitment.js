@@ -33,3 +33,36 @@ const FITMENT_CATALOG={
   performance:[]
  }
 };
+const FITMENT_YEAR_PAD = 25;
+function fitmentSpan(yearKey) {
+  const nums = String(yearKey || '').match(/\d{4}/g);
+  if (!nums || !nums.length) return null;
+  const start = Number(nums[0]);
+  const open = nums.length === 1 && /[–—-]\s*$/.test(String(yearKey));
+  const end = nums[1] ? Number(nums[1]) : (open ? 9999 : start);
+  return { start: Math.min(start, end), end: Math.max(start, end) };
+}
+function fitmentCovers(listed, buildYear) {
+  if (buildYear == null || !listed || !listed.length) return true;
+  const start = Math.min(...listed);
+  const end = Math.max(...listed);
+  return buildYear >= start - FITMENT_YEAR_PAD && buildYear <= end + FITMENT_YEAR_PAD;
+}
+window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear) {
+  const exact = FITMENT_CATALOG[[makeName, modelName, yearKey].join('|')];
+  const source = exact || Object.keys(FITMENT_CATALOG).map(key => {
+    const parts = key.split('|');
+    if (parts[0] !== makeName || parts[1] !== modelName) return null;
+    const span = fitmentSpan(parts[2]);
+    if (!span) return null;
+    const year = Number(buildYear);
+    if (!Number.isFinite(year)) return null;
+    if (year < span.start - FITMENT_YEAR_PAD || year > span.end + FITMENT_YEAR_PAD) return null;
+    const distance = year >= span.start && year <= span.end ? 0 : (year < span.start ? span.start - year : year - span.end);
+    return { key, distance };
+  }).filter(Boolean).sort((a, b) => a.distance - b.distance)[0];
+  const entry = exact || (source && FITMENT_CATALOG[source.key]);
+  if (!entry || buildYear == null) return entry || null;
+  const keep = list => (list || []).filter(item => fitmentCovers(item.years, Number(buildYear)));
+  return { ...entry, wheels: keep(entry.wheels), kits: keep(entry.kits), exhausts: keep(entry.exhausts), performance: keep(entry.performance) };
+};

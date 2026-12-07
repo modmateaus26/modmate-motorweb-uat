@@ -44,14 +44,14 @@
       </div>
 
       <form class="vehicle-card" id="vehicleForm">
-        <div class="card-head"><span class="step">01</span><div><h2>Find your car</h2><p>Choose a listed car, or enter any make, model and year below.</p></div></div>
-        <div class="finder-tabs" role="tablist" aria-label="Choose how to find your car"><button type="button" class="finder-tab active" data-finder-tab="manual" aria-selected="true">Make &amp; model</button><button type="button" class="finder-tab" data-finder-tab="rego" aria-selected="false">Check rego</button></div>
-        <div class="rego-panel hidden" id="regoPanel">
+        <div class="card-head"><span class="step">01</span><div><h2>Look up your plate</h2><p>Enter your registration and state, then choose your car. You can still pick a make and model.</p></div></div>
+        <div class="finder-tabs" role="tablist" aria-label="Choose how to find your car"><button type="button" class="finder-tab active" data-finder-tab="rego" aria-selected="true">Plate</button><button type="button" class="finder-tab" data-finder-tab="manual" aria-selected="false">Make &amp; model</button></div>
+        <div class="rego-panel" id="regoPanel">
           <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
-          <button type="button" class="rego-submit" id="regoLookup">OPEN OFFICIAL REGO CHECK <span>↗</span></button>
-          <p class="rego-status" id="regoStatus" aria-live="polite">This opens your state’s registration website. ShopTheBuild cannot identify a vehicle from its plate yet. Return to select the confirmed model.</p>
+          <button type="button" class="rego-submit" id="regoLookup">Look up vehicle</button>
+          <p class="rego-status" id="regoStatus" aria-live="polite">Enter your registration or VIN and choose your state.</p>
         </div>
-        <div class="manual-panel" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Holden" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. Commodore VF II SS" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
+        <div class="manual-panel hidden" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Holden" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. Commodore VF II SS" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
           <label>Make<select id="make" required><option value="">Select make</option></select></label>
           <label>Model<select id="model" required disabled><option value="">Select model</option></select></label>
           <div class="split">
@@ -98,7 +98,8 @@
         <p class="legal-alert" id="legalAlert"></p>
         <ol class="build-order" id="buildOrder"><li>Add upgrades below to create a recommended install order.</li></ol>
       </section>
-      <div class="stage-tabs" role="tablist" aria-label="Filter modifications by stage"><button class="active" data-stage="all">All mods</button><button data-stage="1">Stage 1</button><button data-stage="2">Stage 2</button><button data-stage="support">Supporting</button></div>
+      <p class="price-note">Every applicable upgrade is listed below, grouped by category. The stage chips only narrow that list. Confirm exact year, trim and part number before ordering.</p>
+      <div class="stage-tabs" role="tablist" aria-label="Optional stage filter"><button class="active" data-stage="all">All upgrades</button><button data-stage="1">Stage 1</button><button data-stage="2">Stage 2</button><button data-stage="support">Supporting</button></div>
       <p class="price-note"><strong>Australian price guide:</strong> typical retail and workshop ranges in AUD. Exact quotes vary by vehicle, brand, location and condition.</p>
       <p class="price-note"><strong>Horsepower guide:</strong> individual rough estimates use the listed factory output. Gains from multiple parts overlap and must not be added together. Actual gains and wheel horsepower vary with fuel, tune, parts, condition and dyno.</p>
       <p class="price-note"><strong>Vehicle-specific brands:</strong> a named product appears only when its maker lists an application for the selected model group. Confirm exact year, trim and part number before ordering. Prices and gains remain generic estimates. Shopping links open third-party searches, not verified fitment or affiliate offers.</p>
@@ -219,11 +220,11 @@
 
   <footer><div class="brand"><img class="brand-mark" src="brand-mark.svg" alt="" width="36" height="36"><span class="wordmark">SHOPTHEBUILD</span></div><p>Independent educational guide. Not mechanical, engineering or legal advice.</p><p><a href="#about">How estimates work</a> · <a href="#contact">Contact</a></p></footer>
   <script src="vehicle-catalogue.js"></script>
-  <script src="fitment.js"></script>
-  <script src="app.js"></script>
-  <script src="vehicle-entry.js"></script>
+  <script src="fitment.js?v=3"></script>
+  <script src="app.js?v=4"></script>
+  <script src="vehicle-entry.js?v=4"></script>
   <script src="motorweb-config.js?v=2"></script>
-  <script src="motorweb-lookup.js?v=2"></script>
-  <script src="site-v2.js"></script>
+  <script src="motorweb-lookup.js?v=3"></script>
+  <script src="site-v2.js?v=4"></script>
 </body>
 </html>

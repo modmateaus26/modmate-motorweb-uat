@@ -272,6 +272,11 @@
 .contact-intro a{color:#C6FF00;font-weight:700}
 .contact-intro a:hover{color:#8FBF00}
 
+.mods-grouped{display:flex;flex-direction:column;gap:8px}
+.mod-group-title{grid-column:1 / -1;margin:18px 0 0;color:#2B2D31;font-size:1.35rem}
+.tag.generic{background:#FFF1EA;color:#2B2D31;box-shadow:inset 0 0 0 1px #FF5A1F}
+.price-asof{margin:8px 0 0;color:#2B2D31;font-size:.78rem}
+
 /* Display face wins over earlier font shorthands. Body copy stays Inter.
    Lime is reserved for dark surfaces; light sections keep Graphite text. */
 :is(h1,h2,h3,.step,.method h3,.method li>span,.stat strong,.hero-stats strong,.card-head h2,.mod-card h3,.result-title h2,.guide-heading h2,.editorial h2,.guide-list strong,.workshop-finder h2,.partner-intro h2,.listing-plan h3,.application-copy h3,.contact-intro h2,.directory-launch,.directory-card h3,.article h1,.article h2,.finder-shell:before,.brand,.wordmark,.planner-head h3,.planner-summary strong){
