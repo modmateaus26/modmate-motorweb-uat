@@ -30,6 +30,7 @@
       const data = await response.json();
       if (id !== sequence) return;
       if (!response.ok) throw new Error(data.error || 'Lookup unavailable.');
+      if (window.PAYWALL_ENABLED && data.reportId) window.shopReportId = data.reportId;
       status.textContent = data.vehicles.length ? 'Choose your vehicle: ' : 'No matching vehicle.';
       for (const car of data.vehicles) {
         const select = document.createElement('button');

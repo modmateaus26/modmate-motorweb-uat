@@ -280,6 +280,18 @@
 .mod-links .search-at,.mod-links .affiliate-note{grid-column:1 / -1;display:block;margin-top:4px;font-size:.75rem;font-weight:600;color:#3e4248;background:transparent}
 .mod-links .search-at a{display:inline;background:transparent !important;color:#0B0B0C !important;padding:0;margin:0 10px 0 0;font-size:.75rem;font-weight:700;text-decoration:underline;box-shadow:none}
 .mod-links .affiliate-note{font-weight:500}
+body.report-locked #builder,
+body.report-locked #modsGrid,
+body.report-locked .stage-tabs,
+body.report-locked .reality-check,
+body.report-locked .feature-grid,
+body.report-locked #results > .price-note{display:none !important}
+.report-paywall{margin:28px 0;padding:28px;background:#0B0B0C;color:#F4F5F2;border-radius:16px}
+.report-paywall .eyebrow{color:#C6FF00}
+.report-paywall h3{margin:0 0 10px;font-size:clamp(1.6rem,3vw,2.2rem)}
+.report-paywall p{max-width:640px;color:#D9DCE0}
+.report-paywall button{margin-top:16px;border:0;border-radius:9px;background:#C6FF00;color:#0B0B0C;font-weight:800;padding:14px 18px;cursor:pointer}
+.paywall-status{min-height:1.2em;margin-top:10px}
 
 /* Display face wins over earlier font shorthands. Body copy stays Inter.
    Lime is reserved for dark surfaces; light sections keep Graphite text. */
