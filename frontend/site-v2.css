@@ -276,6 +276,10 @@
 .mod-group-title{grid-column:1 / -1;margin:18px 0 0;color:#2B2D31;font-size:1.35rem}
 .tag.generic{background:#FFF1EA;color:#2B2D31;box-shadow:inset 0 0 0 1px #FF5A1F}
 .price-asof{margin:8px 0 0;color:#2B2D31;font-size:.78rem}
+.mod-links .buy-seller{background:#C6FF00;color:#0B0B0C}
+.mod-links .search-at,.mod-links .affiliate-note{grid-column:1 / -1;display:block;margin-top:4px;font-size:.75rem;font-weight:600;color:#3e4248;background:transparent}
+.mod-links .search-at a{display:inline;background:transparent !important;color:#0B0B0C !important;padding:0;margin:0 10px 0 0;font-size:.75rem;font-weight:700;text-decoration:underline;box-shadow:none}
+.mod-links .affiliate-note{font-weight:500}
 
 /* Display face wins over earlier font shorthands. Body copy stays Inter.
    Lime is reserved for dark surfaces; light sections keep Graphite text. */
