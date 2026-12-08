@@ -375,7 +375,7 @@ class PaywallTests(unittest.TestCase):
         self.enable_lookup()
         os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
         os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
-        os.environ['STRIPE_PRICE_AUD'] = '1000'
+        self.assertEqual(app.stripe_price_aud(), 500)
         with patch('app.client_context', return_value=ssl.create_default_context()), \
                 patch('app.urllib.request.urlopen', return_value=FakeResponse(SAMPLE_XML)):
             _, _, body = call('/api/motorweb/lookup', 'vin=6G1FF4EP0FL101726')
@@ -395,7 +395,7 @@ class PaywallTests(unittest.TestCase):
         request = urlopen.call_args.args[0]
         self.assertEqual(request.full_url, 'https://api.stripe.com/v1/checkout/sessions')
         posted = request.data.decode()
-        self.assertIn('unit_amount%5D=1000', posted)
+        self.assertIn('unit_amount%5D=500', posted)
         self.assertIn('currency%5D=aud', posted)
         self.assertIn(f'metadata%5Breport_id%5D={report_id}', posted)
         self.assertNotIn('sk_test_example', posted)

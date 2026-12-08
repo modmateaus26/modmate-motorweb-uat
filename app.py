@@ -188,13 +188,13 @@ def paywall_enabled():
 
 
 def stripe_price_aud():
-    raw = os.environ.get('STRIPE_PRICE_AUD', '1000')
+    raw = os.environ.get('STRIPE_PRICE_AUD', '500')
     try:
         value = int(str(raw).strip())
     except (TypeError, ValueError):
-        return 1000
+        return 500
     if value < 1:
-        return 1000
+        return 500
     return value
 
 
