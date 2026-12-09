@@ -1,6 +1,16 @@
 {
-  "status": "placeholder",
-  "updated": "2026-11-28",
+  "status": "live",
+  "updated": "2026-12-09",
   "note": "Only workshops that have opted in and been approved should be listed here. Invited businesses that have not agreed must not be published.",
-  "workshops": []
+  "workshops": [
+    {
+      "id": "999brakes-lidcombe",
+      "name": "999Brakes",
+      "suburb": "Lidcombe",
+      "state": "NSW",
+      "postcode": "2141",
+      "specialty": "Suspension and brakes",
+      "summary": "999brakes By 999Automotive. Brakes, chassis and suspension workshop trading since 2003. Brake upgrades (AP Racing, Brembo, KPR Brakes, DBA, Endless), 4WD and off-road brake packages (rotors, pads and complete brake kits), and custom brake kits matched to caliper and rotor. 123 John Street, Lidcombe NSW 2141. Phone 02 9643 1776. 7-day service line 0428 838 848. Email info@999brakes.com. Website https://www.999brakes.com.au. Contact Tony."
+    }
+  ]
 }
