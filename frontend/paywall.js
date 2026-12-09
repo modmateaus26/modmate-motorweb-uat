@@ -1,4 +1,9 @@
 (() => {
+  const priceLabel = `Unlock full build report - ${window.PAYWALL_PRICE_LABEL || '$5'}`;
+  const heading = document.querySelector('#reportPaywall h3');
+  const unlockButton = document.getElementById('unlockReport');
+  if (heading) heading.textContent = priceLabel;
+  if (unlockButton) unlockButton.textContent = priceLabel;
   if (!window.PAYWALL_ENABLED) return;
   const api = String(window.PAYWALL_API_BASE || 'https://api.shopthebuild.com.au').replace(/\/$/, '');
   const panel = document.getElementById('reportPaywall');
