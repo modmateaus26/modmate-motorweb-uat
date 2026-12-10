@@ -25,15 +25,50 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="site-v2.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+  (function () {
+    var moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1};
+    var id = (location.hash || '').replace('#', '');
+    document.documentElement.setAttribute('data-show', moto[id] ? 'motorbike' : 'car');
+  })();
+  </script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#top" aria-label="ShopTheBuild home"><img class="brand-mark" src="brand-mark.svg" alt="" width="36" height="36"><span class="wordmark">SHOPTHEBUILD</span></a>
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
-    <nav id="site-nav"><a href="#finder">Performance planner</a><a href="#guides">Build guides</a><a href="#workshops">Workshops</a><a href="#list-workshop">List your workshop</a><a href="#contact">Contact</a></nav>
+    <nav id="site-nav"><a href="#motorbike" data-section="motorbike">Motorbike</a><a href="#car" data-section="car">Car</a><a href="#workshops">Workshops</a><a href="#list-workshop">List your workshop</a><a href="#contact">Contact</a></nav>
   </header>
 
   <main id="top">
+    <section id="motorbike" data-panel="motorbike">
+      <div class="section-hero">
+        <p class="eyebrow">MOTORBIKE</p>
+        <h2>Chopper, Harley-Davidson and performance parts.</h2>
+        <p class="parts-lead">Example catalogue for custom choppers and bike performance parts. Prices are placeholders, not quotes.</p>
+      </div>
+      <div class="parts-band">
+        <div class="catalog-anchors"><span id="chopper"></span><span id="harley-davidson"></span><span id="motorbike-performance"></span></div>
+        <div class="catalog-app" data-catalog-section="motorbike" data-catalog-base="">
+          <div class="catalog-toolbar">
+            <div class="stage-tabs" data-role="filters" role="tablist" aria-label="Motorbike categories"></div>
+            <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search example parts"></label>
+          </div>
+          <div class="stage-tabs subfilters" data-role="subfilters" role="tablist" aria-label="Performance areas" hidden></div>
+          <p class="example-banner">Example pricing. These figures are placeholders until they are updated. Not a quote.</p>
+          <p class="catalog-status" data-role="status" role="status"></p>
+          <div class="parts-grid" data-role="grid"></div>
+          <nav class="pager" data-role="pager" aria-label="Motorbike catalogue pages"></nav>
+        </div>
+        <aside class="listing-teaser" id="motorbike-builders">
+          <p class="eyebrow">MOTORBIKE BUILDERS</p>
+          <h3>Autobahn</h3>
+          <p>Example listing. Items are placeholders until Autobahn supplies them. Contact details are not confirmed.</p>
+          <a class="primary-link" href="builders/autobahn.html" id="builder-autobahn">View Autobahn listing</a>
+        </aside>
+      </div>
+    </section>
+    <div id="car" data-panel="car">
     <section class="finder-shell" id="finder">
       <div class="intro">
         <p class="eyebrow">AUSTRALIAN CAR MOD PLANNER</p>
@@ -120,6 +155,39 @@
       </section>
     </section>
 
+    <section class="parts-band" id="car-catalogue">
+      <div class="catalog-anchors"><span id="holley"></span><span id="car-parts"></span><span id="car-performance"></span></div>
+      <p class="eyebrow">CAR PARTS</p>
+      <h2>Holley, car parts and performance.</h2>
+      <p class="parts-lead">Example catalogue for the car section. Search links are generic. Prices are placeholders, not quotes.</p>
+      <div class="catalog-app" data-catalog-section="car" data-catalog-base="">
+        <div class="catalog-toolbar">
+          <div class="stage-tabs" data-role="filters" role="tablist" aria-label="Car categories"></div>
+          <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search example parts"></label>
+        </div>
+        <div class="stage-tabs subfilters" data-role="subfilters" role="tablist" aria-label="Performance areas" hidden></div>
+        <p class="example-banner">Example pricing. These figures are placeholders until they are updated. Not a quote.</p>
+        <p class="catalog-status" data-role="status" role="status"></p>
+        <div class="parts-grid" data-role="grid"></div>
+        <nav class="pager" data-role="pager" aria-label="Car catalogue pages"></nav>
+      </div>
+    </section>
+
+    <section class="parts-band" id="holley-customiser" hidden>
+      <p class="eyebrow">HOLLEY PARTS CUSTOMISER</p>
+      <h2>Configure a carburettor or fuel-system part.</h2>
+      <p class="parts-lead">ShopTheBuild is not affiliated with Holley. Prices come from one config file and are examples, not a quote. No manufacturer part numbers are used.</p>
+      <div id="holleyCustomiserRoot"></div>
+    </section>
+
+    <section class="parts-band" id="car-shops">
+      <p class="eyebrow">CAR SHOPS</p>
+      <h2>Supercheap Auto</h2>
+      <p class="parts-lead">Example listing, not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders. No store address or phone number is shown.</p>
+      <a class="primary-link" href="builders/supercheap-auto.html" id="builder-supercheap-auto">View Supercheap Auto listing</a>
+    </section>
+    </div>
+
     <section class="workshop-finder" id="workshops">
       <div>
         <p class="eyebrow">WORKSHOP DIRECTORY</p>
@@ -139,6 +207,24 @@
         </div>
         <ul class="directory-results" id="directoryResults" hidden></ul>
         <p class="directory-empty" id="directoryEmpty" hidden>No approved workshops match those filters yet. Try another suburb or specialty, or <a href="#list-workshop">list your workshop</a>.</p>
+        <div class="shop-groups" id="shop-groups">
+          <div>
+            <p class="eyebrow">MOTORBIKE BUILDERS</p>
+            <a class="directory-card shop-group-card" href="builders/autobahn.html">
+              <h3>Autobahn</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Items are examples until Autobahn supplies them. Details coming soon.</p>
+            </a>
+          </div>
+          <div>
+            <p class="eyebrow">CAR SHOPS</p>
+            <a class="directory-card shop-group-card" href="builders/supercheap-auto.html">
+              <h3>Supercheap Auto</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders.</p>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -230,6 +316,11 @@
   <script src="fitment.js?v=3"></script>
   <script src="affiliate-config.js?v=1"></script>
   <script src="app.js?v=6"></script>
+  <script src="part-card.js?v=1"></script>
+  <script src="catalog-data.js?v=1"></script>
+  <script src="catalog.js?v=1"></script>
+  <script src="holley-customiser-config.js?v=1"></script>
+  <script src="holley-customiser.js?v=1"></script>
   <script src="paywall-config.js?v=2"></script>
   <script src="paywall.js?v=2"></script>
   <script src="vehicle-entry.js?v=5"></script>
