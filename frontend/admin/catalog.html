@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B0B0C">
+  <title>Catalogue editor | ShopTheBuild</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800;1,125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../mod-links.css">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site-v2.css">
+  <link rel="stylesheet" href="catalog.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body class="admin-page">
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="ShopTheBuild home"><img class="brand-mark" src="../brand-mark.svg" alt="" width="36" height="36"><span class="wordmark">SHOPTHEBUILD</span></a>
+    <p class="admin-kicker">Catalogue editor</p>
+    <a class="admin-back" href="../index.html">Back to site</a>
+  </header>
+  <main class="admin-main">
+    <section class="admin-help">
+      <p class="eyebrow">NOT ON THE PUBLIC NAV</p>
+      <h1>Edit Shannon's catalogue</h1>
+      <p>This is a static site. Nothing you change here is published by itself. The editor autosaves a draft in this browser only. The public pages keep reading the files in the repo until those files are updated.</p>
+      <p><strong>To publish:</strong> download the file, send it to your assistant, and ask them to commit it after you say it is OK. For the main catalogue they run <code>python3 scripts/generate_catalog.py --apply path/to/catalog.json</code> from the repo, then commit <code>frontend/catalog/</code>. A password-protected button that saves straight to the live site would need a small backend or a headless CMS. That is your decision, not something this page does.</p>
+    </section>
+
+    <div class="admin-toolbar">
+      <label>Editing
+        <select id="source"></select>
+      </label>
+      <label>Search
+        <input id="search" type="search" placeholder="Name or description">
+      </label>
+      <label>Category
+        <select id="filterCategory"></select>
+      </label>
+      <label>Subcategory
+        <select id="filterSubcategory"></select>
+      </label>
+      <label>Section
+        <select id="filterSection">
+          <option value="All">All sections</option>
+          <option value="motorbike">Motorbike</option>
+          <option value="car">Car</option>
+        </select>
+      </label>
+      <button type="button" id="bulkDelete">Delete generated examples in this filter</button>
+    </div>
+    <p id="draftBanner" class="example-banner" hidden></p>
+    <p id="status" class="catalog-status" role="status">Loading catalogue…</p>
+    <div id="list" class="admin-list"></div>
+    <nav id="pager" class="pager" aria-label="Editor pages"></nav>
+
+    <div class="admin-editor">
+      <form id="editor">
+        <h2 id="editorTitle">Add a part</h2>
+        <label>Name <input id="fieldName" required maxlength="160"></label>
+        <label>Category
+          <select id="fieldCategory"></select>
+        </label>
+        <label>Subcategory
+          <select id="fieldSubcategory"></select>
+        </label>
+        <label>Section
+          <select id="fieldSection">
+            <option value="car">Car</option>
+            <option value="motorbike">Motorbike</option>
+          </select>
+        </label>
+        <label>Price, AUD <input id="fieldPrice" type="number" min="0" step="1" required></label>
+        <label>Description <textarea id="fieldDescription" maxlength="400" required></textarea></label>
+        <label>Photo path to commit <input id="fieldPhoto" placeholder="catalog/placeholders/generic.svg"></label>
+        <label>Or upload a photo
+          <input id="fieldPhotoFile" type="file" accept="image/*">
+        </label>
+        <img id="photoPreview" class="admin-photo" alt="" hidden>
+        <label>Buy link, optional <input id="fieldBuy" type="url" placeholder="https://"></label>
+        <label class="confirm-row"><input id="fieldExample" type="checkbox" checked> Example pricing</label>
+        <label class="confirm-row"><input id="fieldGenerated" type="checkbox"> Generated example (bulk delete removes these)</label>
+        <div class="admin-form-actions">
+          <button type="submit" id="savePart">Add part</button>
+          <button type="button" id="cancelEdit">Clear form</button>
+        </div>
+      </form>
+      <aside>
+        <p class="eyebrow">LIVE PREVIEW</p>
+        <div id="preview"></div>
+      </aside>
+    </div>
+
+    <div class="admin-actions">
+      <button type="button" id="download">Download catalog.json</button>
+      <button type="button" id="template">Download CSV template</button>
+      <label class="import-label">Import catalog.json/CSV
+        <input id="importFile" type="file" accept=".json,.csv,application/json,text/csv">
+      </label>
+      <button type="button" id="discard">Discard this browser's draft</button>
+    </div>
+  </main>
+  <script src="../part-card.js"></script>
+  <script src="../catalog-data.js"></script>
+  <script src="catalog.js"></script>
+</body>
+</html>

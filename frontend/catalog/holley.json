@@ -1,0 +1,74 @@
+[
+  {
+    "id": "holley-4150-style-750",
+    "name": "4150-style 750 CFM carburettor",
+    "category": "Holley",
+    "subcategory": "",
+    "price": 890,
+    "description": "Example 4150-style carburettor in a 750 CFM range. Not a manufacturer part number or a quote.",
+    "photo": "catalog/placeholders/holley.svg",
+    "section": "car",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "holley-600-cfm",
+    "name": "600 CFM vacuum-secondary carburettor",
+    "category": "Holley",
+    "subcategory": "",
+    "price": 720,
+    "description": "Example carburettor in a 600 CFM range. Not a manufacturer part number or a quote.",
+    "photo": "catalog/placeholders/holley.svg",
+    "section": "car",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "holley-efi-throttle-body",
+    "name": "EFI throttle body",
+    "category": "Holley",
+    "subcategory": "",
+    "price": 1100,
+    "description": "Example EFI throttle body for a Holley-style fuel system. Not a manufacturer part number or a quote.",
+    "photo": "catalog/placeholders/holley.svg",
+    "section": "car",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "holley-fuel-pump",
+    "name": "Electric fuel pump",
+    "category": "Holley",
+    "subcategory": "",
+    "price": 340,
+    "description": "Example electric fuel pump. Not a manufacturer part number or a quote.",
+    "photo": "catalog/placeholders/holley.svg",
+    "section": "car",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "holley-regulator",
+    "name": "Fuel pressure regulator",
+    "category": "Holley",
+    "subcategory": "",
+    "price": 180,
+    "description": "Example fuel pressure regulator. Not a manufacturer part number or a quote.",
+    "photo": "catalog/placeholders/holley.svg",
+    "section": "car",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "holley-hose-8an",
+    "name": "Braided fuel hose kit, -8AN",
+    "category": "Holley",
+    "subcategory": "",
+    "price": 220,
+    "description": "Example braided hose kit in a -8AN size. Not a manufacturer part number or a quote.",
+    "photo": "catalog/placeholders/holley.svg",
+    "section": "car",
+    "example": true,
+    "generated": false
+  }
+]

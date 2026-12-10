@@ -1,0 +1,74 @@
+[
+  {
+    "id": "hd-springer-front",
+    "name": "Springer front end",
+    "category": "Harley-Davidson",
+    "subcategory": "",
+    "price": 3200,
+    "description": "Example springer front end for a custom Harley-Davidson style chopper. Placeholder, not a specific product.",
+    "photo": "catalog/placeholders/harley-davidson.svg",
+    "section": "motorbike",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "hd-wide-glide",
+    "name": "Wide-glide front end",
+    "category": "Harley-Davidson",
+    "subcategory": "",
+    "price": 3400,
+    "description": "Example wide-glide front end. Placeholder, not a specific product.",
+    "photo": "catalog/placeholders/harley-davidson.svg",
+    "section": "motorbike",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "hd-ape-hangers",
+    "name": "Ape hanger bars",
+    "category": "Harley-Davidson",
+    "subcategory": "",
+    "price": 680,
+    "description": "Example ape hanger bars. Placeholder, not a specific product.",
+    "photo": "catalog/placeholders/harley-davidson.svg",
+    "section": "motorbike",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "hd-forward-controls",
+    "name": "Forward controls",
+    "category": "Harley-Davidson",
+    "subcategory": "",
+    "price": 760,
+    "description": "Example forward controls. Placeholder, not a specific product.",
+    "photo": "catalog/placeholders/harley-davidson.svg",
+    "section": "motorbike",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "hd-custom-exhaust",
+    "name": "Custom exhaust",
+    "category": "Harley-Davidson",
+    "subcategory": "",
+    "price": 1600,
+    "description": "Example custom exhaust. Placeholder, not a specific product.",
+    "photo": "catalog/placeholders/harley-davidson.svg",
+    "section": "motorbike",
+    "example": true,
+    "generated": false
+  },
+  {
+    "id": "hd-solo-seat",
+    "name": "Solo seat",
+    "category": "Harley-Davidson",
+    "subcategory": "",
+    "price": 520,
+    "description": "Example solo seat. Placeholder, not a specific product.",
+    "photo": "catalog/placeholders/harley-davidson.svg",
+    "section": "motorbike",
+    "example": true,
+    "generated": false
+  }
+]

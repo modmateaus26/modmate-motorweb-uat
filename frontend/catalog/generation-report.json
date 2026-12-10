@@ -1,0 +1,38 @@
+{
+  "seconds": 0.0285,
+  "total": 5024,
+  "byCategory": {
+    "Chopper": 6,
+    "Harley-Davidson": 6,
+    "Holley": 6,
+    "Car parts": 6,
+    "Performance": 5000
+  },
+  "bySubcategory": {
+    "Engine internals": 480,
+    "Forced induction": 460,
+    "Intake": 260,
+    "Exhaust": 440,
+    "Fuel system": 300,
+    "Ignition": 200,
+    "Engine management and tuning": 260,
+    "Cooling": 220,
+    "Drivetrain and clutch": 280,
+    "Suspension": 400,
+    "Brakes": 380,
+    "Wheels and tyres": 260,
+    "Chassis and bracing": 200,
+    "Aero": 150,
+    "Nitrous": 130,
+    "Gauges and electronics": 180,
+    "Motorbike performance": 400
+  },
+  "bySection": {
+    "motorbike": 412,
+    "car": 4612
+  },
+  "performanceSection": {
+    "car": 4600,
+    "motorbike": 400
+  }
+}

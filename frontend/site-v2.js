@@ -302,3 +302,40 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
     if(result.ok && !result.mailto) form.reset();
   };
 })();
+
+/* Motorbike / Car section switch. Shared pages (workshops, contact) stay put. */
+(function vehicleSections(){
+  const moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1};
+  const car = {car:1, finder:1, guides:1, results:1, 'car-catalogue':1, holley:1, 'car-parts':1, 'car-performance':1, 'holley-customiser':1, 'car-shops':1, 'builder-supercheap-auto':1, top:1};
+  const nav = document.getElementById('site-nav');
+  if(!document.querySelector('[data-panel]')) return;
+
+  function show(section){
+    document.documentElement.setAttribute('data-show', section);
+    if(!nav) return;
+    nav.querySelectorAll('[data-section]').forEach((link) => {
+      link.classList.toggle('is-active', link.getAttribute('data-section') === section);
+    });
+  }
+
+  function fromHash(){
+    const id = (location.hash || '').replace('#', '');
+    if(moto[id]) return 'motorbike';
+    if(car[id]) return 'car';
+    return null;
+  }
+
+  const initial = fromHash();
+  if(initial) show(initial);
+  else show(document.documentElement.getAttribute('data-show') || 'car');
+
+  window.addEventListener('hashchange', () => {
+    const next = fromHash();
+    if(next) show(next);
+  });
+  if(nav){
+    nav.querySelectorAll('[data-section]').forEach((link) => {
+      link.addEventListener('click', () => show(link.getAttribute('data-section')));
+    });
+  }
+})();

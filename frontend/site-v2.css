@@ -1,5 +1,5 @@
 /* Add space so in-page anchors sit below the sticky header */
-#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how{scroll-margin-top:84px}
+#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how,#motorbike,#car,#chopper,#harley-davidson,#motorbike-performance,#car-catalogue,#holley,#car-parts,#car-performance,#holley-customiser,#car-shops,#motorbike-builders,#builder-autobahn{scroll-margin-top:84px}
 
 /* ShopTheBuild site additions: mobile menu, workshop directory, contact form.
    Loaded after the original stylesheets so these rules can override nav hiding under 850px. */
@@ -295,9 +295,73 @@ body.report-locked #results > .price-note{display:none !important}
 
 /* Display face wins over earlier font shorthands. Body copy stays Inter.
    Lime is reserved for dark surfaces; light sections keep Graphite text. */
-:is(h1,h2,h3,.step,.method h3,.method li>span,.stat strong,.hero-stats strong,.card-head h2,.mod-card h3,.result-title h2,.guide-heading h2,.editorial h2,.guide-list strong,.workshop-finder h2,.partner-intro h2,.listing-plan h3,.application-copy h3,.contact-intro h2,.directory-launch,.directory-card h3,.article h1,.article h2,.finder-shell:before,.brand,.wordmark,.planner-head h3,.planner-summary strong){
+:is(h1,h2,h3,.step,.method h3,.method li>span,.stat strong,.hero-stats strong,.card-head h2,.mod-card h3,.part-card h3,.result-title h2,.guide-heading h2,.editorial h2,.guide-list strong,.workshop-finder h2,.partner-intro h2,.listing-plan h3,.application-copy h3,.contact-intro h2,.directory-launch,.directory-card h3,.article h1,.article h2,.finder-shell:before,.brand,.wordmark,.planner-head h3,.planner-summary strong,.section-hero h2,.listing-page h1,.customiser-summary h3){
   font-family:"Archivo",sans-serif;
   font-style:italic;
   font-weight:900;
   font-stretch:expanded;
+}
+
+html[data-show="car"] [data-panel="motorbike"]{display:none}
+html[data-show="motorbike"] [data-panel="car"]{display:none}
+nav#site-nav a.is-active{color:#C6FF00}
+
+.section-hero{padding:72px clamp(20px,7vw,110px) 36px;background:#0B0B0C;color:#F4F5F2}
+.section-hero h2,.section-hero .eyebrow{color:#F4F5F2}
+.section-hero h2{font-size:clamp(1.85rem,3.2vw,2.8rem);text-transform:uppercase;margin:0 0 12px;max-width:18ch}
+.parts-band h2,.parts-band .eyebrow,.listing-page h1,.listing-page h2,.listing-page .eyebrow{color:#2B2D31}
+.section-hero .parts-lead{color:#bac5d0;max-width:640px}
+.parts-band{padding:48px clamp(16px,5vw,72px) 72px;background:#eef2f5;color:#2B2D31}
+.parts-band h2{font-size:clamp(1.6rem,3vw,2.4rem);text-transform:uppercase;margin:0 0 8px}
+.parts-lead{max-width:720px;color:#4d6170}
+.example-banner{margin:16px 0;padding:12px 16px;border:1px solid #8FBF00;background:#2B2D31;color:#F4F5F2;border-radius:10px;font-weight:700}
+.catalog-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0 12px}
+.catalog-search{display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:800}
+.catalog-search input,.catalog-search select{font:600 .95rem Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #c3ccd6;border-radius:9px;background:#fff;color:#111a24;width:min(100%,280px)}
+.subfilters{margin-bottom:12px}
+.catalog-status{color:#4d6170;font-size:.85rem}
+.catalog-empty{color:#4d6170}
+.parts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.part-card{background:#fff;border:1px solid #d4dcd6;border-radius:16px;padding:16px;display:flex;flex-direction:column;box-shadow:0 8px 30px #2437480b}
+.part-card h3{font-size:1.05rem;line-height:1.15;text-transform:uppercase;margin:12px 0 8px;overflow-wrap:anywhere}
+.part-card p{color:#627068;font-size:.85rem}
+.part-photo{aspect-ratio:4/3;background:#e7ecf1;border-radius:12px;overflow:hidden}
+.part-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.card-top{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.pager button{border:1px solid #b9c4bd;background:#fff;border-radius:99px;padding:8px 12px;font-weight:800;cursor:pointer}
+.pager button.active{background:#C6FF00;border-color:#C6FF00;color:#0B0B0C}
+.pager button:disabled{opacity:.45;cursor:default}
+.subfilters[hidden],#holley-customiser[hidden]{display:none !important}
+.listing-teaser,.shop-groups{margin-top:28px}
+.listing-teaser h3,.shop-groups h3{text-transform:uppercase;margin:0 0 8px}
+.primary-link{display:inline-block;text-decoration:none;background:#C6FF00;color:#0B0B0C;padding:14px 18px;border-radius:9px;font-weight:800}
+.shop-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shop-group-card{display:block;text-decoration:none;color:inherit}
+.shop-group-card h3{margin-bottom:6px}
+.listing-page{padding:48px clamp(16px,5vw,72px) 72px;background:#eef2f5;color:#2B2D31}
+.listing-page h1{font-size:clamp(2rem,4vw,3rem);text-transform:uppercase;margin:0 0 12px}
+.listing-page h2{text-transform:uppercase;margin:24px 0 8px}
+.listing-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.listing-facts div{background:#fff;border:1px solid #d4dcd6;border-radius:12px;padding:12px}
+.listing-facts dt{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#627068}
+.listing-facts dd{margin:4px 0 0;font-weight:700}
+.customiser-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:16px;align-items:start}
+.customiser-form,.customiser-summary{background:#fff;border:1px solid #d4dcd6;border-radius:16px;padding:18px}
+.customiser-form label,.jet-fields label{display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:800;margin-bottom:12px}
+.customiser-form select{font:600 1rem Inter,system-ui,sans-serif;padding:12px;border:1px solid #c3ccd6;border-radius:9px;background:#fff;color:#111a24}
+.jet-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.customiser-price small{display:block;color:#627068;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
+.customiser-price strong{font-size:2rem}
+.build-saved{list-style:none;padding:0;margin:8px 0 0}
+.build-saved li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #e0e6e1;font-size:.82rem}
+.build-saved button{border:0;background:transparent;font-weight:800;cursor:pointer}
+.catalog-anchors{position:relative;height:0}
+@media(max-width:850px){
+  .parts-grid,.shop-groups,.listing-facts,.customiser-layout{grid-template-columns:1fr 1fr}
+  .customiser-layout{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .parts-grid,.shop-groups,.listing-facts,.jet-fields{grid-template-columns:1fr}
+  .section-hero,.parts-band,.listing-page{padding-left:16px;padding-right:16px}
 }
