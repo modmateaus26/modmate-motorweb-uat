@@ -1,5 +1,5 @@
 /* Add space so in-page anchors sit below the sticky header */
-#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how,#motorbike,#car,#chopper,#harley-davidson,#motorbike-performance,#car-catalogue,#holley,#car-parts,#car-performance,#holley-customiser,#car-shops,#motorbike-builders,#builder-autobahn{scroll-margin-top:84px}
+#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how,#motorbike,#car,#chopper,#harley-davidson,#motorbike-performance,#car-catalogue,#holley,#car-parts,#car-performance,#holley-customiser,#car-shops,#motorbike-builders,#builder-autobahn,#motorbike-workshops,#motorbike-guides,#motorbike-planner,#shop-groups,#builder-supercheap-auto,#builder-superspares,#builder-automotive-superstore{scroll-margin-top:84px}
 
 /* ShopTheBuild site additions: mobile menu, workshop directory, contact form.
    Loaded after the original stylesheets so these rules can override nav hiding under 850px. */
@@ -321,6 +321,7 @@ nav#site-nav a.is-active{color:#C6FF00}
 .subfilters{margin-bottom:12px}
 .catalog-status{color:#4d6170;font-size:.85rem}
 .catalog-empty{color:#4d6170}
+.catalog-empty a{color:#0B0B0C;font-weight:800}
 .parts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .part-card{background:#fff;border:1px solid #d4dcd6;border-radius:16px;padding:16px;display:flex;flex-direction:column;box-shadow:0 8px 30px #2437480b}
 .part-card h3{font-size:1.05rem;line-height:1.15;text-transform:uppercase;margin:12px 0 8px;overflow-wrap:anywhere}
@@ -364,4 +365,39 @@ nav#site-nav a.is-active{color:#C6FF00}
 @media(max-width:560px){
   .parts-grid,.shop-groups,.listing-facts,.jet-fields{grid-template-columns:1fr}
   .section-hero,.parts-band,.listing-page{padding-left:16px;padding-right:16px}
+}
+.shop-groups > div{display:flex;flex-direction:column;gap:12px}
+.directory-note a{color:#2B2D31;font-weight:800}
+.placeholder-price-note{margin:8px 0 0;color:#3e4248;font-size:.75rem;font-weight:700}
+.mod-links a.buy-button{grid-column:1 / -1;justify-content:center;background:#C6FF00;color:#0B0B0C}
+.mod-links a.buy-button:hover{background:#d4ff4d;color:#0B0B0C}
+.builder-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0 12px}
+.builder-toolbar .stage-tabs{flex-wrap:wrap;overflow:visible;margin:0}
+.builder-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;list-style:none}
+.builder-card a{color:#0B0B0C;font-weight:700}
+.builder-facts{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:.9rem}
+.builder-facts a{color:#0B0B0C}
+.bike-planner{margin-top:8px;background:#0B0B0C;color:#F4F5F2;border-radius:16px;padding:18px}
+.bike-planner .placeholder-price-note{color:#D9DCE0}
+.bike-style-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.bike-style-tabs button{border:1px solid #3e4248;background:#2B2D31;color:#F4F5F2;border-radius:99px;padding:8px 12px;font-weight:800;cursor:pointer}
+.bike-style-tabs button.active{background:#C6FF00;color:#0B0B0C;border-color:#C6FF00}
+.bike-stage{margin:14px 0 6px;color:#C6FF00;font-size:.72rem;font-weight:800;letter-spacing:.08em}
+.bike-part{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#2B2D31;border-radius:12px;padding:12px 14px;margin-top:8px}
+.bike-part span{font-weight:700}
+.bike-part small{display:block;color:#C6FF00;font-size:.68rem;font-weight:800;letter-spacing:.08em}
+.builder-facts a{overflow-wrap:anywhere}
+.builder-pending{display:inline-block;margin:0 0 8px;padding:4px 8px;border-radius:99px;background:#2B2D31;color:#C6FF00;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.builder-owner{margin-top:8px;font-size:.85rem;font-weight:700;color:#2B2D31}
+.bike-part strong{color:#C6FF00;white-space:nowrap}
+.bike-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-top:16px}
+.bike-total strong{font-family:"Archivo",sans-serif;font-style:italic;font-weight:900;font-stretch:expanded;font-size:1.8rem;color:#C6FF00}
+.bike-actions{display:flex;flex-wrap:wrap;gap:8px}
+.bike-actions button{border:0;border-radius:9px;background:#C6FF00;color:#0B0B0C;font-weight:800;padding:12px 14px;cursor:pointer}
+.bike-actions button.outline{background:transparent;color:#F4F5F2;border:1px solid #557064}
+.bike-saved{min-height:1.2em;margin:10px 0 0;font-size:.85rem;color:#D9DCE0}
+@media(max-width:700px){
+  .builder-results{grid-template-columns:1fr}
+  .bike-part{grid-template-columns:auto 1fr}
+  .bike-part strong{grid-column:2}
 }

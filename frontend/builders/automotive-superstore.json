@@ -1,0 +1,79 @@
+{
+  "id": "automotive-superstore",
+  "name": "Automotive Superstore",
+  "kindLabel": "Car retailer",
+  "location": "",
+  "phone": "",
+  "email": "",
+  "website": "https://automotivesuperstore.com.au",
+  "about": "",
+  "banner": "Example listing — not affiliated with or endorsed by Automotive Superstore. Items and prices are placeholders.",
+  "pricingNote": "Example pricing",
+  "parts": [
+    {
+      "id": "ass-pads",
+      "name": "Example brake pad set",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 92,
+      "description": "Example item only. Not a real Automotive Superstore product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://automotivesuperstore.com.au/catalogsearch/result/?q=brake%20pads"
+    },
+    {
+      "id": "ass-rotors",
+      "name": "Example brake rotor pair",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 160,
+      "description": "Example item only. Not a real Automotive Superstore product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://automotivesuperstore.com.au/catalogsearch/result/?q=brake%20rotors"
+    },
+    {
+      "id": "ass-strut",
+      "name": "Example suspension strut",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 145,
+      "description": "Example item only. Not a real Automotive Superstore product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://automotivesuperstore.com.au/catalogsearch/result/?q=suspension%20strut"
+    },
+    {
+      "id": "ass-plugs",
+      "name": "Example spark plug set",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 42,
+      "description": "Example item only. Not a real Automotive Superstore product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://automotivesuperstore.com.au/catalogsearch/result/?q=spark%20plugs"
+    },
+    {
+      "id": "ass-cabin",
+      "name": "Example cabin air filter",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 29,
+      "description": "Example item only. Not a real Automotive Superstore product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://automotivesuperstore.com.au/catalogsearch/result/?q=cabin%20filter"
+    }
+  ]
+}

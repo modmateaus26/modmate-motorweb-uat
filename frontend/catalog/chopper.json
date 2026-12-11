@@ -9,7 +9,9 @@
     "photo": "catalog/placeholders/chopper.svg",
     "section": "motorbike",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "chopper-hardtail-frame",
@@ -21,7 +23,9 @@
     "photo": "catalog/placeholders/chopper.svg",
     "section": "motorbike",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "chopper-ape-hangers",
@@ -33,7 +37,9 @@
     "photo": "catalog/placeholders/chopper.svg",
     "section": "motorbike",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "chopper-exhaust",
@@ -45,7 +51,9 @@
     "photo": "catalog/placeholders/chopper.svg",
     "section": "motorbike",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "chopper-solo-seat",
@@ -57,7 +65,9 @@
     "photo": "catalog/placeholders/chopper.svg",
     "section": "motorbike",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "chopper-forward-controls",
@@ -69,6 +79,8 @@
     "photo": "catalog/placeholders/chopper.svg",
     "section": "motorbike",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   }
 ]

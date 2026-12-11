@@ -48,17 +48,23 @@
       item.subcategory ? `<span class="tag support">${esc(item.subcategory)}</span>` : '',
       item.example ? '<span class="tag generic">Example pricing</span>' : ''
     ].join('');
+    const affiliate = safeHttp(item.affiliateUrl);
     const buy = safeHttp(item.buyLink);
-    const links = [
-      buy ? `<a href="${esc(buy)}" target="_blank" rel="noopener">Search retailer</a>` : '',
-      `<a href="${esc(searchHref(item.name))}" target="_blank" rel="noopener">Search listings</a>`
-    ].filter(Boolean).join('');
+    const links = affiliate
+      ? `<a class="buy-button" href="${esc(affiliate)}" target="_blank" rel="noopener sponsored">Buy</a>`
+      : [
+        buy ? `<a href="${esc(buy)}" target="_blank" rel="noopener">Search retailer</a>` : '',
+        `<a href="${esc(searchHref(item.name))}" target="_blank" rel="noopener">Search listings</a>`
+      ].filter(Boolean).join('');
+    const placeholder = item.pricingStatus === 'placeholder' || item.example === true || item.generated === true;
+    const note = placeholder ? '<p class="placeholder-price-note">Placeholder pricing, not a quote.</p>' : '';
     return `<article class="part-card">
       <div class="part-photo"><img src="${esc(photo(item, base))}" alt="" width="640" height="480" loading="lazy" decoding="async"></div>
       <div class="card-top">${tags}</div>
       <h3>${esc(item.name || 'Untitled part')}</h3>
       <p>${esc(item.description || '')}</p>
       <div class="mod-meta"><div><small>Example price</small><strong>${esc(money(item.price))}</strong></div><div><small>Section</small><strong>${esc(item.section === 'motorbike' ? 'Motorbike' : 'Car')}</strong></div></div>
+      ${note}
       <div class="mod-links">${links}</div>
     </article>`;
   }

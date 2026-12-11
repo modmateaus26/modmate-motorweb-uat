@@ -13,7 +13,9 @@
   const SOURCES = [
     { id: 'catalogue', label: "Shannon's catalogue", kind: 'catalogue', filename: 'catalog.json' },
     { id: 'autobahn', label: 'Autobahn items', kind: 'builder', url: '../builders/autobahn.json', filename: 'autobahn.json' },
-    { id: 'supercheap-auto', label: 'Supercheap Auto items', kind: 'builder', url: '../builders/supercheap-auto.json', filename: 'supercheap-auto.json' }
+    { id: 'supercheap-auto', label: 'Supercheap Auto items', kind: 'builder', url: '../builders/supercheap-auto.json', filename: 'supercheap-auto.json' },
+    { id: 'superspares', label: 'Super Spares items', kind: 'builder', url: '../builders/superspares.json', filename: 'superspares.json' },
+    { id: 'automotive-superstore', label: 'Automotive Superstore items', kind: 'builder', url: '../builders/automotive-superstore.json', filename: 'automotive-superstore.json' }
   ];
 
   const els = {
