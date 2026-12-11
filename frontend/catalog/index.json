@@ -1,0 +1,140 @@
+{
+  "pricingNote": "Example pricing. These figures are placeholders until they are updated. Not a quote.",
+  "pageSize": 24,
+  "categories": [
+    {
+      "name": "Chopper",
+      "section": "motorbike",
+      "file": "chopper.json",
+      "count": 6
+    },
+    {
+      "name": "Harley-Davidson",
+      "section": "motorbike",
+      "file": "harley-davidson.json",
+      "count": 6
+    },
+    {
+      "name": "Holley",
+      "section": "car",
+      "file": "holley.json",
+      "count": 6
+    },
+    {
+      "name": "Car parts",
+      "section": "car",
+      "file": "car-parts.json",
+      "count": 6
+    },
+    {
+      "name": "Performance",
+      "section": "mixed",
+      "file": null,
+      "count": 5000,
+      "subcategories": [
+        {
+          "name": "Engine internals",
+          "section": "car",
+          "file": "performance/engine-internals.json",
+          "count": 480
+        },
+        {
+          "name": "Forced induction",
+          "section": "car",
+          "file": "performance/forced-induction.json",
+          "count": 460
+        },
+        {
+          "name": "Intake",
+          "section": "car",
+          "file": "performance/intake.json",
+          "count": 260
+        },
+        {
+          "name": "Exhaust",
+          "section": "car",
+          "file": "performance/exhaust.json",
+          "count": 440
+        },
+        {
+          "name": "Fuel system",
+          "section": "car",
+          "file": "performance/fuel-system.json",
+          "count": 300
+        },
+        {
+          "name": "Ignition",
+          "section": "car",
+          "file": "performance/ignition.json",
+          "count": 200
+        },
+        {
+          "name": "Engine management and tuning",
+          "section": "car",
+          "file": "performance/engine-management-and-tuning.json",
+          "count": 260
+        },
+        {
+          "name": "Cooling",
+          "section": "car",
+          "file": "performance/cooling.json",
+          "count": 220
+        },
+        {
+          "name": "Drivetrain and clutch",
+          "section": "car",
+          "file": "performance/drivetrain-and-clutch.json",
+          "count": 280
+        },
+        {
+          "name": "Suspension",
+          "section": "car",
+          "file": "performance/suspension.json",
+          "count": 400
+        },
+        {
+          "name": "Brakes",
+          "section": "car",
+          "file": "performance/brakes.json",
+          "count": 380
+        },
+        {
+          "name": "Wheels and tyres",
+          "section": "car",
+          "file": "performance/wheels-and-tyres.json",
+          "count": 260
+        },
+        {
+          "name": "Chassis and bracing",
+          "section": "car",
+          "file": "performance/chassis-and-bracing.json",
+          "count": 200
+        },
+        {
+          "name": "Aero",
+          "section": "car",
+          "file": "performance/aero.json",
+          "count": 150
+        },
+        {
+          "name": "Nitrous",
+          "section": "car",
+          "file": "performance/nitrous.json",
+          "count": 130
+        },
+        {
+          "name": "Gauges and electronics",
+          "section": "car",
+          "file": "performance/gauges-and-electronics.json",
+          "count": 180
+        },
+        {
+          "name": "Motorbike performance",
+          "section": "motorbike",
+          "file": "performance/motorbike-performance.json",
+          "count": 400
+        }
+      ]
+    }
+  ]
+}

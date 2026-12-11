@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0B0B0C">
+  <meta name="commission-factory-verification" content="a8dcc88a6d534359819592212bf9a743">
+  <meta name="description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <link rel="canonical" href="https://www.shopthebuild.com.au/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShopTheBuild">
+  <meta property="og:title" content="ShopTheBuild — Performance &amp; Build Planner">
+  <meta property="og:description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <meta property="og:url" content="https://www.shopthebuild.com.au/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ShopTheBuild — Performance &amp; Build Planner">
+  <meta name="twitter:description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <title>ShopTheBuild — Performance &amp; Build Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800;1,125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mod-links.css">
+  <link rel="stylesheet" href="workshops.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site-v2.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+  (function () {
+    var moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1, 'motorbike-workshops':1, 'motorbike-guides':1, 'motorbike-planner':1};
+    var raw = location.hash || '';
+    var id = '';
+    try { id = decodeURIComponent(raw.replace(/^#/, '')); }
+    catch (error) { id = raw.replace(/^#/, ''); }
+    document.documentElement.setAttribute('data-show', moto[id] ? 'motorbike' : 'car');
+    if (!id) return;
+    window.__stbPendingHash = id;
+    try {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (error) {}
+  })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="ShopTheBuild home"><img class="brand-mark" src="brand-mark.svg" alt="" width="36" height="36"><span class="wordmark">SHOPTHEBUILD</span></a>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
+    <nav id="site-nav"><a href="#motorbike" data-section="motorbike">Motorbike</a><a href="#car" data-section="car">Car</a><a href="#workshops">Workshops</a><a href="#list-workshop">List your workshop</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main id="top">
+    <section id="motorbike" data-panel="motorbike">
+      <div class="section-hero">
+        <p class="eyebrow">MOTORBIKE</p>
+        <h2>Chopper, Harley-Davidson and performance parts.</h2>
+        <p class="parts-lead">Example catalogue for custom choppers and bike performance parts, plus an Australian builders directory, build guides and a planner. Prices are placeholders, not quotes.</p>
+      </div>
+      <div class="parts-band">
+        <div class="catalog-anchors"><span id="chopper"></span><span id="harley-davidson"></span><span id="motorbike-performance"></span></div>
+        <div class="catalog-app" data-catalog-section="motorbike" data-catalog-base="">
+          <div class="catalog-toolbar">
+            <div class="stage-tabs" data-role="filters" role="tablist" aria-label="Motorbike categories"></div>
+            <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search example parts"></label>
+          </div>
+          <div class="stage-tabs subfilters" data-role="subfilters" role="tablist" aria-label="Performance areas" hidden></div>
+          <p class="example-banner">Example pricing. These figures are placeholders until they are updated. Not a quote.</p>
+          <p class="catalog-status" data-role="status" role="status"></p>
+          <div class="parts-grid" data-role="grid"></div>
+          <nav class="pager" data-role="pager" aria-label="Motorbike catalogue pages"></nav>
+        </div>
+        <aside class="listing-teaser" id="motorbike-builders">
+          <p class="eyebrow">MOTORBIKE BUILDERS</p>
+          <h3>Autobahn</h3>
+          <p>Example listing. Items are placeholders until Autobahn supplies them. Contact details are not confirmed.</p>
+          <a class="primary-link" href="builders/autobahn.html" id="builder-autobahn">View Autobahn listing</a>
+        </aside>
+      </div>
+      <section class="parts-band" id="motorbike-workshops">
+        <p class="eyebrow">AUSTRALIAN CUSTOM MOTORBIKE BUILDERS</p>
+        <h2>Custom motorbike builders directory</h2>
+        <p class="parts-lead directory-note">This is an Australian custom motorbike builders directory. Shops can <a href="#list-workshop">claim or update a free listing</a>.</p>
+        <div id="motorbikeDirectory"></div>
+      </section>
+      <section class="guide-section" id="motorbike-guides">
+        <div class="guide-heading">
+          <div>
+            <p class="eyebrow">MOTORBIKE BUILD GUIDES</p>
+            <h2>Start with a plan, then talk to a builder.</h2>
+          </div>
+          <p>Three ShopTheBuild starter guides for custom and performance bikes in Australia. They explain an order of work. They are not a quote or a fitment check.</p>
+        </div>
+        <div class="guide-list">
+          <a href="guides/harley-custom-chopper.html"><span>HARLEY · CHOPPER</span><strong>Plan a custom Harley chopper</strong><small>Frame, brakes, tyres and road use before the finishing parts.</small><b>Read guide ↗</b></a>
+          <a href="guides/cafe-racer-scrambler.html"><span>CAFÉ RACER · SCRAMBLER</span><strong>Build a café racer or scrambler</strong><small>Keep handling, brakes and a realistic budget in the plan.</small><b>Read guide ↗</b></a>
+          <a href="guides/performance-street-bike.html"><span>STREET PERFORMANCE</span><strong>Order a street-bike performance build</strong><small>Tyres, brakes, fuelling and heat before a louder exhaust.</small><b>Read guide ↗</b></a>
+        </div>
+      </section>
+      <section class="parts-band" id="motorbike-planner">
+        <p class="eyebrow">MOTORBIKE BUILD PLANNER</p>
+        <h2>Price an example bike build in this browser.</h2>
+        <p class="parts-lead">Choose a style, tick the stages you want, and save the build on this device. Nothing is sent to a server.</p>
+        <p class="example-banner">Example pricing only, not a quote.</p>
+        <div id="bikePlanner"></div>
+      </section>
+    </section>
+    <div id="car" data-panel="car">
+    <section class="finder-shell" id="finder">
+      <div class="intro">
+        <p class="eyebrow">AUSTRALIAN CAR MOD PLANNER</p>
+        <h1>Your car.<br><span>Your build.</span></h1>
+        <p class="lede">Find the right upgrades, see realistic power gains and price the complete build before buying a part.</p>
+        <div class="hero-stats"><div><strong id="vehicleCount">350+</strong><span>Model and year groups</span></div><div><strong>AUD</strong><span>Indicative price ranges</span></div><div><strong>3</strong><span>Upgrade categories</span></div></div>
+        <div class="trust-row"><span>Estimated gains</span><span>Parts search links</span><span>Road-use reminders</span></div>
+      </div>
+
+      <form class="vehicle-card" id="vehicleForm">
+        <div class="card-head"><span class="step">01</span><div><h2>Look up your plate</h2><p>Enter your registration and state, then choose your car. You can still pick a make and model.</p></div></div>
+        <div class="finder-tabs" role="tablist" aria-label="Choose how to find your car"><button type="button" class="finder-tab active" data-finder-tab="rego" aria-selected="true">Plate</button><button type="button" class="finder-tab" data-finder-tab="manual" aria-selected="false">Make &amp; model</button></div>
+        <div class="rego-panel" id="regoPanel">
+          <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
+          <button type="button" class="rego-submit" id="regoLookup">Look up vehicle</button>
+          <p class="rego-status" id="regoStatus" aria-live="polite">Enter your registration or VIN and choose your state.</p>
+        </div>
+        <div class="manual-panel hidden" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Holden" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. Commodore VF II SS" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
+          <label>Make<select id="make" required><option value="">Select make</option></select></label>
+          <label>Model<select id="model" required disabled><option value="">Select model</option></select></label>
+          <div class="split">
+            <label>Model years<select id="year" required disabled><option value="">Model years</option></select></label>
+            <label>Engine<select id="engine" required disabled><option value="">Engine</option></select></label>
+          </div>
+          <button type="submit">SHOW MY MODS <span>→</span></button>
+        </div>
+        <p class="fine">Australian-market guide. Factory output can vary by build date and trim; confirm your VIN and engine before buying parts.</p>
+      </form>
+    </section>
+
+    <section class="guide-section" id="guides">
+      <div class="guide-heading"><div><p class="eyebrow">START WITH A SOUND PLAN</p><h2>Build guides for popular Australian cars</h2></div><p>Read the reasoning before choosing parts. These guides explain what to check, what each upgrade changes and where a workshop quote matters.</p></div>
+      <div class="guide-layout">
+        <figure class="guide-photo"><img src="workshop-build.webp" alt="Technician inspecting a performance hatchback in a workshop" width="1600" height="900" loading="lazy"><figcaption>Check the car's condition before asking it for more power.</figcaption></figure>
+        <div class="guide-list">
+          <a href="guides/audi-s3-8v.html"><span>AUDI S3 8V · 2017–2020</span><strong>Make the most of a stock S3</strong><small>Service and scan first, then balance a tune with heat and drivetrain checks.</small><b>Read guide ↗</b></a>
+          <a href="guides/holden-vf-ss.html"><span>HOLDEN VF SS · 2013–2017</span><strong>A sensible V8 upgrade order</strong><small>Tyres, brakes, intake, exhaust and calibration in a practical sequence.</small><b>Read guide ↗</b></a>
+          <a href="guides/honda-civic-type-r-fk8.html"><span>HONDA CIVIC TYPE R FK8 · 2017–2021</span><strong>Plan a reliable turbo hatch build</strong><small>Understand tyre, cooling and fuel choices before chasing a dyno figure.</small><b>Read guide ↗</b></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="results hidden" id="results" aria-live="polite">
+      <div class="result-title"><div><p class="eyebrow">YOUR UPGRADE MAP</p><h2 id="vehicleName"></h2><p id="vehicleSpec"></p></div><button class="ghost" id="changeCar">Change car</button></div>
+      <div class="baseline" id="baseline"></div>
+      <div class="vehicle-advice" id="vehicleAdvice"></div>
+      <div id="reportPaywall" class="report-paywall" hidden>
+        <p class="eyebrow">FULL BUILD REPORT</p>
+        <h3>Unlock full build report - $5</h3>
+        <p>Make, model, year, engine and factory output stay free. The performance planner, upgrade list, parts and buy links are in the full report.</p>
+        <button type="button" id="unlockReport">Unlock full build report - $5</button>
+        <p id="paywallStatus" class="paywall-status" role="status"></p>
+      </div>
+      <section class="planner" id="builder">
+        <div class="planner-head">
+          <div><p class="eyebrow">BUILD PLANNER</p><h3>Plan it before you buy it.</h3></div>
+          <div class="planner-controls">
+            <label>Maximum fitted budget<select id="budget"><option value="999999">Any budget</option><option value="2000">Under $2,000</option><option value="5000">Under $5,000</option><option value="10000">Under $10,000</option><option value="20000">Under $20,000</option></select></label>
+            <label>Your state<select id="state"><option value="VIC">Victoria</option><option value="NSW">New South Wales</option><option value="QLD">Queensland</option><option value="SA">South Australia</option><option value="WA">Western Australia</option><option value="TAS">Tasmania</option><option value="ACT">ACT</option><option value="NT">Northern Territory</option></select></label>
+          </div>
+        </div>
+        <div class="planner-summary">
+          <div><small>Selected upgrades</small><strong id="buildCount">0</strong></div>
+          <div><small>Parts estimate</small><strong id="partsTotal">$0</strong></div>
+          <div><small>Fitted estimate</small><strong id="fittedTotal">$0</strong></div>
+          <div><small>Indicative gain</small><strong id="gainTotal">Start selecting</strong></div>
+          <div class="planner-actions"><button id="saveBuild" type="button">Save to garage</button><button id="shareBuild" class="outline" type="button">Share build</button></div>
+        </div>
+        <p class="legal-alert" id="legalAlert"></p>
+        <ol class="build-order" id="buildOrder"><li>Add upgrades below to create a recommended install order.</li></ol>
+      </section>
+      <p class="price-note">Every applicable upgrade is listed below, grouped by category. The stage chips only narrow that list. Confirm exact year, trim and part number before ordering.</p>
+      <div class="stage-tabs" role="tablist" aria-label="Optional stage filter"><button class="active" data-stage="all">All upgrades</button><button data-stage="1">Stage 1</button><button data-stage="2">Stage 2</button><button data-stage="support">Supporting</button></div>
+      <p class="price-note"><strong>Australian price guide:</strong> typical retail and workshop ranges in AUD. Exact quotes vary by vehicle, brand, location and condition.</p>
+      <p class="price-note"><strong>Horsepower guide:</strong> individual rough estimates use the listed factory output. Gains from multiple parts overlap and must not be added together. Actual gains and wheel horsepower vary with fuel, tune, parts, condition and dyno.</p>
+      <p class="price-note"><strong>Vehicle-specific brands:</strong> a named product appears only when its maker lists an application for the selected model group. Confirm exact year, trim and part number before ordering. Prices and gains remain generic estimates. Shopping links open third-party searches, not verified fitment or affiliate offers.</p>
+      <div class="mods-grid" id="modsGrid"></div>
+      <div class="reality-check"><div class="check-icon">!</div><div><h3>Before you modify</h3><p>“Stage” labels are a guide, not an industry standard. Get a health check and baseline dyno first, then have a specialist confirm which parts work together on your exact car. Check engineering, emissions and noise requirements with your insurer and registration authority before fitting anything.</p></div></div>
+
+      <section class="feature-grid">
+        <article class="feature-card" id="garage"><p class="eyebrow">MY GARAGE</p><h3>Saved builds</h3><div id="garageList" class="empty-state">No saved builds yet.</div></article>
+        
+        <article class="feature-card reviews-card"><p class="eyebrow">OWNER REVIEWS</p><h3>Record your result</h3><form id="reviewForm"><label>Name<input id="reviewName" maxlength="30" placeholder="First name or nickname" required></label><label>Rating<select id="reviewRating"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Disappointing</option><option value="1">1 — Poor</option></select></label><label>What changed?<textarea id="reviewText" maxlength="240" placeholder="What did you fit and how did it drive?" required></textarea></label><button type="submit">Save review</button></form><div id="reviewList"></div><p class="local-note">Your reviews and garage are saved on this device.</p></article>
+      </section>
+    </section>
+
+    <section class="parts-band" id="car-catalogue">
+      <div class="catalog-anchors"><span id="holley"></span><span id="car-parts"></span><span id="car-performance"></span></div>
+      <p class="eyebrow">CAR PARTS</p>
+      <h2>Holley, car parts and performance.</h2>
+      <p class="parts-lead">Example catalogue for the car section. Search links are generic. Prices are placeholders, not quotes.</p>
+      <div class="catalog-app" data-catalog-section="car" data-catalog-base="">
+        <div class="catalog-toolbar">
+          <div class="stage-tabs" data-role="filters" role="tablist" aria-label="Car categories"></div>
+          <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search example parts"></label>
+        </div>
+        <div class="stage-tabs subfilters" data-role="subfilters" role="tablist" aria-label="Performance areas" hidden></div>
+        <p class="example-banner">Example pricing. These figures are placeholders until they are updated. Not a quote.</p>
+        <p class="catalog-status" data-role="status" role="status"></p>
+        <div class="parts-grid" data-role="grid"></div>
+        <nav class="pager" data-role="pager" aria-label="Car catalogue pages"></nav>
+      </div>
+    </section>
+
+    <section class="parts-band" id="holley-customiser" hidden>
+      <p class="eyebrow">HOLLEY PARTS CUSTOMISER</p>
+      <h2>Configure a carburettor or fuel-system part.</h2>
+      <p class="parts-lead">ShopTheBuild is not affiliated with Holley. Prices come from one config file and are examples, not a quote. No manufacturer part numbers are used.</p>
+      <div id="holleyCustomiserRoot"></div>
+    </section>
+
+    <section class="parts-band" id="car-shops">
+      <p class="eyebrow">CAR SHOPS</p>
+      <h2>Retailer example listings</h2>
+      <p class="parts-lead">Example listings only. ShopTheBuild is not affiliated with or endorsed by these retailers. Items and prices are placeholders. No store address or phone number is shown.</p>
+      <div class="shop-groups">
+        <a class="directory-card shop-group-card" href="builders/supercheap-auto.html" id="builder-supercheap-auto">
+          <h3>Supercheap Auto</h3>
+          <p class="directory-meta">Example listing</p>
+          <p>Not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders.</p>
+        </a>
+        <a class="directory-card shop-group-card" href="builders/superspares.html" id="builder-superspares">
+          <h3>Super Spares</h3>
+          <p class="directory-meta">Example listing</p>
+          <p>Not affiliated with or endorsed by Super Spares. Items and prices are placeholders.</p>
+        </a>
+        <a class="directory-card shop-group-card" href="builders/automotive-superstore.html" id="builder-automotive-superstore">
+          <h3>Automotive Superstore</h3>
+          <p class="directory-meta">Example listing</p>
+          <p>Not affiliated with or endorsed by Automotive Superstore. Items and prices are placeholders.</p>
+        </a>
+      </div>
+    </section>
+    </div>
+
+    <section class="workshop-finder" id="workshops">
+      <div>
+        <p class="eyebrow">WORKSHOP DIRECTORY</p>
+        <h2>Find a local specialist</h2>
+        <p>Browse workshops that have applied and been approved to appear here. Check reviews, experience with your vehicle and a written quote before booking.</p>
+      </div>
+      <div class="workshop-directory" id="workshopDirectory">
+        <p class="directory-banner" id="directoryBanner" hidden></p>
+        <form class="workshop-finder-form" id="directoryFilters" hidden>
+          <label for="directorySuburb">Suburb or postcode<input id="directorySuburb" type="search" placeholder="e.g. Sunshine North" autocomplete="off"></label>
+          <label for="directorySpecialty">Specialty<select id="directorySpecialty"><option value="">All specialties</option><option>Performance tuning</option><option>Exhaust fabrication</option><option>Suspension and brakes</option><option>Dyno tuning</option><option>Auto electrical</option><option>4WD upgrades</option><option>General performance workshop</option></select></label>
+        </form>
+        <div class="directory-placeholder" id="directoryPlaceholder">
+          <p class="directory-launch">Directory launching soon — workshops are joining now</p>
+          <p>Approved listings will appear here after a workshop applies and ShopTheBuild reviews the application. Invited businesses are not published until they opt in.</p>
+          <a class="primary-link" href="#list-workshop">List your workshop</a>
+        </div>
+        <ul class="directory-results" id="directoryResults" hidden></ul>
+        <p class="directory-empty" id="directoryEmpty" hidden>No approved workshops match those filters yet. Try another suburb or specialty, or <a href="#list-workshop">list your workshop</a>.</p>
+        <div class="shop-groups" id="shop-groups">
+          <div>
+            <p class="eyebrow">MOTORBIKE BUILDERS</p>
+            <a class="directory-card shop-group-card" href="#motorbike-workshops">
+              <h3>Australian custom motorbike builders</h3>
+              <p class="directory-meta">29 workshops</p>
+              <p>Search the Australian custom motorbike builders directory. Shops can claim or update a free listing.</p>
+            </a>
+            <a class="directory-card shop-group-card" href="builders/autobahn.html">
+              <h3>Autobahn</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Items are examples until Autobahn supplies them. Details coming soon.</p>
+            </a>
+          </div>
+          <div>
+            <p class="eyebrow">CAR SHOPS</p>
+            <a class="directory-card shop-group-card" href="builders/supercheap-auto.html">
+              <h3>Supercheap Auto</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders.</p>
+            </a>
+            <a class="directory-card shop-group-card" href="builders/superspares.html">
+              <h3>Super Spares</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Not affiliated with or endorsed by Super Spares. Items and prices are placeholders.</p>
+            </a>
+            <a class="directory-card shop-group-card" href="builders/automotive-superstore.html">
+              <h3>Automotive Superstore</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Not affiliated with or endorsed by Automotive Superstore. Items and prices are placeholders.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workshop-partners" id="list-workshop">
+      <div class="partner-intro">
+        <div><p class="eyebrow">FOR AUSTRALIAN WORKSHOPS</p><h2>Put your workshop in front of drivers ready to modify.</h2></div>
+        <p>List your tuning, fabrication, suspension, auto electrical or 4WD business where ShopTheBuild drivers are already planning their next upgrade. Every application is reviewed before publication.</p>
+      </div>
+      <div class="founding-offer"><strong>Founding workshop offer</strong><span>The first five approved workshops can secure a Featured listing for $49 per month for their first six months.</span></div>
+      <div class="listing-plans">
+        <article class="listing-plan"><p class="plan-name">Basic</p><h3>Free</h3><p class="plan-summary">A simple presence in the workshop directory.</p><ul><li>Business name and suburb</li><li>Workshop specialty</li><li>Standard directory placement</li></ul><button type="button" class="choose-plan" data-plan="Basic — Free">Apply for Basic</button></article>
+        <article class="listing-plan featured-plan"><span class="popular">BEST VALUE</span><p class="plan-name">Featured</p><h3>$79 <small>/ month</small></h3><p class="plan-summary">Better visibility and direct customer enquiries.</p><ul><li>Priority directory placement</li><li>Phone, website and booking link</li><li>Vehicle and service specialities</li><li>Featured Workshop badge</li></ul><button type="button" class="choose-plan" data-plan="Featured — $79/month">Apply for Featured</button></article>
+        <article class="listing-plan"><p class="plan-name">Premium</p><h3>$149 <small>/ month</small></h3><p class="plan-summary">Maximum exposure for established specialists.</p><ul><li>Top placement in relevant searches</li><li>Logo, workshop description and photos</li><li>Prominent call and booking buttons</li><li>Monthly listing performance summary</li></ul><button type="button" class="choose-plan" data-plan="Premium — $149/month">Apply for Premium</button></article>
+      </div>
+      <div class="workshop-application">
+        <div class="application-copy"><p class="eyebrow">APPLY TO JOIN</p><h3>Tell us about your workshop.</h3><p>Submitting this form does not start a subscription. ShopTheBuild will review your details first and send an approved workshop a secure Square payment link for any paid plan.</p><ol><li>Submit your workshop details</li><li>ShopTheBuild reviews the application</li><li>Approved workshops receive a Square payment link</li><li>Your listing goes live after payment</li></ol></div>
+        <form id="workshopApplication">
+          <div class="form-pair"><label>Workshop name<input id="listingBusiness" required maxlength="80" autocomplete="organization"></label><label>Contact person<input id="listingContact" required maxlength="60" autocomplete="name"></label></div>
+          <div class="form-pair"><label>Email<input id="listingEmail" type="email" required autocomplete="email"></label><label>Phone<input id="listingPhone" type="tel" required autocomplete="tel"></label></div>
+          <div class="form-pair"><label>Suburb and postcode<input id="listingLocation" required maxlength="80" placeholder="e.g. Sunshine North 3020"></label><label>Website or social page<input id="listingWebsite" type="url" placeholder="https://"></label></div>
+          <div class="form-pair"><label>Main specialty<select id="listingSpecialty" required><option value="">Select specialty</option><option>Performance tuning</option><option>Dyno tuning</option><option>Exhaust fabrication</option><option>Suspension and brakes</option><option>4WD upgrades</option><option>Auto electrical</option><option>General performance workshop</option></select></label><label>Preferred listing<select id="listingPlan" required><option>Basic — Free</option><option selected>Featured — $79/month</option><option>Premium — $149/month</option></select></label></div>
+          <label>Vehicles and services you specialise in<textarea id="listingDetails" required maxlength="600" placeholder="Tell drivers what you do best, the makes you work on and your main services."></textarea></label>
+          <label class="confirm-row"><input id="listingConfirm" type="checkbox" required> I confirm these business details are accurate and I am authorised to submit this workshop.</label>
+          <button type="submit" class="application-submit">Prepare application <span>→</span></button><p class="application-status" id="applicationStatus" aria-live="polite"></p>
+        </form>
+      </div>
+      <p class="partner-terms">Paid listings renew monthly and can be cancelled before the next billing date. Placement does not guarantee enquiries or sales. Featured and Premium listings are clearly identified as paid placements.</p>
+    </section>
+
+    <section class="method" id="how">
+      <div><p class="eyebrow">THE SHOPTHEBUILD METHOD</p><h2>Power is only useful when the whole car works.</h2></div>
+      <ol>
+        <li><span>01</span><div><h3>Start healthy</h3><p>Service, scan and inspect the car. A tune cannot repair a mechanical fault.</p></div></li>
+        <li><span>02</span><div><h3>Build in order</h3><p>Tyres, brakes and cooling belong in the plan—not at the end of it.</p></div></li>
+        <li><span>03</span><div><h3>Use a specialist</h3><p>Choose a reputable Australian workshop familiar with your exact engine and gearbox.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="editorial" id="about"><p class="eyebrow">HOW THE ESTIMATES WORK</p><h2>Useful starting figures, then a quote for your car.</h2><div class="editorial-grid"><p>ShopTheBuild groups vehicles by model years and broad engine type. Factory kW figures, prices and gain ranges are indicative. A trim, market variant or previous modification can change the answer; confirm the VIN, engine code and current condition with a workshop.</p><p>Part prices and installation vary by brand, location and labour. The planner uses the midpoint of each displayed range for its budget total. Power changes depend on the complete combination and calibration, so it shows one indicative range for the strongest selected power upgrade rather than adding every advertised gain.</p><p>Shopping buttons search external marketplaces; they do not verify stock or fitment. Workshop search opens a map search. Saved builds and owner notes stay only in your browser, and workshop applications open your email app for you to send.</p></div></section>
+
+    <section class="legal" id="legal">
+      <p class="eyebrow">AUSTRALIAN ROAD USE</p><h2>Modified doesn’t automatically mean road legal.</h2>
+      <p>Rules differ by state and territory. Noise, emissions, ride height, wheel fitment, lighting and engine changes may need inspection or engineering approval. Before fitting parts, check your registration authority and tell your insurer.</p>
+      <div class="legal-links"><a href="https://www.infrastructure.gov.au/infrastructure-transport-vehicles/vehicles/vehicle-design-regulation/rvs/bulletins/ncop" target="_blank" rel="noopener">National modification code ↗</a><a href="https://www.vicroads.vic.gov.au/registration/modify-or-build-a-vehicle" target="_blank" rel="noopener">Victoria ↗</a><a href="https://www.nsw.gov.au/driving-boating-and-transport/driving-nsw/vehicle-registration/how-to-register/registering-a-used-or-secondhand-vehicle/modified-and-non-standard-vehicles" target="_blank" rel="noopener">NSW ↗</a><a href="https://www.tmr.qld.gov.au/Safety/Vehicle-standards-and-modifications/Vehicle-modifications.aspx" target="_blank" rel="noopener">Queensland ↗</a></div>
+    </section>
+  </main>
+    <section class="contact-section" id="contact">
+      <div class="contact-intro">
+        <p class="eyebrow">GET IN TOUCH</p>
+        <h2>Send a message to ShopTheBuild.</h2>
+        <p>Questions from drivers, workshop enquiries, or a reply to an invitation — use this form and we will come back to you at the email you provide. You can also write to <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a>.</p>
+      </div>
+      <form class="contact-form" id="contactForm" novalidate>
+        <div class="hp-field" aria-hidden="true">
+          <label for="contactCompany">Company website<input type="text" id="contactCompany" name="company_website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="form-pair">
+          <div class="field">
+            <label for="contactName">Name</label>
+            <input id="contactName" name="name" type="text" maxlength="80" autocomplete="name" required>
+            <p class="field-error" id="contactNameError" hidden></p>
+          </div>
+          <div class="field">
+            <label for="contactEmail">Email</label>
+            <input id="contactEmail" name="email" type="email" maxlength="120" autocomplete="email" required>
+            <p class="field-error" id="contactEmailError" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="contactType">Enquiry type <span class="optional">(optional)</span></label>
+          <select id="contactType" name="enquiryType">
+            <option value="">Select (optional)</option>
+            <option value="driver">Driver</option>
+            <option value="workshop">Workshop</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="contactMessage">Message</label>
+          <textarea id="contactMessage" name="message" maxlength="2000" required placeholder="How can we help?"></textarea>
+          <p class="field-error" id="contactMessageError" hidden></p>
+        </div>
+        <button type="submit" class="contact-submit" id="contactSubmit">Send message <span>→</span></button>
+        <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+  <footer><div class="brand"><img class="brand-mark" src="brand-mark.svg" alt="" width="36" height="36"><span class="wordmark">SHOPTHEBUILD</span></div><p>Independent educational guide. Not mechanical, engineering or legal advice.</p><p><a href="#about">How estimates work</a> · <a href="#contact">Contact</a></p></footer>
+  <script src="vehicle-catalogue.js"></script>
+  <script src="fitment.js?v=3"></script>
+  <script src="affiliate-config.js?v=1"></script>
+  <script src="app.js?v=6"></script>
+  <script src="part-card.js?v=2"></script>
+  <script src="catalog-data.js?v=1"></script>
+  <script src="catalog.js?v=2"></script>
+  <script src="holley-customiser-config.js?v=1"></script>
+  <script src="holley-customiser.js?v=1"></script>
+  <script src="paywall-config.js?v=2"></script>
+  <script src="paywall.js?v=2"></script>
+  <script src="vehicle-entry.js?v=5"></script>
+  <script src="motorweb-config.js?v=2"></script>
+  <script src="motorweb-lookup.js?v=4"></script>
+  <script src="motorbike.js?v=2"></script>
+  <script src="site-v2.js?v=8"></script>
+</body>
+</html>

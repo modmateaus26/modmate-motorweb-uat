@@ -1,0 +1,59 @@
+:root{
+  --ink:#0B0B0C;
+  --panel:#2B2D31;
+  --panel2:#34373c;
+  --line:#3e4248;
+  --lime:#C6FF00;
+  --lime-deep:#8FBF00;
+  --orange:#FF5A1F;
+  --silver:#D9DCE0;
+  --offwhite:#F4F5F2;
+  --muted:#D9DCE0;
+  --text:#F4F5F2;
+}
+body{background-color:#0B0B0C;color:#F4F5F2;font-family:Inter,system-ui,sans-serif}
+.topbar{height:74px!important;background:#0B0B0Cf2!important;border-color:#2B2D31!important;padding-inline:clamp(20px,4vw,74px)!important}
+.brand{font-family:"Archivo",sans-serif;font-style:italic;font-weight:900;font-stretch:expanded;font-size:1rem;letter-spacing:.03em;color:#F4F5F2}
+.brand-mark{width:36px;height:36px!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;display:block;object-fit:contain}
+.wordmark{color:#F4F5F2}
+nav a{font-family:Inter,system-ui,sans-serif;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#D9DCE0!important}
+nav a:hover{color:#C6FF00!important}
+.finder-shell{min-height:0;background:radial-gradient(circle at 12% 20%,rgba(198,255,0,.16),transparent 36%),radial-gradient(circle at 86% 84%,rgba(255,90,31,.18),transparent 32%),#0B0B0C!important;padding-block:86px!important;gap:clamp(32px,6vw,100px)}
+.finder-shell:before{color:#ffffff0d!important}
+.intro h1{font-family:"Archivo",sans-serif!important;font-style:italic!important;font-weight:900!important;font-stretch:expanded!important;font-size:clamp(2.35rem,5vw,4.35rem)!important;line-height:.96!important}
+.intro h1 span{color:#C6FF00!important}
+.intro .eyebrow{border-color:#8FBF00!important;background:#2B2D31!important;color:#C6FF00!important}
+.hero-stats div{border-color:#FF5A1F!important}
+.trust-row span:before{color:#C6FF00!important}
+.vehicle-card{background:#F4F5F2;color:#2B2D31;border-radius:3px;box-shadow:0 30px 80px #0009}
+.results{background:#F4F5F2;color:#2B2D31}
+.baseline{background:#2B2D31;color:#F4F5F2}
+.mod-card,.feature-card{border-radius:3px}
+.planner{background:#2B2D31;border-radius:3px}
+.planner-summary>div{background:#1a1c1f}
+.planner-summary strong,.stat strong{color:#C6FF00}
+.planner-actions button,.add-mod,.use-vehicle,.contact-submit,.featured-plan .choose-plan,.application-submit{background:#C6FF00;color:#0B0B0C}
+.planner-actions .outline{background:transparent;color:#F4F5F2;border:1px solid #C6FF00}
+.build-order li{background:#1a1c1f}
+.build-order li>span{background:#C6FF00;color:#0B0B0C}
+.mod-links a,.primary-link{background:#2B2D31;color:#F4F5F2}
+.brand-picker a{color:#2B2D31}
+.vehicle-card button[type=submit],.manual-panel button[type=submit]{background:#C6FF00!important;color:#0B0B0C!important}
+.vehicle-card button[type=submit]:hover,.use-vehicle:hover,.contact-submit:hover{background:#8FBF00!important;color:#0B0B0C!important}
+.rego-submit{background:#FF5A1F!important;color:#0B0B0C!important}
+.vehicle-card button span,.rego-submit span{color:inherit}
+.vehicle-entry{margin:15px 20px;padding:14px;border:1px solid #3e4248;border-radius:3px;font-size:.85rem}
+.vehicle-entry summary{cursor:pointer;color:#C6FF00;font-weight:700;line-height:1.5}
+.vehicle-entry p{font-size:.8rem;line-height:1.6;color:#D9DCE0}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.entry-grid label{font-size:.75rem;text-transform:none;letter-spacing:0;margin:0}
+.entry-grid input,.entry-grid select{display:block;width:100%;min-width:0;background:#2B2D31;color:#F4F5F2;border:1px solid #3e4248;border-radius:3px;padding:10px;font:inherit;margin-top:6px}
+.use-vehicle{background:#C6FF00;color:#0B0B0C;border:0;border-radius:3px;padding:12px 16px;margin-top:14px;cursor:pointer;font-weight:700}
+.vehicle-card .vehicle-entry{margin:15px 0;background:#E4E6E1}
+.vehicle-card .vehicle-entry summary{color:#2B2D31}
+.vehicle-card .vehicle-entry p{color:#3e4248}
+.vehicle-card .entry-grid input,.vehicle-card .entry-grid select{background:#fff;color:#2B2D31}
+.vehicle-entry .entry-status:empty{display:none}
+.results .eyebrow,.feature-card .eyebrow,.workshop-finder .eyebrow,.workshop-application .eyebrow,.legal .eyebrow{color:#2B2D31}
+@media(max-width:700px){.topbar{height:auto!important;min-height:64px;flex-wrap:wrap;gap:6px;padding-block:13px!important}nav{overflow-x:auto;width:100%;gap:18px;white-space:nowrap;padding:4px 0}.finder-shell{padding-block:48px!important}}
+@media(max-width:500px){.entry-grid{grid-template-columns:1fr}.vehicle-entry{margin:12px}}

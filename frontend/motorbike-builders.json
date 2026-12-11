@@ -1,0 +1,290 @@
+{
+  "title": "Australian custom motorbike builders",
+  "note": "This is an Australian custom motorbike builders directory. Shops can claim or update a free listing.",
+  "builders": [
+    {
+      "id": "8-ball-customs",
+      "name": "8 Ball Customs",
+      "location": "Bankstown, NSW",
+      "state": "NSW",
+      "phone": "0414 300 888",
+      "website": "https://8ballcustoms.com.au/",
+      "specialty": "Custom Harley builds (V-Rod, Breakout), paint, performance, 330 tyre kits"
+    },
+    {
+      "id": "darkside-custom-harleys",
+      "name": "DarkSide Custom Harleys",
+      "location": "Silverwater, NSW",
+      "state": "NSW",
+      "phone": "0421 314 192",
+      "email": "info@darksidecustomharleys.com.au",
+      "website": "https://darksidecustomharleys.com.au/",
+      "specialty": "Custom Harley builds, performance, dyno tuning, ground-up rebuilds"
+    },
+    {
+      "id": "gasoline-motor-co",
+      "name": "Gasoline Motor Co.",
+      "location": "Sydney (Bourke St), NSW",
+      "state": "NSW",
+      "phone": "02 9698 4433",
+      "email": "info@gasoline.com.au",
+      "website": "https://www.gasoline.com.au",
+      "specialty": "Custom motorcycles and custom Harleys, branded commissions"
+    },
+    {
+      "id": "sabotage-motorcycles",
+      "name": "Sabotage Motorcycles",
+      "location": "Marrickville, NSW",
+      "state": "NSW",
+      "phone": "0481 839 390",
+      "website": "https://www.sabotagemotorcycles.com.au/",
+      "specialty": "Full custom builds, in-house fabrication and machining, vintage restorations"
+    },
+    {
+      "id": "sol-invictus",
+      "name": "Sol Invictus Motorcycle Co.",
+      "location": "Rosebery, NSW",
+      "state": "NSW",
+      "phone": "(02) 9699 1196",
+      "email": "ride@solinvictus.com.au",
+      "website": "https://solinvictus.com.au",
+      "specialty": "Motorcycle brand; customisation, fabrication and paintwork"
+    },
+    {
+      "id": "jax-garage",
+      "name": "JAX Garage",
+      "location": "Newport (Melbourne), VIC",
+      "state": "VIC",
+      "website": "https://www.jaxgarage.com.au/",
+      "specialty": "Custom builds (café racer, bobber, scrambler), parts manufacturing, fabrication and engineering"
+    },
+    {
+      "id": "bikecraft",
+      "name": "Bikecraft Custom Streetbikes",
+      "location": "Mordialloc, VIC",
+      "state": "VIC",
+      "phone": "(03) 9587 5554",
+      "email": "info@bikecraft.net.au",
+      "website": "https://www.bikecraft.net.au/",
+      "specialty": "Custom Harley builds and modifications; Harley accessory manufacturer"
+    },
+    {
+      "id": "bobber-daves",
+      "name": "Bobber Daves Custom Cycles",
+      "location": "Traralgon, VIC",
+      "state": "VIC",
+      "phone": "0412 940070",
+      "email": "bobberdaves@hotmail.com",
+      "website": "https://bobberdavescustomcycles.com/",
+      "specialty": "Bobber and old-school custom builds, stainless fabrication, parts and gear"
+    },
+    {
+      "id": "eval-motorcycle-co",
+      "name": "Eval Motorcycle Co.",
+      "location": "Traralgon, VIC",
+      "state": "VIC",
+      "phone": "(03) 5174 7233",
+      "email": "billy@evalmc.com.au",
+      "website": "https://www.evalmotorcycles.com.au/",
+      "specialty": "One-off custom builds and workshop (Ayres Motor Company)"
+    },
+    {
+      "id": "36k-customs",
+      "name": "36K Customs",
+      "location": "Taylors Hill, VIC",
+      "state": "VIC",
+      "specialty": "Custom Harley builds: choppers, big wheel baggers, V-Rods"
+    },
+    {
+      "id": "v-twin-performance",
+      "name": "V Twin Performance",
+      "location": "Taylors Hill, VIC",
+      "state": "VIC",
+      "phone": "0416 277 200",
+      "website": "https://vtwinperformance.com.au/",
+      "specialty": "High-performance Harley builds, service"
+    },
+    {
+      "id": "taverner-motorsports",
+      "name": "Taverner Motorsports",
+      "location": "Bowen Hills, QLD",
+      "state": "QLD",
+      "phone": "1800 697 433",
+      "email": "enquiries@tavernermotorsports.com.au",
+      "website": "https://www.tavernermotorsports.com.au/",
+      "specialty": "Custom Harley, V-Rod and chopper builds, restoration, performance"
+    },
+    {
+      "id": "heavy-duty-motorsports",
+      "name": "Heavy Duty Motorsports (HDM)",
+      "location": "Oxley, QLD",
+      "state": "QLD",
+      "phone": "(07) 3208 3300",
+      "email": "simon@hdm.com.au",
+      "website": "https://www.hdm.com.au/",
+      "specialty": "Custom Harley builds done in-house, dyno tuning"
+    },
+    {
+      "id": "ellaspede",
+      "name": "Ellaspede",
+      "location": "West End (Brisbane), QLD",
+      "state": "QLD",
+      "phone": "07 3844 6676",
+      "website": "https://www.ellaspede.com/",
+      "specialty": "Custom bike builds incl. custom choppers and café racers; custom parts"
+    },
+    {
+      "id": "king-pin-choppers",
+      "name": "King Pin Choppers",
+      "location": "Brendale, QLD",
+      "state": "QLD",
+      "phone": "07 3889 9991",
+      "email": "phil@cmesales.com.au",
+      "website": "https://www.kingpinchoppers.com.au/",
+      "specialty": "Harley chopper builds, fabrication, servicing"
+    },
+    {
+      "id": "knuckle-heads-customs",
+      "name": "Knuckle Heads Customs",
+      "location": "Burleigh Waters, QLD",
+      "state": "QLD",
+      "phone": "(07) 5666 5393",
+      "website": "https://www.knuckleheadscustoms.com.au/",
+      "specialty": "Custom builds, repairs, engine upgrades"
+    },
+    {
+      "id": "purpose-built-moto",
+      "name": "Purpose Built Moto",
+      "location": "Burleigh Heads, QLD",
+      "state": "QLD",
+      "phone": "0467 417 828",
+      "email": "tom@purposebuiltmoto.com",
+      "website": "https://purposebuiltmoto.com/",
+      "specialty": "Custom hand-built motorcycles; café racer, scrambler, bobber and chopper parts"
+    },
+    {
+      "id": "east-coast-customs",
+      "name": "East Coast Customs Motorcycles",
+      "location": "Nerang, QLD",
+      "state": "QLD",
+      "website": "https://eastcoastcustomsmotorcycles.com.au/",
+      "specialty": "Custom builds incl. bobbers and choppers, frame and body fabrication, performance"
+    },
+    {
+      "id": "karupt-customz",
+      "name": "Karupt Customz",
+      "location": "Nerang, QLD",
+      "state": "QLD",
+      "phone": "(07) 5658 1358",
+      "website": "https://karuptcustomz.com.au/",
+      "specialty": "Harley-Davidson specialist: full custom builds, fabrication, dyno tuning"
+    },
+    {
+      "id": "wildcard-customs",
+      "name": "Wildcard Customs",
+      "location": "Kunda Park (Sunshine Coast), QLD",
+      "state": "QLD",
+      "phone": "(07) 5445 8117",
+      "website": "https://wildcardcustoms.com.au/",
+      "specialty": "Performance builds, parts for Harley-Davidson and custom choppers, dyno tuning"
+    },
+    {
+      "id": "riders-motorcycle-garage",
+      "name": "Riders Motorcycle Garage",
+      "location": "Coolum Beach, QLD",
+      "state": "QLD",
+      "phone": "0412 942 033",
+      "email": "sales@ridersmotorcycles.net.au",
+      "website": "https://www.ridersmotorcycles.net.au/",
+      "specialty": "Custom builds (Harley, cruisers, café racers, scramblers), restorations"
+    },
+    {
+      "id": "farrows-customs",
+      "name": "Farrow's Customs",
+      "location": "Nambour, QLD",
+      "state": "QLD",
+      "phone": "(07) 5408 4360",
+      "email": "service@farrowscustoms.com.au",
+      "website": "https://www.farrowscustoms.com.au/",
+      "specialty": "Harley-Davidson custom builds incl. ground-up customs, performance, parts"
+    },
+    {
+      "id": "coops-custom-cycles",
+      "name": "Coops Custom Cycles",
+      "location": "Mundaring, WA",
+      "state": "WA",
+      "phone": "0498 530 775",
+      "email": "sales@coopscustomcycles.com.au",
+      "website": "https://coopscustomcycles.com.au/",
+      "specialty": "Custom motorcycle and Harley-Davidson builds, custom paint, dyno tuning, parts"
+    },
+    {
+      "id": "elite-custom-motorcycles",
+      "name": "Elite Custom Motorcycles",
+      "location": "Midvale, WA",
+      "state": "WA",
+      "phone": "0407 949 385",
+      "email": "workshop@elitecustommc.com",
+      "website": "https://www.elitecustommc.com.au/",
+      "specialty": "Harley-Davidson custom builds, custom design and paintwork, dyno tuning"
+    },
+    {
+      "id": "rogue-motorcycles",
+      "name": "Rogue Motorcycles",
+      "location": "West Perth, WA",
+      "state": "WA",
+      "phone": "(08) 9322 7788",
+      "email": "info@roguemotorcycles.com.au",
+      "website": "https://roguemotorcycles.com.au/",
+      "specialty": "Custom motorcycle shop: in-house design and builds, parts"
+    },
+    {
+      "id": "k-and-m-motorcycles",
+      "name": "K & M Motorcycles",
+      "location": "Richmond (Adelaide), SA",
+      "state": "SA",
+      "phone": "(08) 8234 1090",
+      "email": "GetItDone@kmmotorcycles.com.au",
+      "website": "https://www.kmmotorcycles.com.au/",
+      "specialty": "Modifying and building Harley-Davidson motorcycles (choppers, bobbers), classic British"
+    },
+    {
+      "id": "kennedy-motorcycles",
+      "name": "Kennedy Motorcycles",
+      "location": "Adelaide, SA",
+      "state": "SA",
+      "phone": "0413 858 906",
+      "email": "mkennedy.motorcycles@gmail.com",
+      "website": "https://www.kennedymotorcycles.com.au",
+      "specialty": "Custom builds: choppers, bobbers, café racers, trackers; fabrication"
+    },
+    {
+      "id": "american-v-twin",
+      "name": "American V-Twin Motorcycles",
+      "location": "Moonah (Hobart), TAS",
+      "state": "TAS",
+      "phone": "(03) 6272 1700",
+      "email": "sales@imtas.com.au",
+      "website": "https://americanvtwinmotorcycles.com.au/",
+      "specialty": "Harley-Davidson and Indian customising, custom builds, dyno tuning"
+    },
+    {
+      "id": "allme-customs",
+      "name": "Allme Customs",
+      "suburb": "Maddingley",
+      "location": "Maddingley, VIC",
+      "state": "VIC",
+      "address": "Unit 3/26 Rutherford Ct, Maddingley VIC 3340",
+      "owner": "Brandon Panariello",
+      "abn": "30 931 280 817",
+      "alsoRegistered": "AMC MOTORCYCLES",
+      "phone": "0434 808 526",
+      "email": "",
+      "website": "",
+      "facebook": "https://www.facebook.com/allmecustoms",
+      "instagram": "https://www.instagram.com/allme_customs/",
+      "specialty": "Custom paint, bodywork, restorations, detailing, ceramic coating, and custom Harley builds (Meguiar's MotorEx bike category 1st place)",
+      "status": "pending"
+    }
+  ]
+}
