@@ -305,8 +305,8 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
 
 /* Motorbike / Car section switch. Shared pages (workshops, contact) stay put. */
 (function vehicleSections(){
-  const moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1};
-  const car = {car:1, finder:1, guides:1, results:1, 'car-catalogue':1, holley:1, 'car-parts':1, 'car-performance':1, 'holley-customiser':1, 'car-shops':1, 'builder-supercheap-auto':1, top:1};
+  const moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1, 'motorbike-workshops':1, 'motorbike-guides':1, 'motorbike-planner':1};
+  const car = {car:1, finder:1, guides:1, results:1, 'car-catalogue':1, holley:1, 'car-parts':1, 'car-performance':1, 'holley-customiser':1, 'car-shops':1, 'builder-supercheap-auto':1, 'builder-superspares':1, 'builder-automotive-superstore':1, top:1};
   const nav = document.getElementById('site-nav');
   if(!document.querySelector('[data-panel]')) return;
 
@@ -338,4 +338,208 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
       link.addEventListener('click', () => show(link.getAttribute('data-section')));
     });
   }
+})();
+
+/* Direct hash loads wait until async catalogues finish, then scroll once.
+   Later hash changes keep the browser's smooth scroll and only correct if layout moves. */
+(function hashLanding(){
+  const pending = window.__stbPendingHash || '';
+  let directoryNeeded = false;
+  let directoryDone = !!window.__stbDirectoryReady;
+  let catalogsNeeded = 0;
+  let catalogsDone = 0;
+  let landed = !pending;
+  let following = false;
+  let followTimer = 0;
+  let landTimer = 0;
+  let aligning = false;
+  let anchorTop = null;
+
+  function hashValue(){
+    const live = (location.hash || '').replace(/^#/, '');
+    const raw = live || pending;
+    if (!raw) return '';
+    try { return decodeURIComponent(raw); }
+    catch (error) { return raw; }
+  }
+
+  function targetEl(){
+    const id = hashValue();
+    return id ? document.getElementById(id) : null;
+  }
+
+  function deltaOf(el){
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    return el.getBoundingClientRect().top - margin;
+  }
+
+  function align(behavior){
+    const el = targetEl();
+    if (!el || !el.getClientRects().length || aligning) return false;
+    if (Math.abs(deltaOf(el)) < 4) return true;
+    aligning = true;
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    const instant = behavior !== 'smooth';
+    if (instant) root.style.scrollBehavior = 'auto';
+    el.scrollIntoView({ block: 'start', behavior: instant ? 'auto' : 'smooth' });
+    window.requestAnimationFrame(() => {
+      if (instant) root.style.scrollBehavior = previous;
+      aligning = false;
+    });
+    return true;
+  }
+
+  function restoreHash(){
+    if (!pending || location.hash) return;
+    try {
+      history.replaceState(null, '', location.pathname + location.search + '#' + pending);
+    } catch (error) {}
+  }
+
+  function armFollow(ms){
+    following = true;
+    window.clearTimeout(followTimer);
+    followTimer = window.setTimeout(() => { following = false; }, ms);
+  }
+
+  function markAnchor(){
+    const el = targetEl();
+    anchorTop = el && el.getClientRects().length ? el.getBoundingClientRect().top + window.scrollY : null;
+  }
+
+  function correct(){
+    if (!following || aligning) return;
+    const el = targetEl();
+    if (!el || !el.getClientRects().length) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    if (anchorTop == null) {
+      anchorTop = top;
+      return;
+    }
+    if (Math.abs(top - anchorTop) < 12) return;
+    anchorTop = top;
+    if (Math.abs(deltaOf(el)) > 8) align('auto');
+  }
+
+  function prerequisitesMet(){
+    if (catalogsNeeded && catalogsDone < catalogsNeeded) return false;
+    if (directoryNeeded && !directoryDone) return false;
+    return true;
+  }
+
+  function tryLand(){
+    if (!pending || landed) return;
+    if (!prerequisitesMet()) return;
+    window.clearTimeout(landTimer);
+    landTimer = window.setTimeout(() => {
+      if (!pending || landed || !prerequisitesMet()) return;
+      landed = true;
+      restoreHash();
+      align('auto');
+      markAnchor();
+      armFollow(1800);
+    }, 350);
+  }
+
+  function boot(){
+    catalogsNeeded = document.querySelectorAll('[data-catalog-section]').length;
+    directoryNeeded = !!document.getElementById('motorbikeDirectory');
+    if (!pending) return;
+    if (!catalogsNeeded && !directoryNeeded) {
+      landed = true;
+      restoreHash();
+      align('auto');
+      markAnchor();
+      return;
+    }
+    tryLand();
+    window.setTimeout(() => {
+      if (landed || !pending) return;
+      landed = true;
+      restoreHash();
+      align('auto');
+      markAnchor();
+      armFollow(1200);
+    }, 4500);
+  }
+
+  window.addEventListener('stb-catalog-settled', () => {
+    catalogsDone += 1;
+    tryLand();
+  });
+  window.addEventListener('stb-motorbike-directory-ready', () => {
+    directoryDone = true;
+    tryLand();
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.addEventListener('hashchange', () => {
+    landed = true;
+    markAnchor();
+    armFollow(8000);
+    const startY = window.scrollY;
+    window.setTimeout(() => {
+      const el = targetEl();
+      if (!following || !el || !el.getClientRects().length) return;
+      if (Math.abs(window.scrollY - startY) < 2 && Math.abs(deltaOf(el)) > 20) {
+        align('auto');
+        markAnchor();
+      }
+    }, 140);
+    function finish(){
+      window.removeEventListener('scrollend', finish);
+      const el = targetEl();
+      if (!following || !el || !el.getClientRects().length) return;
+      if (Math.abs(deltaOf(el)) > 8) {
+        align('auto');
+        markAnchor();
+      }
+    }
+    window.addEventListener('scrollend', finish);
+  });
+
+  window.addEventListener('load', () => {
+    if (pending && !landed) tryLand();
+    else correct();
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!hashValue()) return;
+      if (!landed) {
+        tryLand();
+        return;
+      }
+      armFollow(600);
+      correct();
+    });
+  }
+
+  function watchLayout(){
+    if (!window.ResizeObserver || !document.body) return;
+    new ResizeObserver(() => {
+      if (pending && !landed) {
+        if (prerequisitesMet()) tryLand();
+        return;
+      }
+      correct();
+    }).observe(document.body);
+  }
+  if (document.body) watchLayout();
+  else document.addEventListener('DOMContentLoaded', watchLayout);
+
+  function userTookOver(event){
+    if (!following) return;
+    if (event.type === 'keydown') {
+      const scrollKeys = { ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, Home: 1, End: 1, ' ': 1 };
+      if (!scrollKeys[event.key]) return;
+    }
+    following = false;
+  }
+  window.addEventListener('wheel', userTookOver, { passive: true });
+  window.addEventListener('touchmove', userTookOver, { passive: true });
+  window.addEventListener('keydown', userTookOver);
 })();

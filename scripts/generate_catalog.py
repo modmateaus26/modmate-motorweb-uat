@@ -131,6 +131,8 @@ def performance_parts(sub_name: str, section: str, target: int, pool: list[tuple
             "section": section,
             "example": True,
             "generated": True,
+            "pricingStatus": "placeholder",
+            "affiliateUrl": "",
         })
     return parts
 
@@ -671,6 +673,8 @@ def stamp_seed(part: dict) -> dict:
     stamped = dict(part)
     stamped["example"] = True
     stamped["generated"] = False
+    stamped["pricingStatus"] = "placeholder"
+    stamped["affiliateUrl"] = ""
     return stamped
 
 
@@ -805,6 +809,10 @@ def apply_combined(path: Path) -> None:
     for part in parts:
         if not isinstance(part, dict) or not part.get("name") or not part.get("category"):
             raise SystemExit("Each part needs a name and category")
+        if not part.get("pricingStatus"):
+            part["pricingStatus"] = "placeholder"
+        if "affiliateUrl" not in part or part.get("affiliateUrl") is None:
+            part["affiliateUrl"] = ""
         if part["category"] == "Performance":
             performance[part.get("subcategory") or "Other"].append(part)
         else:

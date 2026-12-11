@@ -16,7 +16,11 @@
   const mounts = [];
 
   function hashId() {
-    return (location.hash || '').replace('#', '');
+    const live = (location.hash || '').replace(/^#/, '');
+    const raw = live || window.__stbPendingHash || '';
+    if (!raw) return '';
+    try { return decodeURIComponent(raw); }
+    catch (error) { return raw; }
   }
 
   function perfCategory(index) {
@@ -211,6 +215,10 @@
       stamp.lastLoadMs = Math.round(performance.now() - started);
       stamp.count = state.parts.length;
       window.STB_TIMING[section] = stamp;
+      if (!state.initialSettled) {
+        state.initialSettled = true;
+        window.dispatchEvent(new CustomEvent('stb-catalog-settled', { detail: { section: section } }));
+      }
     }
 
     function applyHash() {
@@ -262,6 +270,10 @@
       ensureNeeded();
     }).catch((error) => {
       if (els.status) els.status.textContent = error.message;
+      if (!state.initialSettled) {
+        state.initialSettled = true;
+        window.dispatchEvent(new CustomEvent('stb-catalog-settled', { detail: { section: section, error: true } }));
+      }
     });
   }
 

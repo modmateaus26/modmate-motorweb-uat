@@ -9,7 +9,9 @@
     "photo": "catalog/placeholders/holley.svg",
     "section": "car",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "holley-600-cfm",
@@ -21,7 +23,9 @@
     "photo": "catalog/placeholders/holley.svg",
     "section": "car",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "holley-efi-throttle-body",
@@ -33,7 +37,9 @@
     "photo": "catalog/placeholders/holley.svg",
     "section": "car",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "holley-fuel-pump",
@@ -45,7 +51,9 @@
     "photo": "catalog/placeholders/holley.svg",
     "section": "car",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "holley-regulator",
@@ -57,7 +65,9 @@
     "photo": "catalog/placeholders/holley.svg",
     "section": "car",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   },
   {
     "id": "holley-hose-8an",
@@ -69,6 +79,8 @@
     "photo": "catalog/placeholders/holley.svg",
     "section": "car",
     "example": true,
-    "generated": false
+    "generated": false,
+    "pricingStatus": "placeholder",
+    "affiliateUrl": ""
   }
 ]

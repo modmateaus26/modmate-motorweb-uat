@@ -27,9 +27,18 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
   (function () {
-    var moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1};
-    var id = (location.hash || '').replace('#', '');
+    var moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1, 'motorbike-workshops':1, 'motorbike-guides':1, 'motorbike-planner':1};
+    var raw = location.hash || '';
+    var id = '';
+    try { id = decodeURIComponent(raw.replace(/^#/, '')); }
+    catch (error) { id = raw.replace(/^#/, ''); }
     document.documentElement.setAttribute('data-show', moto[id] ? 'motorbike' : 'car');
+    if (!id) return;
+    window.__stbPendingHash = id;
+    try {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (error) {}
   })();
   </script>
 </head>
@@ -45,7 +54,7 @@
       <div class="section-hero">
         <p class="eyebrow">MOTORBIKE</p>
         <h2>Chopper, Harley-Davidson and performance parts.</h2>
-        <p class="parts-lead">Example catalogue for custom choppers and bike performance parts. Prices are placeholders, not quotes.</p>
+        <p class="parts-lead">Example catalogue for custom choppers and bike performance parts, plus an Australian builders directory, build guides and a planner. Prices are placeholders, not quotes.</p>
       </div>
       <div class="parts-band">
         <div class="catalog-anchors"><span id="chopper"></span><span id="harley-davidson"></span><span id="motorbike-performance"></span></div>
@@ -67,6 +76,33 @@
           <a class="primary-link" href="builders/autobahn.html" id="builder-autobahn">View Autobahn listing</a>
         </aside>
       </div>
+      <section class="parts-band" id="motorbike-workshops">
+        <p class="eyebrow">AUSTRALIAN CUSTOM MOTORBIKE BUILDERS</p>
+        <h2>Custom motorbike builders directory</h2>
+        <p class="parts-lead directory-note">This is an Australian custom motorbike builders directory. Shops can <a href="#list-workshop">claim or update a free listing</a>.</p>
+        <div id="motorbikeDirectory"></div>
+      </section>
+      <section class="guide-section" id="motorbike-guides">
+        <div class="guide-heading">
+          <div>
+            <p class="eyebrow">MOTORBIKE BUILD GUIDES</p>
+            <h2>Start with a plan, then talk to a builder.</h2>
+          </div>
+          <p>Three ShopTheBuild starter guides for custom and performance bikes in Australia. They explain an order of work. They are not a quote or a fitment check.</p>
+        </div>
+        <div class="guide-list">
+          <a href="guides/harley-custom-chopper.html"><span>HARLEY · CHOPPER</span><strong>Plan a custom Harley chopper</strong><small>Frame, brakes, tyres and road use before the finishing parts.</small><b>Read guide ↗</b></a>
+          <a href="guides/cafe-racer-scrambler.html"><span>CAFÉ RACER · SCRAMBLER</span><strong>Build a café racer or scrambler</strong><small>Keep handling, brakes and a realistic budget in the plan.</small><b>Read guide ↗</b></a>
+          <a href="guides/performance-street-bike.html"><span>STREET PERFORMANCE</span><strong>Order a street-bike performance build</strong><small>Tyres, brakes, fuelling and heat before a louder exhaust.</small><b>Read guide ↗</b></a>
+        </div>
+      </section>
+      <section class="parts-band" id="motorbike-planner">
+        <p class="eyebrow">MOTORBIKE BUILD PLANNER</p>
+        <h2>Price an example bike build in this browser.</h2>
+        <p class="parts-lead">Choose a style, tick the stages you want, and save the build on this device. Nothing is sent to a server.</p>
+        <p class="example-banner">Example pricing only, not a quote.</p>
+        <div id="bikePlanner"></div>
+      </section>
     </section>
     <div id="car" data-panel="car">
     <section class="finder-shell" id="finder">
@@ -182,9 +218,25 @@
 
     <section class="parts-band" id="car-shops">
       <p class="eyebrow">CAR SHOPS</p>
-      <h2>Supercheap Auto</h2>
-      <p class="parts-lead">Example listing, not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders. No store address or phone number is shown.</p>
-      <a class="primary-link" href="builders/supercheap-auto.html" id="builder-supercheap-auto">View Supercheap Auto listing</a>
+      <h2>Retailer example listings</h2>
+      <p class="parts-lead">Example listings only. ShopTheBuild is not affiliated with or endorsed by these retailers. Items and prices are placeholders. No store address or phone number is shown.</p>
+      <div class="shop-groups">
+        <a class="directory-card shop-group-card" href="builders/supercheap-auto.html" id="builder-supercheap-auto">
+          <h3>Supercheap Auto</h3>
+          <p class="directory-meta">Example listing</p>
+          <p>Not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders.</p>
+        </a>
+        <a class="directory-card shop-group-card" href="builders/superspares.html" id="builder-superspares">
+          <h3>Super Spares</h3>
+          <p class="directory-meta">Example listing</p>
+          <p>Not affiliated with or endorsed by Super Spares. Items and prices are placeholders.</p>
+        </a>
+        <a class="directory-card shop-group-card" href="builders/automotive-superstore.html" id="builder-automotive-superstore">
+          <h3>Automotive Superstore</h3>
+          <p class="directory-meta">Example listing</p>
+          <p>Not affiliated with or endorsed by Automotive Superstore. Items and prices are placeholders.</p>
+        </a>
+      </div>
     </section>
     </div>
 
@@ -210,6 +262,11 @@
         <div class="shop-groups" id="shop-groups">
           <div>
             <p class="eyebrow">MOTORBIKE BUILDERS</p>
+            <a class="directory-card shop-group-card" href="#motorbike-workshops">
+              <h3>Australian custom motorbike builders</h3>
+              <p class="directory-meta">29 workshops</p>
+              <p>Search the Australian custom motorbike builders directory. Shops can claim or update a free listing.</p>
+            </a>
             <a class="directory-card shop-group-card" href="builders/autobahn.html">
               <h3>Autobahn</h3>
               <p class="directory-meta">Example listing</p>
@@ -222,6 +279,16 @@
               <h3>Supercheap Auto</h3>
               <p class="directory-meta">Example listing</p>
               <p>Not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders.</p>
+            </a>
+            <a class="directory-card shop-group-card" href="builders/superspares.html">
+              <h3>Super Spares</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Not affiliated with or endorsed by Super Spares. Items and prices are placeholders.</p>
+            </a>
+            <a class="directory-card shop-group-card" href="builders/automotive-superstore.html">
+              <h3>Automotive Superstore</h3>
+              <p class="directory-meta">Example listing</p>
+              <p>Not affiliated with or endorsed by Automotive Superstore. Items and prices are placeholders.</p>
             </a>
           </div>
         </div>
@@ -316,9 +383,9 @@
   <script src="fitment.js?v=3"></script>
   <script src="affiliate-config.js?v=1"></script>
   <script src="app.js?v=6"></script>
-  <script src="part-card.js?v=1"></script>
+  <script src="part-card.js?v=2"></script>
   <script src="catalog-data.js?v=1"></script>
-  <script src="catalog.js?v=1"></script>
+  <script src="catalog.js?v=2"></script>
   <script src="holley-customiser-config.js?v=1"></script>
   <script src="holley-customiser.js?v=1"></script>
   <script src="paywall-config.js?v=2"></script>
@@ -326,6 +393,7 @@
   <script src="vehicle-entry.js?v=5"></script>
   <script src="motorweb-config.js?v=2"></script>
   <script src="motorweb-lookup.js?v=4"></script>
-  <script src="site-v2.js?v=6"></script>
+  <script src="motorbike.js?v=2"></script>
+  <script src="site-v2.js?v=8"></script>
 </body>
 </html>
