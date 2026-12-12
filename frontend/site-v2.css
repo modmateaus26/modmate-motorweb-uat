@@ -74,6 +74,7 @@
     z-index:30;
   }
   .menu-toggle{display:inline-flex}
+  .topbar .brand-lockup{width:min(168px,100%)}
   nav#site-nav{
     display:none !important;
     position:absolute;

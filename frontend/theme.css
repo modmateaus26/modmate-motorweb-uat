@@ -15,6 +15,9 @@ body{background-color:#0B0B0C;color:#F4F5F2;font-family:Inter,system-ui,sans-ser
 .topbar{height:74px!important;background:#0B0B0Cf2!important;border-color:#2B2D31!important;padding-inline:clamp(20px,4vw,74px)!important}
 .brand{font-family:"Archivo",sans-serif;font-style:italic;font-weight:900;font-stretch:expanded;font-size:1rem;letter-spacing:.03em;color:#F4F5F2}
 .brand-mark{width:36px;height:36px!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;display:block;object-fit:contain}
+.brand-lockup{display:block;width:196px;max-width:100%;height:auto;aspect-ratio:867.44/160;flex:none;object-fit:contain;object-position:left center;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+.topbar .brand{min-width:0;max-width:calc(100% - 56px)}
+footer .brand{min-width:0;max-width:100%}
 .wordmark{color:#F4F5F2}
 nav a{font-family:Inter,system-ui,sans-serif;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#D9DCE0!important}
 nav a:hover{color:#C6FF00!important}
