@@ -801,6 +801,76 @@ a.card:hover,a.card:focus-visible{border-color:#C6FF00}
 .bento .parts-lead{color:#b9bdc4}
 .bento .catalog-status,.bento .catalog-empty{color:#b9bdc4}
 .bento .catalog-empty a{color:#C6FF00}
+
+/* White part cards inherit the shell's off-white text. Paint graphite on the card. */
+body.command-deck-page .part-card{
+  color:#2B2D31;
+}
+body.command-deck-page .part-card h3,
+body.command-deck-page .part-card .mod-meta strong{
+  color:#0B0B0C;
+}
+body.command-deck-page .part-card p,
+body.command-deck-page .part-card .placeholder-price-note{
+  color:#2B2D31;
+}
+body.command-deck-page .part-card .mod-meta small{
+  color:#3e4248;
+}
+body.command-deck-page .part-card .tag{
+  color:#2B2D31;
+}
+body.command-deck-page .part-card .tag.support{
+  color:#1c3330;
+}
+body.command-deck-page .part-card .mod-links a{
+  background:#0B0B0C;
+  color:#F4F5F2;
+}
+body.command-deck-page .part-card .mod-links a:hover,
+body.command-deck-page .part-card .mod-links a:focus-visible{
+  background:#2B2D31;
+  color:#C6FF00;
+}
+body.command-deck-page .part-card .mod-links a.buy-button,
+body.command-deck-page .part-card .mod-links a.buy-button:hover,
+body.command-deck-page .part-card .mod-links a.buy-button:focus-visible{
+  background:#C6FF00;
+  color:#0B0B0C;
+}
+
+/* Catalogue filter chips and category pills sit on the carbon shell. */
+body.command-deck-page .catalog-app .stage-tabs{
+  flex-wrap:wrap;
+  overflow:visible;
+}
+body.command-deck-page .catalog-app .stage-tabs button{
+  background:#2B2D31;
+  color:#F4F5F2;
+  border:1px solid #5a5e66;
+}
+body.command-deck-page .catalog-app .stage-tabs button:hover,
+body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
+  background:#3a3d42;
+  color:#F4F5F2;
+  border-color:#C6FF00;
+}
+body.command-deck-page .catalog-app .stage-tabs button.active{
+  background:#C6FF00;
+  color:#0B0B0C;
+  border-color:#C6FF00;
+}
+body.command-deck-page .catalog-app .stage-tabs button.active:hover,
+body.command-deck-page .catalog-app .stage-tabs button.active:focus-visible{
+  background:#8FBF00;
+  color:#0B0B0C;
+  border-color:#8FBF00;
+}
+body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
+  outline:2px solid #C6FF00;
+  outline-offset:2px;
+}
+
 #holley-customiser[hidden]{display:none !important}
 
 /* Motorbike mode uses the same carbon shell */
