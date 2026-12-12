@@ -13,7 +13,7 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
   const nav = document.getElementById('site-nav');
   if(!toggle || !nav) return;
 
-  const mq = window.matchMedia('(max-width: 850px)');
+  const mq = window.matchMedia('(max-width: 1180px)');
 
   function isOpen(){ return toggle.getAttribute('aria-expanded') === 'true'; }
 
@@ -303,10 +303,11 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
   };
 })();
 
-/* Motorbike / Car section switch. Shared pages (workshops, contact) stay put. */
+/* Motorbike / Car section switch. Contact and listing stay visible in both modes.
+   Workshop directory lives in the car command deck, so #workshops opens that panel. */
 (function vehicleSections(){
   const moto = {motorbike:1, chopper:1, 'harley-davidson':1, 'motorbike-performance':1, 'motorbike-builders':1, 'builder-autobahn':1, 'motorbike-workshops':1, 'motorbike-guides':1, 'motorbike-planner':1};
-  const car = {car:1, finder:1, guides:1, results:1, 'car-catalogue':1, holley:1, 'car-parts':1, 'car-performance':1, 'holley-customiser':1, 'car-shops':1, 'builder-supercheap-auto':1, 'builder-superspares':1, 'builder-automotive-superstore':1, top:1};
+  const car = {car:1, finder:1, guides:1, results:1, 'car-catalogue':1, holley:1, 'car-parts':1, 'car-performance':1, 'holley-customiser':1, 'car-shops':1, 'builder-supercheap-auto':1, 'builder-superspares':1, 'builder-automotive-superstore':1, top:1, workshops:1, 'shop-groups':1, 'report-banner':1};
   const nav = document.getElementById('site-nav');
   if(!document.querySelector('[data-panel]')) return;
 
