@@ -38,7 +38,8 @@ body.command-deck-page .brand{
   letter-spacing:.04em;
   color:#F4F5F2;
 }
-body.command-deck-page .brand-mark{width:32px;height:32px !important}
+body.command-deck-page .brand{min-width:0;max-width:calc(100% - 56px)}
+body.command-deck-page .brand-lockup{width:196px;max-width:100%;height:auto;aspect-ratio:867.44/160;object-fit:contain;object-position:left center}
 body.command-deck-page nav#site-nav{
   flex:1;
   display:flex !important;
