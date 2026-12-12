@@ -1,8 +1,11 @@
 """Behaviour tests for the MotorWeb WSGI app. No live MotorWeb calls."""
+import hashlib
+import hmac
 import io
 import json
 import os
 import ssl
+import time
 import threading
 import unittest
 import urllib.error
@@ -19,6 +22,11 @@ TRACKED = (
     'MOTORWEB_ENABLED',
     'PLATE_ALLOWLIST_ENABLED',
     'LOOKUP_RATE_LIMIT_PER_MINUTE',
+    'PAYWALL_ENABLED',
+    'STRIPE_SECRET_KEY',
+    'STRIPE_WEBHOOK_SECRET',
+    'STRIPE_PRICE_AUD',
+    'FREE_LOOKUP_DAILY_LIMIT',
 )
 SAMPLE_XML = b'''<?xml version="1.0"?>
 <auto-description>
@@ -76,6 +84,7 @@ class AppTests(unittest.TestCase):
         for key in TRACKED:
             os.environ.pop(key, None)
         app.clear_rate_limits()
+        app.clear_paywall_state()
         app.lookup.cache_clear()
         app.client_context.cache_clear()
 
@@ -86,6 +95,7 @@ class AppTests(unittest.TestCase):
             else:
                 os.environ[key] = value
         app.clear_rate_limits()
+        app.clear_paywall_state()
         app.lookup.cache_clear()
         app.client_context.cache_clear()
 
@@ -290,6 +300,122 @@ class AppTests(unittest.TestCase):
         self.assertTrue(app.plate_allowlist_enabled())
         os.environ['LOOKUP_RATE_LIMIT_PER_MINUTE'] = 'nope'
         self.assertEqual(app.lookup_rate_limit(), 30)
+
+
+class StripeResponse:
+    def __init__(self, payload):
+        self._data = json.dumps(payload).encode()
+
+    def read(self):
+        return self._data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+
+def post_raw(path, raw, origin='https://www.shopthebuild.online', signature=''):
+    extra = {
+        'wsgi.input': io.BytesIO(raw),
+        'CONTENT_LENGTH': str(len(raw)),
+        'HTTP_ORIGIN': origin,
+    }
+    if signature:
+        extra['HTTP_STRIPE_SIGNATURE'] = signature
+    return call(path, method='POST', origin=origin, extra=extra)
+
+
+class PaywallTests(unittest.TestCase):
+    setUp = AppTests.setUp
+    tearDown = AppTests.tearDown
+    def enable_lookup(self):
+        os.environ['MOTORWEB_P12_BASE64'] = 'YQ=='
+        os.environ['MOTORWEB_P12_PASSWORD'] = 'pw'
+        os.environ['PLATE_ALLOWLIST_ENABLED'] = 'false'
+        os.environ['PAYWALL_ENABLED'] = 'true'
+
+    def test_paywall_off_does_not_add_report_id_or_daily_cap(self):
+        os.environ['MOTORWEB_P12_BASE64'] = 'YQ=='
+        os.environ['MOTORWEB_P12_PASSWORD'] = 'pw'
+        os.environ['PLATE_ALLOWLIST_ENABLED'] = 'false'
+        os.environ['FREE_LOOKUP_DAILY_LIMIT'] = '1'
+        with patch('app.client_context', return_value=ssl.create_default_context()), \
+                patch('app.urllib.request.urlopen', return_value=FakeResponse(SAMPLE_XML)):
+            first, _, body = call('/api/motorweb/lookup', 'plate=ABC123&jurisdiction=NSW')
+            second, _, _ = call('/api/motorweb/lookup', 'plate=ABC123&jurisdiction=NSW')
+        self.assertEqual(first, '200 OK')
+        self.assertEqual(second, '200 OK')
+        payload = json.loads(body)
+        self.assertNotIn('reportId', payload)
+        status, _, disabled = call('/api/create-checkout-session', method='POST')
+        self.assertEqual(status, '404 Not Found')
+        self.assertEqual(json.loads(disabled)['error'], 'paywall disabled')
+
+    def test_free_lookup_daily_limit_counts_motorweb_calls(self):
+        self.enable_lookup()
+        os.environ['FREE_LOOKUP_DAILY_LIMIT'] = '2'
+        with patch('app.client_context', return_value=ssl.create_default_context()), \
+                patch('app.urllib.request.urlopen', return_value=FakeResponse(SAMPLE_XML)) as urlopen:
+            first, _, body = call('/api/motorweb/lookup', 'plate=ABC123&jurisdiction=NSW', extra={'REMOTE_ADDR': '198.51.100.8'})
+            second, _, _ = call('/api/motorweb/lookup', 'plate=ABC124&jurisdiction=NSW', extra={'REMOTE_ADDR': '198.51.100.8'})
+            third, _, limited = call('/api/motorweb/lookup', 'plate=ABC125&jurisdiction=NSW', extra={'REMOTE_ADDR': '198.51.100.8'})
+            other, _, _ = call('/api/motorweb/lookup', 'plate=ABC126&jurisdiction=NSW', extra={'REMOTE_ADDR': '198.51.100.9'})
+        self.assertEqual(first, '200 OK')
+        self.assertTrue(json.loads(body)['reportId'])
+        self.assertEqual(second, '200 OK')
+        self.assertEqual(third, '429 Too Many Requests')
+        self.assertEqual(json.loads(limited)['error'], 'Free lookup limit reached for today.')
+        self.assertEqual(other, '200 OK')
+        self.assertEqual(urlopen.call_count, 3)
+        self.assertNotIn('ABC123', json.dumps(app._REPORTS))
+
+    def test_checkout_uses_stripe_test_api_and_unlock_follows_webhook(self):
+        self.enable_lookup()
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        self.assertEqual(app.stripe_price_aud(), 500)
+        with patch('app.client_context', return_value=ssl.create_default_context()), \
+                patch('app.urllib.request.urlopen', return_value=FakeResponse(SAMPLE_XML)):
+            _, _, body = call('/api/motorweb/lookup', 'vin=6G1FF4EP0FL101726')
+        report_id = json.loads(body)['reportId']
+        status, _, locked = call('/api/report-unlock', f'reportId={report_id}')
+        self.assertEqual(status, '200 OK')
+        self.assertFalse(json.loads(locked)['unlocked'])
+        stripe_body = {'id': 'cs_test_123', 'url': 'https://checkout.stripe.com/c/pay/cs_test_123'}
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(stripe_body)) as urlopen:
+            status, _, checkout = post_raw('/api/create-checkout-session', json.dumps({
+                'reportId': report_id,
+                'successUrl': 'https://www.shopthebuild.online/?report=' + report_id,
+                'cancelUrl': 'https://www.shopthebuild.online/',
+            }).encode())
+        self.assertEqual(status, '200 OK')
+        self.assertEqual(json.loads(checkout)['url'], stripe_body['url'])
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://api.stripe.com/v1/checkout/sessions')
+        posted = request.data.decode()
+        self.assertIn('unit_amount%5D=500', posted)
+        self.assertIn('currency%5D=aud', posted)
+        self.assertIn(f'metadata%5Breport_id%5D={report_id}', posted)
+        self.assertNotIn('sk_test_example', posted)
+        self.assertEqual(request.get_header('Authorization'), 'Bearer sk_test_example')
+        raw = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': {'payment_status': 'paid', 'metadata': {'report_id': report_id}}},
+        }).encode()
+        timestamp = int(time.time())
+        signature = hmac.new(b'whsec_test_example', f'{timestamp}.'.encode() + raw, hashlib.sha256).hexdigest()
+        bad, _, _ = post_raw('/api/stripe/webhook', raw, signature='t=%d,v1=%s' % (timestamp, '0' * 64))
+        self.assertEqual(bad, '400 Bad Request')
+        status, _, still_locked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertEqual(status, '200 OK')
+        self.assertFalse(json.loads(still_locked)['unlocked'])
+        status, _, paid = post_raw('/api/stripe/webhook', raw, signature=f't={timestamp},v1={signature}')
+        self.assertEqual(status, '200 OK')
+        status, _, unlocked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertEqual(status, '200 OK')
+        self.assertTrue(json.loads(unlocked)['unlocked'])
 
 
 if __name__ == '__main__':
