@@ -173,7 +173,10 @@
       const read = name => panel.querySelector(`[data-entry="${name}"]`).value.trim();
       const status = panel.querySelector('.entry-status');
       const body = read('body');
-      if (window.PAYWALL_ENABLED) window.shopReportId = '';
+      if (window.PAYWALL_ENABLED) {
+        if (typeof window.shopForgetReport === 'function') window.shopForgetReport();
+        else window.shopReportId = '';
+      }
       const result = window.resolveShopVehicle({ make: read('make'), model: read('model'), year: read('year'), body, engine: '' });
       if (!result.ok) {
         status.textContent = result.error === 'year'

@@ -42,7 +42,7 @@
         <p class="eyebrow">LIVE SUMMARY</p>
         <h3 data-summary-name></h3>
         <p data-summary-detail></p>
-        <p class="customiser-price"><small>Example price</small><strong data-summary-price></strong></p>
+        <p class="customiser-price"><small>Planning price</small><strong data-summary-price></strong></p>
         <p class="parts-lead">${config.note} ${config.affiliation}</p>
         <button type="button" class="add-mod" id="holleyAdd">Add to build</button>
         <p class="catalog-status" id="holleyStatus" role="status"></p>
@@ -97,7 +97,7 @@
   document.getElementById('holleyAdd').addEventListener('click', () => {
     const chosen = selection();
     const name = `Holley-style ${chosen.bits.join(', ')}`;
-    const description = `${config.note} ${config.affiliation} Example configuration only. Example price ${money.format(chosen.price)}. No part number is assigned.`;
+    const description = `${config.note} ${config.affiliation} Planning configuration only. Planning price ${money.format(chosen.price)}. No part number is assigned.`;
     const result = window.shopAddConfiguredPart ? window.shopAddConfiguredPart({
       name,
       description,

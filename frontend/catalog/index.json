@@ -1,7 +1,14 @@
 {
-  "pricingNote": "Example pricing. These figures are placeholders until they are updated. Not a quote.",
+  "pricingNote": "Checked prices are dated on each part. Confirm the retailer page before buying. Placeholder rows stay in the files and are not shown on the public catalogue.",
   "pageSize": 24,
   "categories": [
+    {
+      "name": "Commodore",
+      "section": "car",
+      "file": "commodore.json",
+      "count": 30,
+      "public": true
+    },
     {
       "name": "Chopper",
       "section": "motorbike",

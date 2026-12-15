@@ -369,6 +369,10 @@ nav#site-nav a.is-active{color:#C6FF00}
 }
 .shop-groups > div{display:flex;flex-direction:column;gap:12px}
 .directory-note a{color:#2B2D31;font-weight:800}
+.report-explainer{margin:12px 0 0;padding:12px 14px;border-left:4px solid #C6FF00;background:#17181b;color:#F4F5F2;border-radius:0 10px 10px 0}
+.report-explainer p{margin:0 0 8px;font-size:.92rem;line-height:1.5}
+.report-explainer a{color:#C6FF00}
+.report-explainer[hidden]{display:none}
 .placeholder-price-note{margin:8px 0 0;color:#3e4248;font-size:.75rem;font-weight:700}
 .mod-links a.buy-button{grid-column:1 / -1;justify-content:center;background:#C6FF00;color:#0B0B0C}
 .mod-links a.buy-button:hover{background:#d4ff4d;color:#0B0B0C}

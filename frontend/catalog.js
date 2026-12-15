@@ -86,9 +86,16 @@
       }));
     }
 
+    function isPublic(part) {
+      if (!part || part.public === false) return false;
+      if (part.example === true || part.generated === true || part.pricingStatus === 'placeholder') return false;
+      return true;
+    }
+
     function filtered() {
       const query = state.query.trim().toLowerCase();
       return state.parts.filter((part) => {
+        if (!isPublic(part)) return false;
         if (part.section !== section) return false;
         if (state.category !== 'All' && part.category !== state.category) return false;
         if (state.subcategory !== 'All' && (part.subcategory || '') !== state.subcategory) return false;
@@ -158,14 +165,16 @@
       const slice = rows.slice(start, start + pageSize);
       els.grid.innerHTML = slice.length
         ? slice.map((part) => cards.card(part, state.base)).join('')
-        : '<p class="catalog-empty">No example parts match that search.</p>';
+        : '<p class="catalog-empty">No checked parts match that search.</p>';
       const from = rows.length ? start + 1 : 0;
       const to = Math.min(start + pageSize, rows.length);
       const loading = state.loadingNote ? ` ${state.loadingNote}` : '';
       const hint = (state.category === 'All' || state.category === 'Performance') && state.subcategory === 'All' && !state.loadAllPerformance && !state.query.trim()
         ? ' Choose a performance area, or search, to include the larger performance list.'
         : '';
-      els.status.textContent = `Showing ${from}–${to} of ${rows.length}.${loading}${hint} Example pricing, not a quote.`;
+      els.status.textContent = rows.length
+        ? `Showing ${from}–${to} of ${rows.length}.${loading}${hint}`
+        : `No checked parts are published in this list yet.${loading}`;
       const pageButtons = [];
       const windowStart = Math.max(1, state.page - 2);
       const windowEnd = Math.min(pages, windowStart + 4);

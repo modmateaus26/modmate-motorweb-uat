@@ -2,7 +2,7 @@
    Set HOLLEY_CUSTOMISER_ENABLED to false to hide the tool. */
 window.HOLLEY_CUSTOMISER_ENABLED = true;
 window.HOLLEY_CUSTOMISER = {
-  note: 'Example pricing, not a quote.',
+  note: 'Planning figure, not a quote.',
   affiliation: 'ShopTheBuild is not affiliated with Holley.',
   models: [
     { id: 'carb-450', label: 'Carburettor, up to 450 CFM', kind: 'carb', price: 420 },

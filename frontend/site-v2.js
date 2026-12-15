@@ -4,6 +4,20 @@
 const FORM_ENDPOINT = '';
 const FORM_MAILTO = 'hello@shopthebuild.com.au';
 
+(function analytics(){
+  const id = String(window.STB_GA4_ID || '').trim();
+  if (!/^G-[A-Z0-9]+$/.test(id)) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+  document.head.appendChild(script);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', id, { anonymize_ip: true });
+})();
+
 // To preview fictional sample listings, change this to 'workshops.sample.json'.
 // Never use the invitation list in melbourne_workshops.csv as live data.
 const WORKSHOPS_DATA_URL = 'workshops.json';
@@ -531,6 +545,24 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
   }
   if (document.body) watchLayout();
   else document.addEventListener('DOMContentLoaded', watchLayout);
+
+(function newsletter(){
+  const form = document.getElementById('newsletterForm');
+  if(!form) return;
+  const status = document.getElementById('newsletterStatus');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const email = (document.getElementById('newsletterEmail').value || '').trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      if(status) status.textContent = 'Enter an email address.';
+      return;
+    }
+    const subject = 'ShopTheBuild newsletter';
+    const body = `Please add this address to the ShopTheBuild newsletter:\n\n${email}\n`;
+    window.location.href = `mailto:${FORM_MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if(status) status.textContent = 'Your email app will open a message to hello@shopthebuild.com.au. Send it to join the list. There is no separate signup server.';
+  });
+})();
 
   function userTookOver(event){
     if (!following) return;

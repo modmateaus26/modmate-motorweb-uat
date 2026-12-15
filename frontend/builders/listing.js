@@ -70,7 +70,10 @@
         if (state.sort === 'price-asc') rows = rows.slice().sort((a, b) => Number(a.price) - Number(b.price));
         else if (state.sort === 'price-desc') rows = rows.slice().sort((a, b) => Number(b.price) - Number(a.price));
         grid.innerHTML = rows.map((part) => cards.card(part, base)).join('') || '<p class="catalog-empty">No items in that category.</p>';
-        status.textContent = `${rows.length} example item${rows.length === 1 ? '' : 's'}. ${doc.pricingNote || 'Example pricing'}.`;
+        const priced = rows.filter((part) => part.example !== true).length;
+        status.textContent = priced
+          ? `${rows.length} item${rows.length === 1 ? '' : 's'}. ${doc.pricingNote || 'Confirm the price on the retailer page.'}`
+          : `${rows.length} item${rows.length === 1 ? '' : 's'}.`;
       }
 
       sort.addEventListener('change', () => {
