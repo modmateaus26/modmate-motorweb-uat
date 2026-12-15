@@ -12,10 +12,10 @@
   };
   const SOURCES = [
     { id: 'catalogue', label: "Shannon's catalogue", kind: 'catalogue', filename: 'catalog.json' },
-    { id: 'autobahn', label: 'Autobahn items', kind: 'builder', url: '../builders/autobahn.json', filename: 'autobahn.json' },
-    { id: 'supercheap-auto', label: 'Supercheap Auto items', kind: 'builder', url: '../builders/supercheap-auto.json', filename: 'supercheap-auto.json' },
-    { id: 'superspares', label: 'Super Spares items', kind: 'builder', url: '../builders/superspares.json', filename: 'superspares.json' },
-    { id: 'automotive-superstore', label: 'Automotive Superstore items', kind: 'builder', url: '../builders/automotive-superstore.json', filename: 'automotive-superstore.json' }
+    { id: 'autobahn', label: 'Autobahn items', kind: 'builder', url: '../../frontend/builders/autobahn.json', filename: 'autobahn.json' },
+    { id: 'supercheap-auto', label: 'Supercheap Auto items', kind: 'builder', url: '../../frontend/builders/supercheap-auto.json', filename: 'supercheap-auto.json' },
+    { id: 'superspares', label: 'Superspares items', kind: 'builder', url: '../../frontend/builders/superspares.json', filename: 'superspares.json' },
+    { id: 'automotive-superstore', label: 'Automotive Superstore items', kind: 'builder', url: '../../frontend/builders/automotive-superstore.json', filename: 'automotive-superstore.json' }
   ];
 
   const els = {
@@ -336,7 +336,7 @@
     els.download.textContent = 'Download ' + source.filename;
     els.status.textContent = 'Loading ' + source.label + '…';
     if (source.kind === 'catalogue') {
-      const index = await dataApi.loadIndex('../');
+      const index = await dataApi.loadIndex('../../frontend/');
       state.pricingNote = index.pricingNote || state.pricingNote;
       state.subcategories = ((index.categories || []).find((category) => category.name === 'Performance') || {}).subcategories || [];
       state.subcategories = state.subcategories.map((sub) => sub.name);

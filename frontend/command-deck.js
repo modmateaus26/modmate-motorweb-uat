@@ -1,5 +1,24 @@
 /* Command Deck layout helpers. Lookup, paywall and catalogue behaviour stay in their own scripts. */
 (function () {
+  /* Stripe returns to ?report=<id> and the reload clears window.shopReportId.
+     Restore it here as well as in paywall.js, from that query or from the
+     id saved in sessionStorage before checkout. */
+  if (window.PAYWALL_ENABLED) {
+    const key = 'shopthebuild-report-id';
+    let fromQuery = '';
+    try { fromQuery = new URLSearchParams(location.search).get('report') || ''; } catch (error) {}
+    let fromStore = '';
+    try { fromStore = sessionStorage.getItem(key) || ''; } catch (error) {}
+    const reportId = String(fromQuery || fromStore || window.shopReportId || '').trim();
+    if (reportId) {
+      window.shopReportId = reportId;
+      try { sessionStorage.setItem(key, reportId); } catch (error) {}
+      if (fromQuery && typeof window.shopConfirmPaidReport === 'function') {
+        window.shopConfirmPaidReport(reportId);
+      }
+    }
+  }
+
   const exampleChange = document.getElementById('exampleChange');
   if (exampleChange) {
     exampleChange.addEventListener('click', () => {

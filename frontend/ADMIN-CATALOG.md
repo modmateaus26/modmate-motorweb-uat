@@ -1,10 +1,10 @@
 # Catalogue editor
 
-The public site is static. The editor at `/admin/catalog.html` is not linked from the public navigation, is marked `noindex`, and is disallowed in `robots.txt`.
+The public site is static. The editor is not in the published `frontend/` folder. Open `tools/catalog-editor/catalog.html` through a local server whose root is the repository, so its links into `frontend/` resolve. The old public address `/admin/catalog.html` is a noindex stub with no editor and no catalogue data. `robots.txt` still disallows `/admin/`.
 
 ## What Shannon does
 
-1. Open `/admin/catalog.html`.
+1. Open `tools/catalog-editor/catalog.html` on a local server rooted at the repository. Do not publish that folder with the website.
 2. Choose **Shannon's catalogue**, **Autobahn items**, or **Supercheap Auto items**.
 3. Search, filter by category, subcategory and section, and page through 24 rows at a time.
 4. Add, edit, remove or reorder parts. The live preview uses the same card as the public site.

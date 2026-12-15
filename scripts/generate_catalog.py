@@ -697,11 +697,31 @@ def write_svg(path: Path, title: str, accent: str) -> None:
   <circle cx="320" cy="180" r="52" fill="none" stroke="#2B2D31" stroke-width="8"/>
   <path d="M320 144 v72 M284 180 h72" stroke="{accent}" stroke-width="8" stroke-linecap="round"/>
   <text x="320" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#2B2D31">{safe}</text>
-  <text x="320" y="328" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#627068">Example photo</text>
+  <text x="320" y="328" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#627068">ShopTheBuild</text>
 </svg>
 """,
         encoding="utf-8",
     )
+
+
+def attach_checked_catalogue(index: dict) -> dict:
+    """Keep the hand-checked Commodore file in the index when examples are regenerated."""
+    path = CATALOG / "commodore.json"
+    if not path.exists():
+        return index
+    parts = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(parts, list):
+        return index
+    categories = [item for item in index.get("categories", []) if item.get("name") != "Commodore"]
+    categories.insert(0, {
+        "name": "Commodore",
+        "section": "car",
+        "file": "commodore.json",
+        "count": len(parts),
+        "public": True,
+    })
+    index["categories"] = categories
+    return index
 
 
 def build_index(groups: dict[str, list[dict]], performance: dict[str, list[dict]]) -> dict:
@@ -768,7 +788,7 @@ def generate() -> dict:
             pretty=False,
         )
 
-    index = build_index(groups, performance)
+    index = attach_checked_catalogue(build_index(groups, performance))
     write_json(CATALOG / "index.json", index, pretty=True)
 
     all_parts = [part for name in SEED_FILES for part in groups[name]]
@@ -868,7 +888,8 @@ def apply_combined(path: Path) -> None:
         "subcategories": subs,
     })
     note = data.get("pricingNote", PRICING_NOTE) if isinstance(data, dict) else PRICING_NOTE
-    write_json(CATALOG / "index.json", {"pricingNote": note, "pageSize": 24, "categories": categories}, pretty=True)
+    index = attach_checked_catalogue({"pricingNote": note, "pageSize": 24, "categories": categories})
+    write_json(CATALOG / "index.json", index, pretty=True)
     print(f"Applied {len(parts)} parts into {CATALOG}")
 
 

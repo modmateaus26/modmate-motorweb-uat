@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0B0B0C">
   <meta name="commission-factory-verification" content="a8dcc88a6d534359819592212bf9a743">
-  <meta name="description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <meta name="description" content="ShopTheBuild plans car and motorbike builds, estimates costs, and links checked Holden Commodore parts at Australian retailers.">
   <link rel="canonical" href="https://www.shopthebuild.com.au/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ShopTheBuild">
   <meta property="og:title" content="ShopTheBuild — Performance &amp; Build Planner">
-  <meta property="og:description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <meta property="og:description" content="Plan a build, estimate the cost, and open checked Holden Commodore parts at Australian retailers.">
   <meta property="og:url" content="https://www.shopthebuild.com.au/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ShopTheBuild — Performance &amp; Build Planner">
-  <meta name="twitter:description" content="ShopTheBuild helps you plan performance upgrades, compare estimated gains and costs, and find workshops in Australia.">
+  <meta name="twitter:description" content="Plan a build, estimate the cost, and open checked Holden Commodore parts at Australian retailers.">
   <title>ShopTheBuild — Performance &amp; Build Planner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="site-v2.css">
   <link rel="stylesheet" href="command-deck.css">
+  <link rel="stylesheet" href="catalog-page.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
   (function () {
@@ -49,6 +50,7 @@
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
     <nav id="site-nav">
       <div class="nav-links">
+        <a href="catalog.html">Parts</a>
         <a href="#workshops">Workshops</a>
         <a href="#guides">Build guides</a>
         <a href="#list-workshop">List your workshop</a>
@@ -59,7 +61,7 @@
         <a href="#car" data-section="car">Car</a>
         <a href="#motorbike" data-section="motorbike">Motorbike</a>
       </div>
-      <a class="nav-cta" href="#report-banner">Unlock full build report — $5</a>
+      <a class="nav-cta" href="catalog.html">Commodore parts</a>
     </nav>
   </header>
 
@@ -68,26 +70,26 @@
       <div class="section-hero">
         <p class="eyebrow">MOTORBIKE</p>
         <h2>Chopper, Harley-Davidson and performance parts.</h2>
-        <p class="parts-lead">Example catalogue for custom choppers and bike performance parts, plus an Australian builders directory, build guides and a planner. Prices are placeholders, not quotes.</p>
+        <p class="parts-lead">Custom chopper and performance-bike guides, an Australian builders directory, and a planner. Motorbike parts are published after a product page, price and fitment are checked.</p>
       </div>
       <div class="parts-band">
         <div class="catalog-anchors"><span id="chopper"></span><span id="harley-davidson"></span><span id="motorbike-performance"></span></div>
         <div class="catalog-app" data-catalog-section="motorbike" data-catalog-base="">
           <div class="catalog-toolbar">
             <div class="stage-tabs" data-role="filters" role="tablist" aria-label="Motorbike categories"></div>
-            <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search example parts"></label>
+            <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search checked parts"></label>
           </div>
           <div class="stage-tabs subfilters" data-role="subfilters" role="tablist" aria-label="Performance areas" hidden></div>
-          <p class="example-banner">Example pricing. These figures are placeholders until they are updated. Not a quote.</p>
+          <p class="example-banner">Checked parts only. A part stays off this list until its product page, fitment and price have been read.</p>
           <p class="catalog-status" data-role="status" role="status"></p>
           <div class="parts-grid" data-role="grid"></div>
           <nav class="pager" data-role="pager" aria-label="Motorbike catalogue pages"></nav>
         </div>
         <aside class="listing-teaser" id="motorbike-builders">
           <p class="eyebrow">MOTORBIKE BUILDERS</p>
-          <h3>Autobahn</h3>
-          <p>Example listing. Items are placeholders until Autobahn supplies them. Contact details are not confirmed.</p>
-          <a class="primary-link" href="builders/autobahn.html" id="builder-autobahn">View Autobahn listing</a>
+          <h3>Builders directory</h3>
+          <p>Australian custom motorbike builders with a public workshop page. A shop is listed after its details are confirmed.</p>
+          <a class="primary-link" href="#motorbike-workshops" id="builder-autobahn">Browse builders</a>
         </aside>
       </div>
       <section class="parts-band" id="motorbike-workshops">
@@ -112,9 +114,8 @@
       </section>
       <section class="parts-band" id="motorbike-planner">
         <p class="eyebrow">MOTORBIKE BUILD PLANNER</p>
-        <h2>Price an example bike build in this browser.</h2>
-        <p class="parts-lead">Choose a style, tick the stages you want, and save the build on this device. Nothing is sent to a server.</p>
-        <p class="example-banner">Example pricing only, not a quote.</p>
+        <h2>Price a bike build in this browser.</h2>
+        <p class="parts-lead">Choose a style, tick the stages you want, and save the build on this device. Nothing is sent to a server. The figures are planning ranges, not a quote from a builder.</p>
         <div id="bikePlanner"></div>
       </section>
     </section>
@@ -159,7 +160,7 @@
               <p class="eyebrow">YOUR UPGRADE MAP</p>
               <h3>Holden VF SS<br><span class="years">2013–2017</span></h3>
             </div>
-            <span class="ex">Example preview</span>
+            <span class="ex">VF SS layout</span>
           </div>
           <div class="veh-chip">
             <div><b>Australian-market guide</b><span>Confirm your VIN and engine before buying parts</span></div>
@@ -170,11 +171,16 @@
             <div class="cat"><span>Stage 2</span><div class="bar"><i style="width:52%"></i></div><em>Estimated gains</em></div>
             <div class="cat"><span>Supporting</span><div class="bar"><i style="width:64%"></i></div><em>Tyres · brakes</em></div>
           </div>
-          <div class="trust-row"><span>Estimated gains</span><span>Parts search links</span><span>Road-use reminders</span></div>
-          <div class="lock"><b>Full build report.</b> Make, model, year, engine and factory output stay free. The performance planner, upgrade list, parts and buy links are in the full report.</div>
+          <div class="trust-row"><span>Estimated gains</span><span>Retailer product links</span><span>Road-use reminders</span></div>
+          <div class="lock"><b>Full build report · $5 AUD</b><span>A written report for this build. The planner and the parts catalogue stay open.</span></div>
           <div class="preview-cta">
-            <a class="btn btn-orange" href="#report-banner" data-unlock-cta>Unlock full build report - $5</a>
+            <button type="button" class="btn btn-orange" data-report-hook>Full build report ($5), coming soon</button>
             <button type="button" class="btn btn-ghost" id="exampleSave">Save to garage</button>
+          </div>
+          <div id="reportExplainer" class="report-explainer">
+            <p>The $5 AUD report will open Stripe Checkout when it is switched on. Stripe is in test mode, and nothing is charged until ShopTheBuild turns it on. You can keep planning and browsing parts.</p>
+            <p id="paywallStatus" class="paywall-status" role="status"></p>
+            <p><a href="catalog.html">Browse the Commodore catalogue</a></p>
           </div>
         </article>
         <article class="upgrade-preview live-preview" id="livePreview" aria-live="polite">
@@ -188,20 +194,13 @@
           </div>
           <div class="baseline" id="baseline"></div>
           <div class="vehicle-advice" id="vehicleAdvice"></div>
-          <div class="trust-row"><span>Estimated gains</span><span>Parts search links</span><span>Road-use reminders</span></div>
+          <div class="trust-row"><span>Estimated gains</span><span>Retailer product links</span><span>Road-use reminders</span></div>
           <div class="lock-copy">
-            <div class="lock"><b>Full build report.</b> Make, model, year, engine and factory output stay free. The performance planner, upgrade list, parts and buy links are in the full report.</div>
+            <div class="lock"><b>Full build report · $5 AUD</b><span>Tied to the car you looked up, once checkout is switched on.</span></div>
             <div class="preview-cta">
-              <a class="btn btn-orange" href="#report-banner" data-unlock-cta>Unlock full build report - $5</a>
+              <button type="button" class="btn btn-orange" data-report-hook>Full build report ($5), coming soon</button>
               <button type="button" class="btn btn-ghost" id="liveSave">Save to garage</button>
             </div>
-          </div>
-          <div id="reportPaywall" class="report-paywall" hidden>
-            <p class="eyebrow">FULL BUILD REPORT</p>
-            <h3>Unlock full build report - $5</h3>
-            <p>Make, model, year, engine and factory output stay free. The performance planner, upgrade list, parts and buy links are in the full report.</p>
-            <button type="button" id="unlockReport">Unlock full build report - $5</button>
-            <p id="paywallStatus" class="paywall-status" role="status"></p>
           </div>
         </article>
       </div>
@@ -242,35 +241,39 @@
     <section class="bento" aria-label="Parts, workshops and guides">
       <article class="card c-parts">
         <p class="eyebrow">CAR PARTS</p>
-        <h2>Holley, car parts and performance.</h2>
-        <p class="parts-lead">Example catalogue for the car section. Search links are generic. Prices are placeholders, not quotes.</p>
+        <h2>Holden Commodore parts, checked.</h2>
+        <p class="parts-lead">The catalogue starts with the Commodore parts from the build planner, then adds retailer products whose pages, fitment and prices have been read.</p>
         <div class="mini" id="car-shops">
-          <a class="mini-row" href="#holley-customiser">
-            <span>Holley parts customiser</span>
-            <span class="mini-meta">Carburettor &amp; fuel</span>
+          <a class="mini-row" href="catalog.html" id="builder-supercheap-auto">
+            <span>Open the catalogue</span>
+            <span class="mini-meta">Engine to exterior</span>
           </a>
-          <a class="mini-row" href="builders/supercheap-auto.html" id="builder-supercheap-auto">
+          <a class="mini-row" href="builders/supercheap-auto.html">
             <span>Supercheap Auto</span>
-            <span class="mini-meta">Example listing</span>
-            <span class="mini-note">Not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders.</span>
+            <span class="mini-meta">National stores</span>
+            <span class="mini-note">ShopTheBuild may earn a commission from some links.</span>
           </a>
-          <a class="mini-row" href="builders/superspares.html" id="builder-superspares">
-            <span>Super Spares</span>
-            <span class="mini-meta">Example listing</span>
-            <span class="mini-note">Not affiliated with or endorsed by Super Spares. Items and prices are placeholders.</span>
+          <a class="mini-row" href="builders/autobarn.html" id="builder-superspares">
+            <span>Autobarn</span>
+            <span class="mini-meta">National stores</span>
+            <span class="mini-note">ShopTheBuild may earn a commission from some links.</span>
+          </a>
+          <a class="mini-row" href="builders/superspares.html">
+            <span>Superspares</span>
+            <span class="mini-meta">Australia-wide online</span>
+            <span class="mini-note">ShopTheBuild may earn a commission from some links.</span>
           </a>
           <a class="mini-row" href="builders/automotive-superstore.html" id="builder-automotive-superstore">
             <span>Automotive Superstore</span>
-            <span class="mini-meta">Example listing</span>
-            <span class="mini-note">Not affiliated with or endorsed by Automotive Superstore. Items and prices are placeholders.</span>
+            <span class="mini-meta">Online, with showrooms</span>
+            <span class="mini-note">ShopTheBuild may earn a commission from some links.</span>
           </a>
         </div>
         <div class="parts-actions">
-          <button type="button" class="btn btn-lime" id="searchPartsJump">Search parts</button>
-          <span class="ex">Not affiliated with these retailers</span>
+          <a class="btn btn-lime" href="catalog.html">Browse Commodore parts</a>
         </div>
-        <h3 class="shops-title">Retailer example listings</h3>
-        <p class="shops-lead">Example listings only. ShopTheBuild is not affiliated with or endorsed by these retailers. Items and prices are placeholders. No store address or phone number is shown.</p>
+        <h3 class="shops-title">Where the links go</h3>
+        <p class="shops-lead">Each catalogue card opens the retailer’s own product page. ShopTheBuild is not the seller. Prices are dated on the card and can change.</p>
       </article>
 
       <div class="bento-side">
@@ -286,8 +289,8 @@
             <label for="directorySpecialty">Specialty<select id="directorySpecialty"><option value="">All specialties</option><option>Performance tuning</option><option>Exhaust fabrication</option><option>Suspension and brakes</option><option>Dyno tuning</option><option>Auto electrical</option><option>4WD upgrades</option><option>General performance workshop</option></select></label>
           </form>
           <div class="directory-placeholder" id="directoryPlaceholder">
-            <p class="directory-launch">Directory launching soon — workshops are joining now</p>
-            <p>Approved listings will appear here after a workshop applies and ShopTheBuild reviews the application. Invited businesses are not published until they opt in.</p>
+            <p class="directory-launch">Approved workshops are listed here</p>
+            <p>A workshop appears after it applies and ShopTheBuild reviews the application. Invited businesses are not published until they opt in.</p>
             <a class="primary-link" href="#list-workshop">List your workshop</a>
           </div>
           <ul class="directory-results" id="directoryResults" hidden></ul>
@@ -320,34 +323,28 @@
       <aside class="report-banner" id="report-banner">
         <div>
           <p class="eyebrow">FULL BUILD REPORT</p>
-          <h2>Unlock the full report for $5</h2>
-          <p>The performance planner, upgrade list, parts and buy links are in the full report. Estimates only, not a quote.</p>
+          <h2>Full build report, $5 AUD</h2>
+          <p>Stripe Checkout for the written report. It stays off until ShopTheBuild switches it on. The planner and catalogue are not behind it.</p>
         </div>
         <div class="report-action">
           <span class="price">$5</span>
-          <a class="btn btn-dark" href="#finder" data-unlock-cta>Unlock full build report</a>
+          <button type="button" class="btn btn-dark" data-report-hook>Full build report ($5), coming soon</button>
         </div>
       </aside>
 
       <section class="parts-band catalog-band" id="car-catalogue">
         <div class="catalog-anchors"><span id="holley"></span><span id="car-parts"></span><span id="car-performance"></span></div>
-        <div class="catalog-app" data-catalog-section="car" data-catalog-base="">
-          <div class="catalog-toolbar">
-            <div class="stage-tabs" data-role="filters" role="tablist" aria-label="Car categories"></div>
-            <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search example parts"></label>
-          </div>
-          <div class="stage-tabs subfilters" data-role="subfilters" role="tablist" aria-label="Performance areas" hidden></div>
-          <p class="example-banner">Example pricing. These figures are placeholders until they are updated. Not a quote.</p>
-          <p class="catalog-status" data-role="status" role="status"></p>
-          <div class="parts-grid" data-role="grid"></div>
-          <nav class="pager" data-role="pager" aria-label="Car catalogue pages"></nav>
-        </div>
+        <p class="eyebrow">COMMODORE PARTS</p>
+        <h2>A sample from the checked catalogue.</h2>
+        <p class="parts-lead">Specialist Commodore parts from the planner sit with retailer products. The full list, with series filters, is on the catalogue page.</p>
+        <p class="disclosure-banner">ShopTheBuild may earn a commission from some links. <a href="affiliate-disclosure.html">Affiliate disclosure</a></p>
+        <div data-catalogue="teaser"></div>
       </section>
 
       <section class="parts-band catalog-band" id="holley-customiser" hidden>
         <p class="eyebrow">HOLLEY PARTS CUSTOMISER</p>
         <h2>Configure a carburettor or fuel-system part.</h2>
-        <p class="parts-lead">ShopTheBuild is not affiliated with Holley. Prices come from one config file and are examples, not a quote. No manufacturer part numbers are used.</p>
+        <p class="parts-lead">ShopTheBuild is not affiliated with Holley. This configurator is switched off on the public page.</p>
         <div id="holleyCustomiserRoot"></div>
       </section>
 
@@ -360,28 +357,28 @@
               <p class="directory-meta">29 workshops</p>
               <p>Search the Australian custom motorbike builders directory. Shops can claim or update a free listing.</p>
             </a>
-            <a class="directory-card shop-group-card" href="builders/autobahn.html">
-              <h3>Autobahn</h3>
-              <p class="directory-meta">Example listing</p>
-              <p>Items are examples until Autobahn supplies them. Details coming soon.</p>
+            <a class="directory-card shop-group-card" href="builders/autobarn.html">
+              <h3>Autobarn</h3>
+              <p class="directory-meta">Car parts retailer</p>
+              <p>National stores and an online catalogue. Featured Commodore parts are on the Autobarn page.</p>
             </a>
           </div>
           <div>
-            <p class="eyebrow">CAR SHOPS</p>
+            <p class="eyebrow">CAR RETAILERS</p>
             <a class="directory-card shop-group-card" href="builders/supercheap-auto.html">
               <h3>Supercheap Auto</h3>
-              <p class="directory-meta">Example listing</p>
-              <p>Not affiliated with or endorsed by Supercheap Auto. Items and prices are placeholders.</p>
+              <p class="directory-meta">More than 360 stores</p>
+              <p>Super Retail Group’s auto chain, with stores across Australia and New Zealand and an online shop.</p>
             </a>
             <a class="directory-card shop-group-card" href="builders/superspares.html">
-              <h3>Super Spares</h3>
-              <p class="directory-meta">Example listing</p>
-              <p>Not affiliated with or endorsed by Super Spares. Items and prices are placeholders.</p>
+              <h3>Superspares</h3>
+              <p class="directory-meta">Online, Australia-wide</p>
+              <p>Aftermarket parts shipped in Australia, with click-and-collect warehouses in Sydney, Melbourne and Brisbane.</p>
             </a>
             <a class="directory-card shop-group-card" href="builders/automotive-superstore.html">
               <h3>Automotive Superstore</h3>
-              <p class="directory-meta">Example listing</p>
-              <p>Not affiliated with or endorsed by Automotive Superstore. Items and prices are placeholders.</p>
+              <p class="directory-meta">Online retailer</p>
+              <p>Parts, accessories and installation, with published addresses in Sydney, Melbourne and Brisbane.</p>
             </a>
           </div>
         </div>
@@ -392,7 +389,7 @@
     <section class="workshop-partners" id="list-workshop">
       <div class="partner-intro">
         <div><p class="eyebrow">FOR AUSTRALIAN WORKSHOPS</p><h2>Put your workshop in front of drivers ready to modify.</h2></div>
-        <p>List your tuning, fabrication, suspension, auto electrical or 4WD business where ShopTheBuild drivers are already planning their next upgrade. Every application is reviewed before publication.</p>
+        <p>List your tuning, fabrication, suspension, auto electrical or 4WD business for drivers who use ShopTheBuild to plan a build. Every application is reviewed before publication.</p>
       </div>
       <div class="founding-offer"><strong>Founding workshop offer</strong><span>The first five approved workshops can secure a Featured listing for $49 per month for their first six months.</span></div>
       <div class="listing-plans">
@@ -436,7 +433,8 @@
       <div class="contact-intro">
         <p class="eyebrow">GET IN TOUCH</p>
         <h2>Send a message to ShopTheBuild.</h2>
-        <p>Questions from drivers, workshop enquiries, or a reply to an invitation — use this form and we will come back to you at the email you provide. You can also write to <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a>.</p>
+        <p>ShopTheBuild, Melbourne, VIC. Questions from drivers, workshop enquiries, or a reply to an invitation — use this form and we will come back to you at the email you provide. You can also write to <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a>.</p>
+        <!-- ABN: owner to supply. Do not display a placeholder number. -->
       </div>
       <form class="contact-form" id="contactForm" novalidate>
         <div class="hp-field" aria-hidden="true">
@@ -472,9 +470,26 @@
       </form>
     </section>
 
-  <footer><div class="brand"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></div><p>Independent educational guide. Not mechanical, engineering or legal advice.</p><p><a href="#about">How estimates work</a> · <a href="#contact">Contact</a></p></footer>
+  <section class="contact-section" id="newsletter" aria-label="Newsletter">
+    <div class="contact-intro">
+      <p class="eyebrow">NEWSLETTER</p>
+      <h2>Get build notes by email.</h2>
+      <p>There is no signup server yet. This opens an email to hello@shopthebuild.com.au so you can ask to be added.</p>
+    </div>
+    <form class="contact-form" id="newsletterForm">
+      <div class="field">
+        <label for="newsletterEmail">Email</label>
+        <input id="newsletterEmail" type="email" required autocomplete="email" maxlength="120">
+      </div>
+      <button type="submit" class="contact-submit">Email me the list <span>→</span></button>
+      <p class="form-status" id="newsletterStatus" role="status"></p>
+    </form>
+  </section>
+  <footer><div class="brand"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></div><p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a></p><p>Planning aid. Not mechanical, engineering or legal advice.</p><p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="#contact">Contact</a></p></footer>
   <script src="vehicle-catalogue.js"></script>
   <script src="fitment.js?v=3"></script>
+  <script src="analytics-config.js"></script>
+  <script src="fitment-config.js"></script>
   <script src="affiliate-config.js?v=1"></script>
   <script src="app.js?v=6"></script>
   <script src="part-card.js?v=2"></script>
@@ -483,12 +498,13 @@
   <script src="holley-customiser-config.js?v=1"></script>
   <script src="holley-customiser.js?v=1"></script>
   <script src="paywall-config.js?v=2"></script>
-  <script src="paywall.js?v=2"></script>
-  <script src="vehicle-entry.js?v=5"></script>
+  <script src="paywall.js?v=3"></script>
+  <script src="vehicle-entry.js?v=6"></script>
   <script src="motorweb-config.js?v=2"></script>
-  <script src="motorweb-lookup.js?v=4"></script>
+  <script src="motorweb-lookup.js?v=5"></script>
   <script src="motorbike.js?v=2"></script>
-  <script src="site-v2.js?v=8"></script>
-  <script src="command-deck.js?v=1"></script>
+  <script src="catalog-page.js"></script>
+  <script src="site-v2.js?v=9"></script>
+  <script src="command-deck.js?v=2"></script>
 </body>
 </html>

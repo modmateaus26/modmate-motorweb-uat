@@ -270,14 +270,14 @@
       <div class="bike-style-tabs" role="group" aria-label="Bike style">${styleButtons}</div>
       <div>${parts}</div>
       <div class="bike-total">
-        <div><small>Example total</small><strong>${money.format(total())}</strong></div>
+        <div><small>Planning total</small><strong>${money.format(total())}</strong></div>
         <div class="bike-actions">
           <button type="button" data-action="save">Save build</button>
           <button type="button" class="outline" data-action="clear">Clear saved build</button>
         </div>
       </div>
       <p class="bike-saved" role="status">${message}</p>
-      <p class="placeholder-price-note">Example pricing only, not a quote.</p>`;
+      <p class="placeholder-price-note">Planning ranges only, not a quote from a builder.</p>`;
     root.querySelectorAll('[data-style]').forEach((button) => {
       button.addEventListener('click', () => {
         styleId = button.getAttribute('data-style');
