@@ -3,6 +3,6 @@
    flag. Both must be on before Stripe Checkout can open. Stripe is test mode.
    Checkout is POST /api/create-checkout-session (returns url).
    Unlock status is GET /api/report-unlock?reportId= (returns unlocked). */
-window.PAYWALL_ENABLED = false;
+window.PAYWALL_ENABLED = true;
 window.PAYWALL_API_BASE = 'https://api.shopthebuild.com.au';
 window.PAYWALL_PRICE_LABEL = '$5';
