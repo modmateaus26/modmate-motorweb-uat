@@ -3,9 +3,11 @@
    - GET  /api/report-unlock?reportId= → {reportId, unlocked}
      POST to that path is 405. It does not start checkout.
    - POST /api/create-checkout-session
-       body {reportId, successUrl, cancelUrl}
-       → {reportId, sessionId, url} or {reportId, unlocked: true}
-     Redirect to url. That url is the Stripe Checkout session.
+       body {reportId, sessionId, proof, successUrl, cancelUrl}
+       → {reportId, sessionId, url} or {reportId, unlocked: true, proof}
+     successUrl includes {CHECKOUT_SESSION_ID}. Stripe replaces it.
+     GET /api/report-unlock may also send sessionId and proof so a paid
+     report can be confirmed again after the API restarts.
    While PAYWALL_ENABLED is false, the button only opens the explainer. */
 (() => {
   const api = String(window.PAYWALL_API_BASE || 'https://api.shopthebuild.com.au').replace(/\/$/, '');
@@ -71,10 +73,41 @@
   window.shopForgetReport = forgetReport;
   window.shopRestoreReportId = restoreReportId;
 
+  function sessionFromPage() {
+    try { return new URLSearchParams(location.search).get('session_id') || ''; } catch (error) { return ''; }
+  }
+
+  function storedUnlock(reportId) {
+    try {
+      const raw = localStorage.getItem(`shopthebuild-unlock-${reportId}`);
+      const saved = raw ? JSON.parse(raw) : null;
+      if (!saved || typeof saved !== 'object') return {};
+      return {
+        sessionId: typeof saved.sessionId === 'string' ? saved.sessionId : '',
+        proof: typeof saved.proof === 'string' ? saved.proof : ''
+      };
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function saveUnlock(reportId, sessionId, proof) {
+    if (!reportId || !sessionId || !/^[0-9a-f]{64}$/.test(proof || '')) return;
+    try {
+      localStorage.setItem(`shopthebuild-unlock-${reportId}`, JSON.stringify({sessionId, proof}));
+    } catch (error) {}
+  }
+
   async function isUnlocked(reportId) {
-    const response = await fetch(`${api}/api/report-unlock?reportId=${encodeURIComponent(reportId)}`, {credentials: 'omit'});
+    const saved = storedUnlock(reportId);
+    const sessionId = sessionFromPage() || saved.sessionId || '';
+    const params = new URLSearchParams({reportId});
+    if (sessionId) params.set('sessionId', sessionId);
+    if (saved.proof) params.set('proof', saved.proof);
+    const response = await fetch(`${api}/api/report-unlock?${params}`, {credentials: 'omit'});
     if (!response.ok) return false;
     const data = await response.json();
+    if (data.unlocked) saveUnlock(reportId, data.sessionId || sessionId, data.proof || saved.proof);
     return !!data.unlocked;
   }
 
@@ -96,10 +129,28 @@
     return false;
   }
 
+  function showNotUnlocked() {
+    document.body.classList.add('report-locked');
+    showExplainer();
+    setStatus('This report is not unlocked yet. Use the A$5 button to unlock the full build report.');
+  }
+
   window.shopConfirmPaidReport = function (reportId) {
     const id = rememberReport(reportId || restoreReportId());
     if (!id || window.shopReportConfirmStarted) return;
     window.shopReportConfirmStarted = true;
+    const fromCheckout = !!sessionFromPage();
+    if (!fromCheckout) {
+      isUnlocked(id).then((unlocked) => {
+        if (unlocked) {
+          markUnlocked();
+          setStatus('Report unlocked.');
+          return;
+        }
+        showNotUnlocked();
+      }).catch(() => showNotUnlocked());
+      return;
+    }
     setStatus('Confirming the payment…');
     pollUnlock(id).then((unlocked) => {
       if (unlocked) {
@@ -107,8 +158,7 @@
         setStatus('Report unlocked.');
         return;
       }
-      document.body.classList.add('report-locked');
-      setStatus('Payment is still confirming. Refresh this page in a moment. Nothing else will be charged.');
+      showNotUnlocked();
     });
   };
 
@@ -135,12 +185,13 @@
     const reportId = restoreReportId();
     if (!reportId) {
       showExplainer();
-      setStatus('Look up the car first. Checkout is tied to that lookup, and nothing is charged until Stripe opens.');
+      setStatus('Look up the car first. The A$5 checkout is tied to that lookup.');
       return;
     }
     rememberReport(reportId);
     button.disabled = true;
     setStatus('Opening Stripe Checkout…');
+    const saved = storedUnlock(reportId);
     try {
       const response = await fetch(`${api}/api/create-checkout-session`, {
         method: 'POST',
@@ -148,14 +199,17 @@
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           reportId,
-          successUrl: `${location.origin}${location.pathname}?report=${encodeURIComponent(reportId)}`,
+          sessionId: sessionFromPage() || saved.sessionId || '',
+          proof: saved.proof || '',
+          successUrl: `${location.origin}${location.pathname}?report=${encodeURIComponent(reportId)}&session_id={CHECKOUT_SESSION_ID}`,
           cancelUrl: location.href.split('#')[0]
         })
       });
       const data = await response.json().catch(() => ({}));
       if (data.unlocked) {
+        saveUnlock(reportId, data.sessionId || saved.sessionId, data.proof || saved.proof);
         markUnlocked();
-        setStatus('This report is already unlocked. Nothing further is charged.');
+        setStatus('This report is already unlocked.');
         button.disabled = false;
         return;
       }
@@ -165,9 +219,13 @@
         return;
       }
       showExplainer();
-      setStatus(response.ok
-        ? 'Checkout did not return a payment link. Nothing has been charged.'
-        : 'Checkout is not open yet. Nothing has been charged.');
+      if (response.status === 404) {
+        setStatus('This report is not unlocked yet. Look up the car again, then use the A$5 button.');
+      } else {
+        setStatus(response.ok
+          ? 'Checkout did not return a payment link. Nothing has been charged.'
+          : 'Checkout could not start. Nothing has been charged.');
+      }
       button.disabled = false;
     } catch (error) {
       showExplainer();
