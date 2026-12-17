@@ -50,6 +50,13 @@
     return `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   }
 
+  function logo(builder) {
+    const src = String(builder.logo || '').trim();
+    // Only same-site relative image paths are rendered.
+    if (!src || /^(?:[a-z]+:|\/\/)/i.test(src) || src.includes('..')) return '';
+    return `<img class="builder-logo" src="${esc(src)}" alt="${esc(builder.name || 'Builder')} logo" width="96" height="96" loading="lazy" decoding="async">`;
+  }
+
   function matches(builder) {
     if (state.region !== 'All' && builder.state !== state.region) return false;
     const query = state.query.trim().toLowerCase();
@@ -105,6 +112,7 @@
       const address = String(builder.address || '').trim();
       return `<li class="directory-card builder-card${pending ? ' is-pending' : ''}">
         ${pending}
+        ${logo(builder)}
         <h3>${esc(builder.name)}</h3>
         <p class="directory-meta">${esc(builder.location || [builder.suburb, builder.state].filter(Boolean).join(', '))}</p>
         ${address ? `<p>${esc(address)}</p>` : ''}
