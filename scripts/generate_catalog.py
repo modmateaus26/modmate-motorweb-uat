@@ -11,6 +11,12 @@ script overwrites those generated files with the same bytes.
 --apply splits a combined catalogue (the admin download) back into the
 same files without inventing new parts. It is how an assistant publishes
 Shannon's edits. It does not touch the backend.
+
+  python3 scripts/generate_catalog.py --vehicles-only
+
+--vehicles-only rewrites the example Japanese and Ford catalogues and
+their planner generation rows. It does not touch the checked Commodore
+file or the Performance examples.
 """
 
 from __future__ import annotations
@@ -20,6 +26,8 @@ import json
 import time
 from collections import defaultdict
 from pathlib import Path
+
+from vehicle_families import attach_example_catalogues, print_vehicle_report, write_vehicle_examples
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "frontend" / "catalog"
@@ -788,7 +796,7 @@ def generate() -> dict:
             pretty=False,
         )
 
-    index = attach_checked_catalogue(build_index(groups, performance))
+    index = attach_example_catalogues(attach_checked_catalogue(build_index(groups, performance)), write=True)
     write_json(CATALOG / "index.json", index, pretty=True)
 
     all_parts = [part for name in SEED_FILES for part in groups[name]]
@@ -888,7 +896,10 @@ def apply_combined(path: Path) -> None:
         "subcategories": subs,
     })
     note = data.get("pricingNote", PRICING_NOTE) if isinstance(data, dict) else PRICING_NOTE
-    index = attach_checked_catalogue({"pricingNote": note, "pageSize": 24, "categories": categories})
+    index = attach_example_catalogues(
+        attach_checked_catalogue({"pricingNote": note, "pageSize": 24, "categories": categories}),
+        write=False,
+    )
     write_json(CATALOG / "index.json", index, pretty=True)
     print(f"Applied {len(parts)} parts into {CATALOG}")
 
@@ -915,7 +926,17 @@ def print_report(report: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate or apply the ShopTheBuild catalogue")
     parser.add_argument("--apply", help="Split a combined catalog.json into frontend/catalog/")
+    parser.add_argument("--vehicles-only", action="store_true", help="Rewrite example Japanese and Ford catalogues only")
     args = parser.parse_args()
+    if args.apply and args.vehicles_only:
+        raise SystemExit("Use either --apply or --vehicles-only")
+    if args.vehicles_only:
+        print_vehicle_report(write_vehicle_examples())
+        index_path = CATALOG / "index.json"
+        if index_path.exists():
+            index = attach_example_catalogues(json.loads(index_path.read_text(encoding="utf-8")), write=False)
+            write_json(index_path, index, pretty=True)
+        return
     if args.apply:
         apply_combined(Path(args.apply))
         return
