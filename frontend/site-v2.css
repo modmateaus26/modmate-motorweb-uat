@@ -380,6 +380,7 @@ nav#site-nav a.is-active{color:#C6FF00}
 .builder-toolbar .stage-tabs{flex-wrap:wrap;overflow:visible;margin:0}
 .builder-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;list-style:none}
 .builder-card a{color:#0B0B0C;font-weight:700}
+.builder-logo{display:block;width:96px;height:96px;object-fit:contain;border-radius:12px;margin:0 0 10px;background:#0B0B0C}
 .builder-facts{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:.9rem}
 .builder-facts a{color:#0B0B0C}
 .bike-planner{margin-top:8px;background:#0B0B0C;color:#F4F5F2;border-radius:16px;padding:18px}

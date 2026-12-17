@@ -269,22 +269,21 @@
       "specialty": "Harley-Davidson and Indian customising, custom builds, dyno tuning"
     },
     {
-      "id": "allme-customs",
-      "name": "Allme Customs",
-      "suburb": "Maddingley",
-      "location": "Maddingley, VIC",
+      "id": "amc-motorcycles",
+      "name": "AMC Motorcycles",
+      "suburb": "Melton",
+      "location": "Melton, VIC",
       "state": "VIC",
-      "address": "Unit 3/26 Rutherford Ct, Maddingley VIC 3340",
-      "owner": "Brandon Panariello",
+      "owner": "Brandon",
       "abn": "30 931 280 817",
-      "alsoRegistered": "AMC MOTORCYCLES",
-      "phone": "0434 808 526",
-      "email": "",
+      "alsoRegistered": "Allme Customs",
+      "phone": "0402 083 615",
+      "email": "allmecustoms1@gmail.com",
       "website": "",
       "facebook": "https://www.facebook.com/allmecustoms",
       "instagram": "https://www.instagram.com/allme_customs/",
-      "specialty": "Custom paint, bodywork, restorations, detailing, ceramic coating, and custom Harley builds (Meguiar's MotorEx bike category 1st place)",
-      "status": "pending"
+      "logo": "builders/logos/amc-motorcycles-logo.webp",
+      "specialty": "Formerly or also trading as Allme Customs. AMC Motorcycles specialises in custom motorcycle builds, Harley-Davidson customisation, bespoke paintwork, precision metal fabrication, custom wheel conversions and front-end modifications. From individual styling upgrades to complete custom builds, we focus on quality craftsmanship, attention to detail and creating unique motorcycles that stand out from the crowd."
     }
   ]
 }
