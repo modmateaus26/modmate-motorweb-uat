@@ -181,6 +181,15 @@ UNLOCK_PATH = '/api/report-unlock'
 _PAYWALL_LOCK = threading.Lock()
 _REPORTS = {}
 _FREE_LOOKUPS = {}
+_SESSION_CACHE = {}
+REPORT_ID_RE = re.compile(r'^[A-Za-z0-9_-]{16,64}$')
+SESSION_ID_RE = re.compile(r'^cs_(?:live|test)_[A-Za-z0-9]{8,60}$')
+PROOF_RE = re.compile(r'^[0-9a-f]{64}$')
+_SESSION_PLACEHOLDER = '{CHECKOUT_SESSION_ID}'
+
+
+class StripePermissionError(Exception):
+    """The checkout key cannot read the session. No extra Stripe permission is requested."""
 
 
 def paywall_enabled():
@@ -213,6 +222,7 @@ def clear_paywall_state():
     with _PAYWALL_LOCK:
         _REPORTS.clear()
         _FREE_LOOKUPS.clear()
+        _SESSION_CACHE.clear()
 
 
 def allow_free_lookup(ip):
@@ -248,7 +258,7 @@ def issue_report(vehicles):
 
 
 def report_unlocked(report_id):
-    if not report_id:
+    if not report_id or not REPORT_ID_RE.fullmatch(report_id):
         return None
     with _PAYWALL_LOCK:
         report = _REPORTS.get(report_id)
@@ -257,15 +267,210 @@ def report_unlocked(report_id):
         return bool(report['paid'])
 
 
-def mark_report_paid(report_id):
-    if not report_id:
+def _clean_session_id(session_id):
+    session_id = str(session_id or '').strip()
+    if SESSION_ID_RE.fullmatch(session_id):
+        return session_id
+    return ''
+
+
+def mark_report_paid(report_id, session_id=''):
+    """Mark a report this process already issued. Unknown ids stay unpaid."""
+    if not report_id or not REPORT_ID_RE.fullmatch(str(report_id)):
         return False
+    session_id = _clean_session_id(session_id)
     with _PAYWALL_LOCK:
         report = _REPORTS.get(report_id)
         if report is None:
             return False
         report['paid'] = True
+        if session_id:
+            report['session_id'] = session_id
         return True
+
+
+def remember_verified_payment(report_id, session_id):
+    """Remember a payment Stripe has confirmed, including after a restart."""
+    session_id = _clean_session_id(session_id)
+    if not report_id or not REPORT_ID_RE.fullmatch(str(report_id)) or not session_id:
+        return False
+    with _PAYWALL_LOCK:
+        report = _REPORTS.setdefault(report_id, {'paid': False, 'vehicles': []})
+        report['paid'] = True
+        report['session_id'] = session_id
+        return True
+
+
+def note_checkout_session(report_id, session_id):
+    session_id = _clean_session_id(session_id)
+    if not session_id or not REPORT_ID_RE.fullmatch(str(report_id or '')):
+        return False
+    with _PAYWALL_LOCK:
+        report = _REPORTS.get(report_id)
+        if report is None:
+            return False
+        report['session_id'] = session_id
+        return True
+
+
+def issued_session(report_id, session_id):
+    session_id = _clean_session_id(session_id)
+    if not session_id:
+        return False
+    with _PAYWALL_LOCK:
+        report = _REPORTS.get(report_id)
+        return bool(report and report.get('session_id') == session_id)
+
+
+def stored_session_id(report_id):
+    with _PAYWALL_LOCK:
+        report = _REPORTS.get(report_id) or {}
+        return _clean_session_id(report.get('session_id'))
+
+
+def unlock_proof(report_id, session_id):
+    """HMAC of the report id and checkout session id.
+
+    Keyed with STRIPE_WEBHOOK_SECRET so no new secret is required. The browser
+    stores the hex digest and sends it back after a restart. Rotating the
+    webhook secret invalidates saved proofs; the paid Checkout Session can
+    still be read with the existing Checkout Sessions key (Write includes Read).
+    """
+    secret = (os.environ.get('STRIPE_WEBHOOK_SECRET') or '').strip()
+    session_id = _clean_session_id(session_id)
+    if not secret or not REPORT_ID_RE.fullmatch(str(report_id or '')) or not session_id:
+        return ''
+    signed = f'{report_id}.{session_id}'.encode()
+    return hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+
+
+def proof_matches(report_id, session_id, proof):
+    expected = unlock_proof(report_id, session_id)
+    given = str(proof or '').strip().lower()
+    if not expected or not PROOF_RE.fullmatch(given):
+        return False
+    return hmac.compare_digest(expected, given)
+
+
+def unlock_payload(report_id, unlocked):
+    payload = {'reportId': report_id, 'unlocked': bool(unlocked)}
+    if not unlocked:
+        return payload
+    proof = unlock_proof(report_id, stored_session_id(report_id))
+    session_id = stored_session_id(report_id)
+    if proof and session_id:
+        payload['sessionId'] = session_id
+        payload['proof'] = proof
+    return payload
+
+
+def expected_livemode():
+    key = (os.environ.get('STRIPE_SECRET_KEY') or '').strip()
+    if '_live_' in key:
+        return True
+    if '_test_' in key:
+        return False
+    return None
+
+
+def session_pays_for_report(session, report_id):
+    if not isinstance(session, dict) or not REPORT_ID_RE.fullmatch(str(report_id or '')):
+        return False
+    if session.get('payment_status') != 'paid' or session.get('status') != 'complete':
+        return False
+    if session.get('mode') != 'payment':
+        return False
+    if str(session.get('currency') or '').lower() != 'aud':
+        return False
+    livemode = expected_livemode()
+    if livemode is not None and session.get('livemode') is not livemode:
+        return False
+    try:
+        amount = int(session.get('amount_total'))
+    except (TypeError, ValueError):
+        return False
+    if amount != stripe_price_aud():
+        return False
+    meta = session.get('metadata') if isinstance(session.get('metadata'), dict) else {}
+    meta_id = str(meta.get('report_id') or '')
+    ref_id = str(session.get('client_reference_id') or '')
+    if meta_id and ref_id and meta_id != ref_id:
+        return False
+    return (meta_id or ref_id) == report_id
+
+
+def stripe_retrieve_session(session_id):
+    """Read a Checkout Session. Write permission on that resource includes Read."""
+    session_id = _clean_session_id(session_id)
+    secret = (os.environ.get('STRIPE_SECRET_KEY') or '').strip()
+    if not session_id or not secret:
+        return None
+    now = time.monotonic()
+    with _PAYWALL_LOCK:
+        cached = _SESSION_CACHE.get(session_id)
+        if cached and now - cached[0] < 60:
+            return cached[1]
+    request = urllib.request.Request(
+        'https://api.stripe.com/v1/checkout/sessions/' + urllib.parse.quote(session_id),
+        headers={'Authorization': f'Bearer {secret}'},
+        method='GET',
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            session = json.loads(response.read(65536).decode())
+    except urllib.error.HTTPError as exc:
+        try:
+            exc.read(65536)
+        except Exception:
+            pass
+        exc.close()
+        if exc.code in (401, 403):
+            raise StripePermissionError()
+        return None
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        return None
+    if isinstance(session, dict) and session.get('payment_status') == 'paid':
+        with _PAYWALL_LOCK:
+            if len(_SESSION_CACHE) > 400:
+                _SESSION_CACHE.clear()
+            _SESSION_CACHE[session_id] = (now, session)
+    return session if isinstance(session, dict) else None
+
+
+def confirm_unlock(report_id, session_id, proof):
+    """Return True, False, or None (unknown report, still unpaid)."""
+    if not REPORT_ID_RE.fullmatch(str(report_id or '')):
+        return None
+    session_id = _clean_session_id(session_id)
+    known = report_unlocked(report_id)
+    if known is True:
+        return True
+    if session_id and proof_matches(report_id, session_id, proof):
+        remember_verified_payment(report_id, session_id)
+        return True
+    if session_id and (os.environ.get('STRIPE_SECRET_KEY') or '').strip():
+        try:
+            retrieved = stripe_retrieve_session(session_id)
+        except StripePermissionError:
+            retrieved = None
+        if session_pays_for_report(retrieved, report_id):
+            remember_verified_payment(report_id, session_id)
+            return True
+    if known is None:
+        return None
+    return False
+
+
+def with_checkout_session(url):
+    """Put Stripe's session id on the success URL so a restart can re-check it."""
+    parts = urllib.parse.urlsplit(url or '')
+    if _SESSION_PLACEHOLDER in parts.query:
+        return url
+    pairs = [(key, value) for key, value in urllib.parse.parse_qsl(parts.query, keep_blank_values=True) if key != 'session_id']
+    encoded = urllib.parse.urlencode(pairs)
+    extra = 'session_id=' + _SESSION_PLACEHOLDER
+    query = f'{encoded}&{extra}' if encoded else extra
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
 
 
 def read_body(environ, limit=65536):
@@ -319,7 +524,7 @@ def stripe_checkout(report_id, success_url, cancel_url):
     amount = stripe_price_aud()
     form = urllib.parse.urlencode({
         'mode': 'payment',
-        'success_url': success_url,
+        'success_url': with_checkout_session(success_url),
         'cancel_url': cancel_url,
         'client_reference_id': report_id,
         'metadata[report_id]': report_id,
@@ -487,11 +692,11 @@ def create_checkout_response(environ, reply):
     except (UnicodeDecodeError, json.JSONDecodeError):
         return reply('400 Bad Request', {'error': 'Invalid request body.'})
     report_id = str(body.get('reportId') or '').strip()
-    unlocked = report_unlocked(report_id)
-    if unlocked is None:
+    confirmed = confirm_unlock(report_id, body.get('sessionId') or body.get('session_id'), body.get('proof'))
+    if confirmed is True:
+        return reply('200 OK', unlock_payload(report_id, True))
+    if confirmed is None:
         return reply('404 Not Found', {'error': 'Unknown report.'})
-    if unlocked:
-        return reply('200 OK', {'reportId': report_id, 'unlocked': True})
     success_url = str(body.get('successUrl') or '')
     cancel_url = str(body.get('cancelUrl') or '')
     if not allowed_return_url(success_url) or not allowed_return_url(cancel_url):
@@ -502,6 +707,7 @@ def create_checkout_response(environ, reply):
         session = stripe_checkout(report_id, success_url, cancel_url)
     except (OSError, ValueError, KeyError, json.JSONDecodeError):
         return reply('502 Bad Gateway', {'error': 'Stripe could not start checkout.'})
+    note_checkout_session(report_id, session.get('id', ''))
     return reply('200 OK', {'reportId': report_id, 'sessionId': session.get('id', ''), 'url': session['url']})
 
 
@@ -522,11 +728,30 @@ def stripe_webhook_response(environ, reply):
     except (UnicodeDecodeError, json.JSONDecodeError):
         return reply('400 Bad Request', {'error': 'Invalid webhook body.'})
     if event.get('type') == 'checkout.session.completed':
-        session = (event.get('data') or {}).get('object') or {}
-        if session.get('payment_status') == 'paid':
-            report_id = ((session.get('metadata') or {}).get('report_id') or session.get('client_reference_id') or '')
-            mark_report_paid(str(report_id))
+        record_checkout_completed((event.get('data') or {}).get('object') or {})
     return reply('200 OK', {'received': True})
+
+
+def record_checkout_completed(session):
+    """Unlock only a paid session. A fake or unpaid event leaves every report locked."""
+    if not isinstance(session, dict) or session.get('payment_status') != 'paid':
+        return False
+    meta = session.get('metadata') if isinstance(session.get('metadata'), dict) else {}
+    report_id = str(meta.get('report_id') or session.get('client_reference_id') or '').strip()
+    session_id = _clean_session_id(session.get('id'))
+    if not REPORT_ID_RE.fullmatch(report_id):
+        return False
+    if not session_id:
+        return mark_report_paid(report_id)
+    try:
+        retrieved = stripe_retrieve_session(session_id)
+    except StripePermissionError:
+        if issued_session(report_id, session_id):
+            return mark_report_paid(report_id, session_id)
+        return False
+    if session_pays_for_report(retrieved, report_id):
+        return remember_verified_payment(report_id, session_id)
+    return False
 
 
 def unlock_response(environ, reply):
@@ -536,7 +761,9 @@ def unlock_response(environ, reply):
         return reply('405 Method Not Allowed', {})
     params = urllib.parse.parse_qs(environ.get('QUERY_STRING', ''))
     report_id = (params.get('reportId') or [''])[0].strip()
-    unlocked = report_unlocked(report_id)
+    session_id = (params.get('sessionId') or params.get('session_id') or [''])[0]
+    proof = (params.get('proof') or [''])[0]
+    unlocked = confirm_unlock(report_id, session_id, proof)
     if unlocked is None:
         return reply('404 Not Found', {'error': 'Unknown report.'})
-    return reply('200 OK', {'reportId': report_id, 'unlocked': unlocked})
+    return reply('200 OK', unlock_payload(report_id, unlocked))
