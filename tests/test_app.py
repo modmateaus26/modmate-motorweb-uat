@@ -306,7 +306,7 @@ class StripeResponse:
     def __init__(self, payload):
         self._data = json.dumps(payload).encode()
 
-    def read(self):
+    def read(self, _n=-1):
         return self._data
 
     def __enter__(self):
@@ -398,6 +398,8 @@ class PaywallTests(unittest.TestCase):
         self.assertIn('unit_amount%5D=500', posted)
         self.assertIn('currency%5D=aud', posted)
         self.assertIn(f'metadata%5Breport_id%5D={report_id}', posted)
+        self.assertIn('session_id%3D%7BCHECKOUT_SESSION_ID%7D', posted)
+        self.assertEqual(posted.count('CHECKOUT_SESSION_ID'), 1)
         self.assertNotIn('sk_test_example', posted)
         self.assertEqual(request.get_header('Authorization'), 'Bearer sk_test_example')
         raw = json.dumps({
@@ -416,6 +418,209 @@ class PaywallTests(unittest.TestCase):
         status, _, unlocked = call('/api/report-unlock', 'reportId=' + report_id)
         self.assertEqual(status, '200 OK')
         self.assertTrue(json.loads(unlocked)['unlocked'])
+
+    def _issued_report(self):
+        with patch('app.client_context', return_value=ssl.create_default_context()), \
+                patch('app.urllib.request.urlopen', return_value=FakeResponse(SAMPLE_XML)):
+            _, _, body = call('/api/motorweb/lookup', 'vin=6G1FF4EP0FL101726')
+        return json.loads(body)['reportId']
+
+    def _sign(self, raw):
+        timestamp = int(time.time())
+        signature = hmac.new(b'whsec_test_example', f'{timestamp}.'.encode() + raw, hashlib.sha256).hexdigest()
+        return f't={timestamp},v1={signature}'
+
+    def _paid_session(self, report_id, session_id='cs_test_persist123', **overrides):
+        session = {
+            'id': session_id,
+            'payment_status': 'paid',
+            'status': 'complete',
+            'mode': 'payment',
+            'currency': 'aud',
+            'amount_total': 500,
+            'livemode': False,
+            'client_reference_id': report_id,
+            'metadata': {'report_id': report_id},
+        }
+        session.update(overrides)
+        return session
+
+    def test_restart_rechecks_paid_session_and_accepts_proof(self):
+        self.enable_lookup()
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        report_id = self._issued_report()
+        session_id = 'cs_test_persist123'
+        app.clear_paywall_state()
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(self._paid_session(report_id, session_id))) as urlopen:
+            status, _, body = call('/api/report-unlock', f'reportId={report_id}&sessionId={session_id}')
+        self.assertEqual(status, '200 OK')
+        payload = json.loads(body)
+        self.assertTrue(payload['unlocked'])
+        self.assertEqual(payload['sessionId'], session_id)
+        self.assertEqual(payload['proof'], app.unlock_proof(report_id, session_id))
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://api.stripe.com/v1/checkout/sessions/' + session_id)
+        self.assertEqual(request.get_method(), 'GET')
+        self.assertNotIn('sk_test_example', request.full_url)
+        proof = payload['proof']
+        app.clear_paywall_state()
+        with patch('app.urllib.request.urlopen', side_effect=AssertionError('stripe should not be called')):
+            status, _, again = call('/api/report-unlock', f'reportId={report_id}&sessionId={session_id}&proof={proof}')
+        self.assertEqual(status, '200 OK')
+        self.assertTrue(json.loads(again)['unlocked'])
+
+    def test_unpaid_wrong_amount_and_forged_proof_stay_locked(self):
+        self.enable_lookup()
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        report_id = self._issued_report()
+        forged = 'ab' * 32
+        unpaid = self._paid_session(report_id, 'cs_test_unpaid123', payment_status='unpaid', status='open')
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(unpaid)):
+            status, _, body = call('/api/report-unlock', f'reportId={report_id}&sessionId=cs_test_unpaid123&proof={forged}')
+        self.assertEqual(status, '200 OK')
+        self.assertFalse(json.loads(body)['unlocked'])
+        self.assertNotIn('proof', json.loads(body))
+        cheap = self._paid_session(report_id, 'cs_test_cheap1234', amount_total=100)
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(cheap)):
+            _, _, body = call('/api/report-unlock', f'reportId={report_id}&sessionId=cs_test_cheap1234')
+        self.assertFalse(json.loads(body)['unlocked'])
+        other = self._paid_session('different-report-id1', 'cs_test_otherrep01')
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(other)):
+            _, _, body = call('/api/report-unlock', f'reportId={report_id}&sessionId=cs_test_otherrep01')
+        self.assertFalse(json.loads(body)['unlocked'])
+        live = self._paid_session(report_id, 'cs_live_notthisone', livemode=True)
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(live)):
+            status, _, body = call('/api/report-unlock', 'reportId=%s&sessionId=cs_live_notthisone' % report_id)
+        self.assertEqual(status, '200 OK')
+        self.assertFalse(json.loads(body)['unlocked'])
+
+    def test_fake_and_unpaid_webhooks_do_not_unlock(self):
+        self.enable_lookup()
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        report_id = self._issued_report()
+        unpaid = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': {
+                'id': 'cs_test_unpaid999',
+                'payment_status': 'unpaid',
+                'metadata': {'report_id': report_id},
+            }},
+        }).encode()
+        with patch('app.urllib.request.urlopen', side_effect=AssertionError('unpaid webhook must not call stripe')):
+            status, _, _ = post_raw('/api/stripe/webhook', unpaid, signature=self._sign(unpaid))
+        self.assertEqual(status, '200 OK')
+        status, _, locked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertFalse(json.loads(locked)['unlocked'])
+
+        fake_id = 'cs_test_fakewebhook'
+        fake_report = 'not-a-customer-report'
+        fake = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': {
+                'id': fake_id,
+                'payment_status': 'paid',
+                'metadata': {'report_id': fake_report},
+            }},
+        }).encode()
+        error = urllib.error.HTTPError(
+            'https://api.stripe.com/v1/checkout/sessions/' + fake_id,
+            404, 'missing', {}, io.BytesIO(b'{}'),
+        )
+        with patch('app.urllib.request.urlopen', side_effect=error):
+            status, _, _ = post_raw('/api/stripe/webhook', fake, signature=self._sign(fake))
+        self.assertEqual(status, '200 OK')
+        missing, _, _ = call('/api/report-unlock', 'reportId=' + fake_report)
+        self.assertEqual(missing, '404 Not Found')
+        status, _, locked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertFalse(json.loads(locked)['unlocked'])
+
+        # A paid-looking event for a real report still stays locked when Stripe has no such payment.
+        spoof = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': {
+                'id': 'cs_test_spoofed01',
+                'payment_status': 'paid',
+                'metadata': {'report_id': report_id},
+            }},
+        }).encode()
+        denied = self._paid_session(report_id, 'cs_test_spoofed01', payment_status='unpaid', status='open')
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(denied)):
+            status, _, _ = post_raw('/api/stripe/webhook', spoof, signature=self._sign(spoof))
+        self.assertEqual(status, '200 OK')
+        status, _, locked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertFalse(json.loads(locked)['unlocked'])
+
+    def test_webhook_after_restart_keeps_a_confirmed_payment(self):
+        self.enable_lookup()
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        report_id = self._issued_report()
+        session_id = 'cs_test_afterrestart'
+        app.clear_paywall_state()
+        raw = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': self._paid_session(report_id, session_id)},
+        }).encode()
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(self._paid_session(report_id, session_id))):
+            status, _, _ = post_raw('/api/stripe/webhook', raw, signature=self._sign(raw))
+        self.assertEqual(status, '200 OK')
+        status, _, unlocked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertEqual(status, '200 OK')
+        self.assertTrue(json.loads(unlocked)['unlocked'])
+        self.assertEqual(json.loads(unlocked)['proof'], app.unlock_proof(report_id, session_id))
+
+    def test_permission_denied_only_trusts_a_session_this_process_issued(self):
+        self.enable_lookup()
+        os.environ['STRIPE_SECRET_KEY'] = 'rk_test_example'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        report_id = self._issued_report()
+        session_id = 'cs_test_issued1234'
+        stripe_body = {'id': session_id, 'url': 'https://checkout.stripe.com/c/pay/' + session_id}
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(stripe_body)):
+            status, _, _ = post_raw('/api/create-checkout-session', json.dumps({
+                'reportId': report_id,
+                'successUrl': 'https://www.shopthebuild.com.au/?report=' + report_id + '&session_id={CHECKOUT_SESSION_ID}',
+                'cancelUrl': 'https://www.shopthebuild.com.au/',
+            }).encode())
+        self.assertEqual(status, '200 OK')
+        denied = urllib.error.HTTPError('https://api.stripe.com/', 403, 'denied', {}, io.BytesIO(b'{}'))
+        raw = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': {'id': session_id, 'payment_status': 'paid', 'metadata': {'report_id': report_id}}},
+        }).encode()
+        with patch('app.urllib.request.urlopen', side_effect=denied):
+            status, _, _ = post_raw('/api/stripe/webhook', raw, signature=self._sign(raw))
+        self.assertEqual(status, '200 OK')
+        status, _, unlocked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertTrue(json.loads(unlocked)['unlocked'])
+
+        other = self._issued_report()
+        stranger = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': {'id': 'cs_test_stranger01', 'payment_status': 'paid', 'metadata': {'report_id': other}}},
+        }).encode()
+        denied_again = urllib.error.HTTPError('https://api.stripe.com/', 403, 'denied', {}, io.BytesIO(b'{}'))
+        with patch('app.urllib.request.urlopen', side_effect=denied_again):
+            post_raw('/api/stripe/webhook', stranger, signature=self._sign(stranger))
+        status, _, locked = call('/api/report-unlock', 'reportId=' + other)
+        self.assertFalse(json.loads(locked)['unlocked'])
+
+    def test_free_lookup_limit_is_unchanged_by_unlock_checks(self):
+        self.enable_lookup()
+        os.environ['FREE_LOOKUP_DAILY_LIMIT'] = '3'
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        with patch('app.client_context', return_value=ssl.create_default_context()), \
+                patch('app.urllib.request.urlopen', return_value=FakeResponse(SAMPLE_XML)):
+            for plate in ('AAA111', 'BBB222', 'CCC333'):
+                status, _, _ = call('/api/motorweb/lookup', f'plate={plate}&jurisdiction=NSW', extra={'REMOTE_ADDR': '203.0.113.10'})
+                self.assertEqual(status, '200 OK')
+            status, _, limited = call('/api/motorweb/lookup', 'plate=DDD444&jurisdiction=NSW', extra={'REMOTE_ADDR': '203.0.113.10'})
+        self.assertEqual(status, '429 Too Many Requests')
+        self.assertEqual(json.loads(limited)['error'], 'Free lookup limit reached for today.')
 
 
 if __name__ == '__main__':
