@@ -143,5 +143,69 @@
         }
       ]
     }
-  ]
+  ],
+  "exampleCatalogues": {
+    "pricingNote": "Example pricing. These figures are placeholders until they are updated. Not a quote.",
+    "label": "Example listing. Not checked fitment. Placeholder price, not a quote.",
+    "partCount": 628,
+    "modelCount": 92,
+    "makes": [
+      {
+        "name": "Toyota",
+        "slug": "toyota",
+        "file": "vehicles/toyota.json",
+        "count": 99,
+        "example": true,
+        "public": false
+      },
+      {
+        "name": "Nissan",
+        "slug": "nissan",
+        "file": "vehicles/nissan.json",
+        "count": 86,
+        "example": true,
+        "public": false
+      },
+      {
+        "name": "Mazda",
+        "slug": "mazda",
+        "file": "vehicles/mazda.json",
+        "count": 102,
+        "example": true,
+        "public": false
+      },
+      {
+        "name": "Subaru",
+        "slug": "subaru",
+        "file": "vehicles/subaru.json",
+        "count": 110,
+        "example": true,
+        "public": false
+      },
+      {
+        "name": "Mitsubishi",
+        "slug": "mitsubishi",
+        "file": "vehicles/mitsubishi.json",
+        "count": 72,
+        "example": true,
+        "public": false
+      },
+      {
+        "name": "Honda",
+        "slug": "honda",
+        "file": "vehicles/honda.json",
+        "count": 56,
+        "example": true,
+        "public": false
+      },
+      {
+        "name": "Ford",
+        "slug": "ford",
+        "file": "vehicles/ford.json",
+        "count": 103,
+        "example": true,
+        "public": false
+      }
+    ]
+  }
 }

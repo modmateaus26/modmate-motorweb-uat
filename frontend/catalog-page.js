@@ -89,7 +89,7 @@
         if (hit) picked.push(hit);
       });
       root.innerHTML = `<div class="cat-grid">${picked.map(card).join('')}</div>
-        <p class="catalogue-more"><a class="buy-button" href="${esc(base)}catalog.html">Open the Commodore catalogue</a></p>`;
+        <p class="catalogue-more"><a class="buy-button" href="${esc(base)}catalog.html">Open the parts catalogue</a></p>`;
       bindImages(root);
       return;
     }

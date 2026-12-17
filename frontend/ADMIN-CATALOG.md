@@ -26,6 +26,8 @@ Autobahn and Supercheap Auto downloads replace `frontend/builders/autobahn.json`
 
 Re-running `python3 scripts/generate_catalog.py` with no arguments rebuilds the example Performance catalogue and resets the small Chopper, Harley-Davidson, Holley and Car parts sets. Do not run that over Shannon's edited files unless she wants the generated examples back.
 
+`python3 scripts/generate_catalog.py --vehicles-only` rewrites the example Japanese and Ford catalogues under `frontend/catalog/vehicles/` and the planner generation rows in `frontend/vehicle-generations.js`. Those cards are placeholders. They are not checked fitment. The command does not rewrite `commodore.json` or the Performance files. A full regenerate and `--apply` keep the `exampleCatalogues` block on `index.json` so those files stay out of the checked category list.
+
 ## Bulk delete
 
 **Delete generated examples in this filter** removes parts marked `example: true` and `generated: true` in the current search and filters. The hand-seeded Chopper, Harley-Davidson, Holley and Car parts sets are examples but not generated, so they stay unless removed one by one. Nothing is published until the download is committed.

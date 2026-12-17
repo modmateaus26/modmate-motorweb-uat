@@ -1714,5 +1714,6 @@ const vehicleCatalogueRows=[
  }
 ];
 const replacedHoldenModels=["Commodore SS", "Commodore SS-V Redline", "Ute SS", "Crewman SS"];
+function addVehicleCatalogueRows(rows){if(Array.isArray(rows))vehicleCatalogueRows.push(...rows);}
 function vehicleYears(period){const n=(period.match(/\d{4}/g)||[]).map(Number);if(!n.length)return [];const end=n[1]||n[0];if(end<n[0]||end-n[0]>150)return [];return Array.from({length:end-n[0]+1},(_,i)=>String(end-i));}
 function applyVehicleCatalogue(vehicles){for(const model of replacedHoldenModels)vehicles.Holden[model]={};for(const row of vehicleCatalogueRows){vehicles[row.make]??={};vehicles[row.make][row.model]??={};vehicles[row.make][row.model][row.period]=[row.engine,row.kw,{bodyStyles:row.bodyStyles,identityOnly:row.kw===null}];}}

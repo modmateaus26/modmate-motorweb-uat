@@ -1,4 +1,9 @@
 .catalogue-page{padding:28px 0 72px}
+.catalogue-page > section{margin-top:42px}
+.catalogue-page > section > h2{font:italic 900 expanded clamp(1.8rem,3vw,2.6rem)/0.95 "Archivo",sans-serif;text-transform:uppercase;margin:0 0 8px;color:#F4F5F2}
+.catalogue-page > section > .lede{max-width:68ch;color:#D9DCE0}
+.cat-chips a{appearance:none;border:1px solid #3a3d42;background:#2B2D31;color:#F4F5F2;border-radius:999px;padding:8px 14px;font:700 .85rem/1 Inter,sans-serif;text-decoration:none}
+.cat-chips a:hover,.cat-chips a:focus-visible{background:#C6FF00;color:#0B0B0C;border-color:#C6FF00}
 .catalogue-hero{display:grid;gap:18px;margin-bottom:28px}
 .catalogue-hero h1{font:italic 900 expanded clamp(2.2rem,5vw,4.2rem)/0.95 "Archivo",sans-serif;text-transform:uppercase;margin:0;max-width:16ch}
 .catalogue-hero .lede{max-width:68ch;color:#D9DCE0;font-size:1.05rem;line-height:1.6}
