@@ -82,7 +82,7 @@
     return pool;
   }
 
-  function applyMatch(chosen, alternatives, buildYear) {
+  function applyMatch(chosen, alternatives, buildYear, body, engineText) {
     const outside = buildYear < chosen.span.start || buildYear > chosen.span.end;
     window.__shopApplying = true;
     window.__shopMatch = {
@@ -91,7 +91,9 @@
       outside,
       make: chosen.make,
       model: chosen.model,
-      engine: chosen.engine
+      engine: chosen.engine,
+      body: String(body || ''),
+      engineFamily: /\bea888\b/i.test(engineText || '') && /\bgen\s*3\b/i.test(engineText || '') && /\bis38\b/i.test(engineText || '') ? 'EA888 Gen 3 IS38' : ''
     };
     const addOption = (el, value) => { if (![...el.options].some(o => o.value === value)) el.add(new Option(value, value)); };
     addOption(make, chosen.make);
@@ -113,7 +115,7 @@
     engine.disabled = false;
     engine.onchange = () => {
       const next = alternatives[Number(engine.value)];
-      if (next) applyMatch(next, alternatives, buildYear);
+      if (next) applyMatch(next, alternatives, buildYear, body, engineText);
     };
     window.__shopApplying = false;
     selectedMods.clear();
@@ -164,7 +166,7 @@
     if (!textOK(mk) || !textOK(mo)) return { ok: false, error: 'make' };
     if (!/^\d{4}$/.test(yr) || +yr < 1886 || +yr > new Date().getFullYear() + 1) return { ok: false, error: 'year' };
     const matches = catalogueMatches(mk, mo, +yr, engineText);
-    if (matches.length) return { ok: true, ...applyMatch(matches[0], matches, +yr) };
+    if (matches.length) return { ok: true, ...applyMatch(matches[0], matches, +yr, body, engineText) };
     return { ok: true, ...identityFallback(mk, mo, yr, body) };
   };
 
