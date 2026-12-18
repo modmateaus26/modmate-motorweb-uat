@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const ctx = {window:{}};
+vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../frontend/fitment.js'),'utf8'),ctx);
+const f=ctx.window.fitmentForVehicle;
+assert.equal(f('Audi','S3','2017–2020',2006),null);
+assert.equal(f('Audi','S3','2017–2020',2017).exhausts.length,1);
+assert.equal(f('Audi','S3','2017–2020',2020).exhausts.length,0);
+assert.equal(f('Audi','S3','2017–2020',null).exhausts.length,0);
+assert.equal(f('Audi','RS3','2017–2020',2018),null);
+console.log('Fitment year regression checks passed');
