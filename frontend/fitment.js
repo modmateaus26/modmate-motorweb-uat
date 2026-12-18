@@ -14,7 +14,7 @@ const FITMENT_CATALOG={
    {brand:'Milltek Sport',name:'SSXAU549 · resonated Sportback non-GPF',layout:'quad',url:'https://www.millteksport.com/Audi_S3_8V8V2_Sportback_Non_GPF_NonValved_Resonated_Quieter_CatBack_Race_Exhaust_System_with_Quad_Oval_Cerakote_Black_Trims--product--4093.html?lp=151',variants:['Sportback'],years:[2017,2018],note:'Only for the non-GPF Sportback application listed by Milltek.'}
   ],
   performance:[
-   {brand:'APR',name:'ECU upgrade · EA888 Gen 3 IS38',category:'tune',url:'https://www.goapr.com/platform/audi/s3/2018/products/software/ecu_upgrade/',years:[2017,2018,2019,2020]},
+   {brand:'APR',name:'ECU upgrade · EA888 Gen 3 IS38',category:'tune',engineFamilies:['EA888 Gen 3 IS38'],url:'https://www.goapr.com/platform/audi/s3/2018/products/software/ecu_upgrade/',years:[2017,2018,2019,2020]},
    {brand:'Eventuri',name:'Audi 8V S3 intake',category:'intake',url:'https://www.eventuri.net/product/audi-8v-s3/',years:[2017,2018,2019,2020]}
   ]
  },
@@ -41,13 +41,19 @@ function fitmentSpan(yearKey) {
   const end = nums[1] ? Number(nums[1]) : (/[–—-]\s*$/.test(String(yearKey)) ? 9999 : start);
   return { start: Math.min(start, end), end: Math.max(start, end) };
 }
-window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear) {
+window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear, identity) {
   const entry = FITMENT_CATALOG[[makeName, modelName, yearKey].join('|')];
   const span = fitmentSpan(yearKey);
   if (!entry || !span) return null;
   const year = buildYear == null ? null : Number(buildYear);
   if (year !== null && (!Number.isInteger(year) || year < span.start || year > span.end)) return null;
   const keep = list => (list || []).filter(item => {
+    if (identity) {
+      const norm = v => String(v || '').trim().toLowerCase();
+      const body = norm(identity.body);
+      if (Array.isArray(item.variants) && item.variants.length && !item.variants.map(norm).includes(body)) return false;
+      if (Array.isArray(item.engineFamilies) && !item.engineFamilies.map(norm).includes(norm(identity.engineFamily))) return false;
+    }
     if (!Array.isArray(item.years) || !item.years.length) return false;
     if (year !== null) return item.years.includes(year);
     // Without an exact year, show only products covering the entire selected range.
