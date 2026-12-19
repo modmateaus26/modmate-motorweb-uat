@@ -9,6 +9,8 @@ from paid_report_store import save_paid_report
 def create_report(*, path, account, vehicle, mode, budget_cents, order_id, subscription_id, subscriptions, garage, resolve_vehicle, verified_catalogue, generator=generate_build):
     if not account:
         raise PermissionError("Sign in required")
+    if not order_id and not subscription_id:
+        subscription_id=subscriptions.find_active(account,vehicle,int(time.time()))
     if subscription_id:
         if not subscriptions.allows(subscription_id,account,vehicle,int(time.time())):
             raise PermissionError("Active vehicle subscription required")
