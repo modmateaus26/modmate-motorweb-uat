@@ -7,6 +7,9 @@ from build_routes import build_routes
 from account_sessions import Sessions
 from garage_store import Garage
 from build_orders import Orders
+from build_subscriptions import Subscriptions
+from staging_payment_reconcile import reconcile
+from functools import partial
 
 def stripe_create(**params):
     key=os.environ.get("STRIPE_TEST_SECRET_KEY","")
@@ -36,7 +39,11 @@ def fallback(env,start):
     return [b'{}']
 
 path=os.environ.get("BUILD_DB_PATH","/tmp/build-staging.sqlite")
-application=build_routes(fallback,sessions=Sessions(path),garage=Garage(path),orders=Orders(path),stripe_create=stripe_create,origin="https://www.shopthebuild.com.au")
+sessions=Sessions(path)
+garage=Garage(path)
+orders=Orders(path)
+subscriptions=Subscriptions(path)
+application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
 
 
 def verify_test_prices():
