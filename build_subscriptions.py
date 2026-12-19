@@ -35,3 +35,11 @@ class Subscriptions:
         with closing(sqlite3.connect(self.path)) as db:
             r=db.execute("SELECT account,state,plate,vin,paid_until,status FROM build_subscriptions WHERE id=?",(subscription_id,)).fetchone()
         return bool(r and subscription_allows(Subscription(r[0],vehicle_key(*r[1:4]),r[4],r[5]),account,vehicle,now))
+
+    def find_active(self,account,vehicle,now):
+        with closing(sqlite3.connect(self.path)) as db:
+            rows=db.execute("SELECT id,account,state,plate,vin,paid_until,status FROM build_subscriptions WHERE account=? AND state=? AND plate=? AND paid_until>? ORDER BY paid_until DESC",(account,vehicle.state,vehicle.plate,now)).fetchall()
+        for r in rows:
+            if subscription_allows(Subscription(r[1],vehicle_key(*r[2:5]),r[5],r[6]),account,vehicle,now):
+                return r[0]
+        return None
