@@ -60,3 +60,44 @@ def verify_test_prices():
             print("STB Stripe verification "+label+": FAIL configuration or connection",flush=True)
 
 verify_test_prices()
+
+# Standalone sandbox smoke test; does not grant report entitlements.
+import time
+import threading
+_test_lock=threading.Lock()
+_test_last=0
+_TEST_ORIGIN="https://shopthebuild-build-staging.onrender.com"
+_original_application=application
+
+def application(env,start):
+    global _test_last
+    route=env.get("PATH_INFO","")
+    if route not in ("/","/test-checkout"):
+        return _original_application(env,start)
+    headers=[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("X-Frame-Options","DENY"),("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")]
+    def page(status,body):
+        start(status,headers)
+        return [("<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>ShopTheBuild sandbox</title><main style='font:18px system-ui;max-width:600px;margin:40px auto;padding:20px'><h1>ShopTheBuild sandbox</h1><p>TEST ONLY — no real charges or report access.</p>"+body+"</main>").encode()]
+    if env.get("REQUEST_METHOD")=="GET":
+        return page("200 OK","<p>Use Stripe test card 4242 4242 4242 4242, a future expiry and any three-digit CVC.</p><form method='post' action='/test-checkout'><button name='offer' value='single'>AI Build Report — AUD $1.10</button> <button name='offer' value='monthly'>Unlimited Builds — AUD $5/month</button></form><p>A successful return is not proof of entitlement or webhook processing.</p>")
+    if route!="/test-checkout" or env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN:
+        return page("403 Forbidden","Invalid request.")
+    try:
+        n=int(env.get("CONTENT_LENGTH") or 0)
+        if not 0<n<=256: raise ValueError()
+        offer=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode()).get("offer",[""])[0]
+        if offer not in ("single","monthly"): raise ValueError()
+        with _test_lock:
+            now=time.monotonic()
+            if now-_test_last<10:
+                return page("429 Too Many Requests","Please wait ten seconds and return to the test page.")
+            _test_last=now
+        price=os.environ["STRIPE_BUILD_"+offer.upper()+"_PRICE_ID"]
+        session=stripe_create(mode="payment" if offer=="single" else "subscription",line_items=[{"price":price,"quantity":1}],success_url=_TEST_ORIGIN+"/?result=success",cancel_url=_TEST_ORIGIN+"/?result=cancelled",metadata={"purpose":"sandbox_smoke_test"})
+        url=session["url"]
+        if urllib.parse.urlparse(url).scheme!="https" or urllib.parse.urlparse(url).hostname!="checkout.stripe.com":
+            raise ValueError()
+        start("303 See Other",[("Location",url),("Cache-Control","no-store")])
+        return [b""]
+    except Exception:
+        return page("503 Service Unavailable","Sandbox checkout could not start. Return to the test page and contact the administrator.")
