@@ -11,7 +11,7 @@ const FITMENT_CATALOG={
    {brand:'Maxton Design',name:'Front splitter V.2 · S3 8V facelift Sedan',type:'Front lip / bumper',url:'https://maxtondesign.com/products/front-splitter-v-2-suitable-for-audi-s3-a3-s-line-8v-facelift-sedan',variants:['Sedan'],years:[2017,2018,2019,2020]}
   ],
   exhausts:[
-   {brand:'Milltek Sport',name:'SSXAU549 · resonated Sportback non-GPF',layout:'quad',url:'https://www.millteksport.com/Audi_S3_8V8V2_Sportback_Non_GPF_NonValved_Resonated_Quieter_CatBack_Race_Exhaust_System_with_Quad_Oval_Cerakote_Black_Trims--product--4093.html?lp=151',variants:['Sportback'],years:[2017,2018],note:'Only for the non-GPF Sportback application listed by Milltek.'}
+   {brand:'Milltek Sport',name:'SSXAU549 · resonated Sportback non-GPF',layout:'quad',url:'https://www.millteksport.com/Audi_S3_8V8V2_Sportback_Non_GPF_NonValved_Resonated_Quieter_CatBack_Race_Exhaust_System_with_Quad_Oval_Cerakote_Black_Trims--product--4093.html?lp=151',variants:['Sportback'],emissions:'non-gpf',years:[2017,2018],note:'Only for the non-GPF Sportback application listed by Milltek.'}
   ],
   performance:[
    {brand:'APR',name:'ECU upgrade · EA888 Gen 3 IS38',category:'tune',engineFamilies:['EA888 Gen 3 IS38'],url:'https://www.goapr.com/platform/audi/s3/2018/products/software/ecu_upgrade/',years:[2017,2018,2019,2020]},
@@ -48,12 +48,13 @@ window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear, id
   const year = buildYear == null ? null : Number(buildYear);
   if (year !== null && (!Number.isInteger(year) || year < span.start || year > span.end)) return null;
   const keep = list => (list || []).filter(item => {
-    if (identity) {
+    {
       const norm = v => String(v || '').trim().toLowerCase();
-      const body = norm(identity.body);
+      const body = norm(identity?.body);
       if (Array.isArray(item.variants) && item.variants.length && !item.variants.map(norm).includes(body)) return false;
-      if (Array.isArray(item.engineFamilies) && !item.engineFamilies.map(norm).includes(norm(identity.engineFamily))) return false;
+      if (Array.isArray(item.engineFamilies) && !item.engineFamilies.map(norm).includes(norm(identity?.engineFamily))) return false;
     }
+    if (item.emissions && String(identity?.emissions || '').toLowerCase() !== item.emissions) return false;
     if (!Array.isArray(item.years) || !item.years.length) return false;
     if (year !== null) return item.years.includes(year);
     // Without an exact year, show only products covering the entire selected range.
