@@ -38,7 +38,9 @@ def fallback(env,start):
     start("404 Not Found",[("Content-Type","application/json")])
     return [b'{}']
 
-path=os.environ.get("BUILD_DB_PATH","/tmp/build-staging.sqlite")
+path=os.environ["DATABASE_URL"]
+if not path.startswith(("postgres://","postgresql://")):
+    raise RuntimeError("PostgreSQL required for staging")
 sessions=Sessions(path)
 garage=Garage(path)
 orders=Orders(path)
