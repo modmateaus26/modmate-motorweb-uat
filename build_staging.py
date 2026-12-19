@@ -41,6 +41,13 @@ def fallback(env,start):
 path=os.environ["DATABASE_URL"]
 if not path.startswith(("postgres://","postgresql://")):
     raise RuntimeError("PostgreSQL required for staging")
+# Non-customer persistence probe: counts successful application starts.
+from build_database import connect
+from contextlib import closing
+with closing(connect(path)) as db, db:
+    db.execute("CREATE TABLE IF NOT EXISTS staging_persistence_probe (id INTEGER PRIMARY KEY, starts BIGINT NOT NULL)")
+    count=db.execute("INSERT INTO staging_persistence_probe VALUES (1,1) ON CONFLICT (id) DO UPDATE SET starts=staging_persistence_probe.starts+1 RETURNING starts").fetchone()[0]
+print("STB PostgreSQL persistence probe: starts="+str(count),flush=True)
 sessions=Sessions(path)
 garage=Garage(path)
 orders=Orders(path)
