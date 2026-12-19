@@ -11,10 +11,10 @@ const FITMENT_CATALOG={
    {brand:'Maxton Design',name:'Front splitter V.2 · S3 8V facelift Sedan',type:'Front lip / bumper',url:'https://maxtondesign.com/products/front-splitter-v-2-suitable-for-audi-s3-a3-s-line-8v-facelift-sedan',variants:['Sedan'],years:[2017,2018,2019,2020]}
   ],
   exhausts:[
-   {brand:'Milltek Sport',name:'SSXAU549 · resonated Sportback non-GPF',layout:'quad',url:'https://www.millteksport.com/Audi_S3_8V8V2_Sportback_Non_GPF_NonValved_Resonated_Quieter_CatBack_Race_Exhaust_System_with_Quad_Oval_Cerakote_Black_Trims--product--4093.html?lp=151',variants:['Sportback'],years:[2017,2018],note:'Only for the non-GPF Sportback application listed by Milltek.'}
+   {brand:'Milltek Sport',name:'SSXAU549 · resonated Sportback non-GPF',layout:'quad',url:'https://www.millteksport.com/Audi_S3_8V8V2_Sportback_Non_GPF_NonValved_Resonated_Quieter_CatBack_Race_Exhaust_System_with_Quad_Oval_Cerakote_Black_Trims--product--4093.html?lp=151',variants:['Sportback'],emissions:'non-gpf',years:[2017,2018],note:'Only for the non-GPF Sportback application listed by Milltek.'}
   ],
   performance:[
-   {brand:'APR',name:'ECU upgrade · EA888 Gen 3 IS38',category:'tune',url:'https://www.goapr.com/platform/audi/s3/2018/products/software/ecu_upgrade/',years:[2017,2018,2019,2020]},
+   {brand:'APR',name:'ECU upgrade · EA888 Gen 3 IS38',category:'tune',engineFamilies:['EA888 Gen 3 IS38'],url:'https://www.goapr.com/platform/audi/s3/2018/products/software/ecu_upgrade/',years:[2017,2018,2019,2020]},
    {brand:'Eventuri',name:'Audi 8V S3 intake',category:'intake',url:'https://www.eventuri.net/product/audi-8v-s3/',years:[2017,2018,2019,2020]}
   ]
  },
@@ -33,36 +33,34 @@ const FITMENT_CATALOG={
   performance:[]
  }
 };
-const FITMENT_YEAR_PAD = 25;
+// Product fitment must never use the fuzzy vehicle identity year tolerance.
 function fitmentSpan(yearKey) {
   const nums = String(yearKey || '').match(/\d{4}/g);
   if (!nums || !nums.length) return null;
   const start = Number(nums[0]);
-  const open = nums.length === 1 && /[–—-]\s*$/.test(String(yearKey));
-  const end = nums[1] ? Number(nums[1]) : (open ? 9999 : start);
+  const end = nums[1] ? Number(nums[1]) : (/[–—-]\s*$/.test(String(yearKey)) ? 9999 : start);
   return { start: Math.min(start, end), end: Math.max(start, end) };
 }
-function fitmentCovers(listed, buildYear) {
-  if (buildYear == null || !listed || !listed.length) return true;
-  const start = Math.min(...listed);
-  const end = Math.max(...listed);
-  return buildYear >= start - FITMENT_YEAR_PAD && buildYear <= end + FITMENT_YEAR_PAD;
-}
-window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear) {
-  const exact = FITMENT_CATALOG[[makeName, modelName, yearKey].join('|')];
-  const source = exact || Object.keys(FITMENT_CATALOG).map(key => {
-    const parts = key.split('|');
-    if (parts[0] !== makeName || parts[1] !== modelName) return null;
-    const span = fitmentSpan(parts[2]);
-    if (!span) return null;
-    const year = Number(buildYear);
-    if (!Number.isFinite(year)) return null;
-    if (year < span.start - FITMENT_YEAR_PAD || year > span.end + FITMENT_YEAR_PAD) return null;
-    const distance = year >= span.start && year <= span.end ? 0 : (year < span.start ? span.start - year : year - span.end);
-    return { key, distance };
-  }).filter(Boolean).sort((a, b) => a.distance - b.distance)[0];
-  const entry = exact || (source && FITMENT_CATALOG[source.key]);
-  if (!entry || buildYear == null) return entry || null;
-  const keep = list => (list || []).filter(item => fitmentCovers(item.years, Number(buildYear)));
+window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear, identity) {
+  const entry = FITMENT_CATALOG[[makeName, modelName, yearKey].join('|')];
+  const span = fitmentSpan(yearKey);
+  if (!entry || !span) return null;
+  const year = buildYear == null ? null : Number(buildYear);
+  if (year !== null && (!Number.isInteger(year) || year < span.start || year > span.end)) return null;
+  const keep = list => (list || []).filter(item => {
+    {
+      const norm = v => String(v || '').trim().toLowerCase();
+      const body = norm(identity?.body);
+      if (Array.isArray(item.variants) && item.variants.length && !item.variants.map(norm).includes(body)) return false;
+      if (Array.isArray(item.engineFamilies) && !item.engineFamilies.map(norm).includes(norm(identity?.engineFamily))) return false;
+    }
+    if (item.emissions && String(identity?.emissions || '').toLowerCase() !== item.emissions) return false;
+    if (!Array.isArray(item.years) || !item.years.length) return false;
+    if (year !== null) return item.years.includes(year);
+    // Without an exact year, show only products covering the entire selected range.
+    if (span.end - span.start > 100) return false;
+    for (let y = span.start; y <= span.end; y++) if (!item.years.includes(y)) return false;
+    return true;
+  });
   return { ...entry, wheels: keep(entry.wheels), kits: keep(entry.kits), exhausts: keep(entry.exhausts), performance: keep(entry.performance) };
 };

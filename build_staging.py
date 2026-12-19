@@ -1,0 +1,187 @@
+"""Isolated Stripe test checkout staging service; never accepts live keys."""
+import os
+import json
+import urllib.parse
+import urllib.request
+from build_routes import build_routes
+from account_sessions import Sessions
+from garage_store import Garage
+from build_orders import Orders
+from build_subscriptions import Subscriptions
+from staging_payment_reconcile import reconcile
+from functools import partial
+
+def stripe_create(**params):
+    key=os.environ.get("STRIPE_TEST_SECRET_KEY","")
+    if not key.startswith(("sk_test_","rk_test_")):
+        raise RuntimeError("Test Stripe credentials required")
+    def flatten(value,prefix=""):
+        if isinstance(value,dict):
+            for k,v in value.items():
+                yield from flatten(v,f"{prefix}[{k}]" if prefix else k)
+        elif isinstance(value,list):
+            for i,v in enumerate(value):
+                yield from flatten(v,f"{prefix}[{i}]")
+        else:
+            yield prefix,str(value)
+    req=urllib.request.Request("https://api.stripe.com/v1/checkout/sessions",data=urllib.parse.urlencode(list(flatten(params))).encode(),headers={"Authorization":"Bearer "+key})
+    with urllib.request.urlopen(req,timeout=15) as response:
+        result=json.load(response)
+    if result.get("livemode") is not False:
+        raise RuntimeError("Wrong Stripe environment")
+    return result
+
+def fallback(env,start):
+    if env.get("PATH_INFO")=="/health":
+        start("200 OK",[("Content-Type","application/json")])
+        return [b'{"status":"running","environment":"test"}']
+    start("404 Not Found",[("Content-Type","application/json")])
+    return [b'{}']
+
+path=os.environ["DATABASE_URL"]
+if not path.startswith(("postgres://","postgresql://")):
+    raise RuntimeError("PostgreSQL required for staging")
+# Non-customer persistence probe: counts successful application starts.
+from build_database import connect
+from contextlib import closing
+with closing(connect(path)) as db, db:
+    db.execute("CREATE TABLE IF NOT EXISTS staging_persistence_probe (id INTEGER PRIMARY KEY, starts BIGINT NOT NULL)")
+    count=db.execute("INSERT INTO staging_persistence_probe VALUES (1,1) ON CONFLICT (id) DO UPDATE SET starts=staging_persistence_probe.starts+1 RETURNING starts").fetchone()[0]
+print("STB PostgreSQL persistence probe: starts="+str(count),flush=True)
+sessions=Sessions(path)
+garage=Garage(path)
+orders=Orders(path)
+subscriptions=Subscriptions(path)
+application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
+
+
+def verify_test_prices():
+    key=os.environ.get("STRIPE_TEST_SECRET_KEY","")
+    if not key.startswith(("sk_test_","rk_test_")):
+        print("STB Stripe verification: missing test credential",flush=True)
+        return
+    for label,amount,kind in (("SINGLE",110,"one_time"),("MONTHLY",500,"recurring")):
+        try:
+            price=os.environ["STRIPE_BUILD_"+label+"_PRICE_ID"]
+            if not price.startswith("price_") or not price[6:].isalnum():
+                raise ValueError("Invalid price identifier")
+            req=urllib.request.Request("https://api.stripe.com/v1/prices/"+price,headers={"Authorization":"Bearer "+key})
+            with urllib.request.urlopen(req,timeout=10) as response:
+                data=json.load(response)
+            valid=(data.get("livemode") is False and data.get("active") is True and data.get("currency")=="aud" and data.get("unit_amount")==amount and data.get("type")==kind and (kind!="recurring" or (data.get("recurring") or {}).get("interval")=="month" and (data.get("recurring") or {}).get("interval_count")==1))
+            print("STB Stripe verification "+label+": "+("PASS" if valid else "FAIL price attributes"),flush=True)
+        except urllib.error.HTTPError as exc:
+            print("STB Stripe verification "+label+": HTTP "+str(exc.code),flush=True)
+        except Exception:
+            print("STB Stripe verification "+label+": FAIL configuration or connection",flush=True)
+
+verify_test_prices()
+
+# Standalone sandbox smoke test; does not grant report entitlements.
+import time
+import html
+import threading
+_test_lock=threading.Lock()
+_test_last=0
+_TEST_ORIGIN="https://shopthebuild-build-staging.onrender.com"
+_original_application=application
+
+def application(env,start):
+    global _test_last
+    route=env.get("PATH_INFO","")
+    if route not in ("/","/test-checkout"):
+        return _original_application(env,start)
+    headers=[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("X-Frame-Options","DENY"),("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")]
+    def page(status,body):
+        start(status,headers)
+        return [("<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>ShopTheBuild sandbox</title><main style='font:18px system-ui;max-width:600px;margin:40px auto;padding:20px'><h1>ShopTheBuild sandbox</h1><p>TEST ONLY — no real charges or report access.</p>"+body+"</main>").encode()]
+    if env.get("REQUEST_METHOD")=="GET":
+        q=urllib.parse.parse_qs(env.get("QUERY_STRING",""))
+        if q.get("checkout")==["success"] and q.get("order_id") and q.get("session_id"):
+            return page("200 OK","<form method='post' action='/account-test/verify'><input type='hidden' name='order_id' value='"+html.escape(q["order_id"][0],quote=True)+"'><input type='hidden' name='session_id' value='"+html.escape(q["session_id"][0],quote=True)+"'><button>Verify account payment</button></form>")
+        return page("200 OK","<p><a href='/login'>Sign in or register</a></p><form method='post' action='/logout'><button>Sign out</button></form><p>Use Stripe test card 4242 4242 4242 4242, a future expiry and any three-digit CVC.</p><form method='post' action='/test-checkout'><button name='offer' value='single'>AI Build Report — AUD $1.10</button> <button name='offer' value='monthly'>Unlimited Builds — AUD $5/month</button></form><p>A successful return is not proof of entitlement or webhook processing.</p>")
+    if route!="/test-checkout" or env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN:
+        return page("403 Forbidden","Invalid request.")
+    try:
+        n=int(env.get("CONTENT_LENGTH") or 0)
+        if not 0<n<=256: raise ValueError()
+        offer=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode()).get("offer",[""])[0]
+        if offer not in ("single","monthly"): raise ValueError()
+        with _test_lock:
+            now=time.monotonic()
+            if now-_test_last<10:
+                return page("429 Too Many Requests","Please wait ten seconds and return to the test page.")
+            _test_last=now
+        price=os.environ["STRIPE_BUILD_"+offer.upper()+"_PRICE_ID"]
+        session=stripe_create(mode="payment" if offer=="single" else "subscription",line_items=[{"price":price,"quantity":1}],success_url=_TEST_ORIGIN+"/?result=success",cancel_url=_TEST_ORIGIN+"/?result=cancelled",metadata={"purpose":"sandbox_smoke_test"})
+        url=session["url"]
+        if urllib.parse.urlparse(url).scheme!="https" or urllib.parse.urlparse(url).hostname!="checkout.stripe.com":
+            raise ValueError()
+        return page("200 OK","<p>Stripe test checkout is ready.</p><p><a rel=\'noreferrer\' href=\'"+html.escape(url,quote=True)+"\'>Continue to Stripe checkout</a></p>")
+    except Exception:
+        return page("503 Service Unavailable","Sandbox checkout could not start. Return to the test page and contact the administrator.")
+
+def verify_sandbox_payments():
+    key=os.environ.get("STRIPE_TEST_SECRET_KEY","")
+    if not key.startswith(("sk_test_","rk_test_")):
+        return
+    try:
+        req=urllib.request.Request("https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete",headers={"Authorization":"Bearer "+key})
+        with urllib.request.urlopen(req,timeout=15) as response:
+            data=json.load(response)
+        for mode,amount in (("payment",110),("subscription",500)):
+            matches=[s for s in data.get("data",[]) if s.get("livemode") is False and s.get("metadata",{}).get("purpose")=="sandbox_smoke_test" and s.get("mode")==mode and s.get("amount_total")==amount and s.get("currency")=="aud" and s.get("status")=="complete" and s.get("payment_status")=="paid" and (mode!="subscription" or s.get("subscription"))]
+            print("STB sandbox payment "+mode+": "+("PASS paid checkout" if matches else "NOT FOUND in recent completed sessions"),flush=True)
+            if mode=="subscription" and matches:
+                sid=matches[0]["subscription"]
+                if isinstance(sid,str) and sid.startswith("sub_") and sid[4:].isalnum():
+                    try:
+                        req=urllib.request.Request("https://api.stripe.com/v1/subscriptions/"+sid,headers={"Authorization":"Bearer "+key})
+                        with urllib.request.urlopen(req,timeout=10) as response:
+                            sub=json.load(response)
+                        print("STB sandbox subscription active: "+("PASS" if sub.get("livemode") is False and sub.get("status")=="active" else "NOT ACTIVE"),flush=True)
+                    except Exception:
+                        print("STB sandbox subscription status unavailable",flush=True)
+    except urllib.error.HTTPError as exc:
+        print("STB sandbox payment verification HTTP "+str(exc.code),flush=True)
+    except Exception:
+        print("STB sandbox payment verification unavailable",flush=True)
+
+verify_sandbox_payments()
+
+# Account-bound checkout UI, isolated from the standalone smoke test.
+from http.cookies import SimpleCookie
+from ai_build_policy import vehicle_key
+from build_checkout_service import start_checkout
+_previous=application
+def application(env,start):
+    if env.get("PATH_INFO") not in ("/account-test","/account-test/checkout","/account-test/verify"):
+        return _previous(env,start)
+    def page(status,body):
+        start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
+        return [("<h1>Account checkout test</h1><p>Test only. No real charges or reports.</p>"+body).encode()]
+    try:
+        token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
+        account=sessions.account(token.value) if token else None
+        if not account: return page("401 Unauthorized","<a href='/login'>Sign in first</a>")
+        if env.get("PATH_INFO")=="/account-test/verify":
+            if env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")): return page("403 Forbidden","Invalid request")
+            n=int(env.get("CONTENT_LENGTH") or 0)
+            if not 0<n<=4096: raise ValueError()
+            q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
+            result=reconcile(path=path,account=account,order_id=q["order_id"][0],session_id=q["session_id"][0],orders=orders,subscriptions=subscriptions)
+            return page("200 OK","Payment verified for this account: "+html.escape(result["offer"]))
+        if env.get("REQUEST_METHOD")=="GET":
+            return page("200 OK","<form method='post' action='/account-test/checkout'><label>Test registration <input name='plate' value='TEST123' required></label><label>State <select name='state'><option>VIC</option><option>NSW</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label><button name='offer' value='single'>Test $1.10</button><button name='offer' value='monthly'>Test $5/month</button></form>")
+        if env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")): return page("403 Forbidden","Invalid request")
+        n=int(env.get("CONTENT_LENGTH") or 0)
+        if not 0<n<=1024: raise ValueError()
+        q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
+        result=start_checkout(account=account,vehicle=vehicle_key(q["state"][0],q["plate"][0]),offer=q["offer"][0],orders=orders,stripe_create=stripe_create,site_origin=_TEST_ORIGIN,sandbox=True)
+        url=result["checkout_url"]
+        if urllib.parse.urlparse(url).scheme!="https" or urllib.parse.urlparse(url).hostname!="checkout.stripe.com": raise ValueError()
+        return page("200 OK","<a rel='noreferrer' href='"+html.escape(url,quote=True)+"'>Continue to Stripe test checkout</a>")
+    except Exception:
+        return page("400 Bad Request","Unable to start account checkout.")
+from staging_auth import wrap_auth
+application=wrap_auth(application,sessions,path,_TEST_ORIGIN)
