@@ -22,7 +22,11 @@ def create_report(*, path, account, vehicle, mode, budget_cents, order_id, subsc
     identity=resolve_vehicle(vehicle)
     request=build_request(mode,vehicle,identity,budget_cents)
     parts=verified_catalogue(identity)
+    if not parts:
+        raise ValueError("No verified parts available for this vehicle")
     report=generator(request,parts)
+    if not report.get("parts"):
+        raise ValueError("No suitable build available")
     if subscription_id:
         if not subscriptions.allows(subscription_id,account,vehicle,int(time.time())):
             raise PermissionError("Subscription expired")
