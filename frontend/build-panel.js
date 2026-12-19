@@ -24,7 +24,8 @@ export function mountBuildPanel(root, getVehicle) {
     const result=await startBuildCheckout(vehicle(),offer);
     const url=new URL(result.checkout_url);
     if(url.protocol!=="https:" || url.hostname!=="checkout.stripe.com") throw new Error("Invalid checkout destination.");
-    sessionStorage.setItem("stb_build_order",result.order_id);
+    if(offer==="single") sessionStorage.setItem("stb_build_order",result.order_id);
+    else sessionStorage.removeItem("stb_build_order");
     location.assign(url.href);
   }
   q("[data-single]").onclick=()=>run(()=>checkout("single"));
@@ -33,6 +34,7 @@ export function mountBuildPanel(root, getVehicle) {
     const cents=Math.round(Number(q("[data-budget]").value)*100);
     if(!Number.isSafeInteger(cents)||cents<=0) throw new Error("Enter a positive budget.");
     const result=await requestBuild(vehicle(),q("[data-mode]").value,cents,sessionStorage.getItem("stb_build_order"));
+    sessionStorage.removeItem("stb_build_order");
     q("[data-result]").textContent=JSON.stringify(result,null,2);
   });
   q("[data-garage]").onclick=()=>run(async()=>{
