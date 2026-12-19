@@ -96,7 +96,7 @@ def application(env,start):
         start(status,headers)
         return [("<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>ShopTheBuild sandbox</title><main style='font:18px system-ui;max-width:600px;margin:40px auto;padding:20px'><h1>ShopTheBuild sandbox</h1><p>TEST ONLY — no real charges or report access.</p>"+body+"</main>").encode()]
     if env.get("REQUEST_METHOD")=="GET":
-        return page("200 OK","<p>Use Stripe test card 4242 4242 4242 4242, a future expiry and any three-digit CVC.</p><form method='post' action='/test-checkout'><button name='offer' value='single'>AI Build Report — AUD $1.10</button> <button name='offer' value='monthly'>Unlimited Builds — AUD $5/month</button></form><p>A successful return is not proof of entitlement or webhook processing.</p>")
+        return page("200 OK","<p><a href='/login'>Sign in or register</a></p><form method='post' action='/logout'><button>Sign out</button></form><p>Use Stripe test card 4242 4242 4242 4242, a future expiry and any three-digit CVC.</p><form method='post' action='/test-checkout'><button name='offer' value='single'>AI Build Report — AUD $1.10</button> <button name='offer' value='monthly'>Unlimited Builds — AUD $5/month</button></form><p>A successful return is not proof of entitlement or webhook processing.</p>")
     if route!="/test-checkout" or env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN:
         return page("403 Forbidden","Invalid request.")
     try:
@@ -145,3 +145,6 @@ def verify_sandbox_payments():
         print("STB sandbox payment verification unavailable",flush=True)
 
 verify_sandbox_payments()
+
+from staging_auth import wrap_auth
+application=wrap_auth(application,sessions,path,_TEST_ORIGIN)
