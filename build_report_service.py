@@ -1,5 +1,5 @@
 """Report orchestration with server-resolved vehicle and fitment records."""
-import sqlite3
+from build_database import connect
 import time
 from contextlib import closing
 from ai_build_policy import build_request, vehicle_key, same_vehicle
@@ -15,7 +15,7 @@ def create_report(*, path, account, vehicle, mode, budget_cents, order_id, subsc
         if not subscriptions.allows(subscription_id,account,vehicle,int(time.time())):
             raise PermissionError("Active vehicle subscription required")
     else:
-        with closing(sqlite3.connect(path)) as db:
+        with closing(connect(path)) as db:
             row=db.execute("SELECT state,plate,vin FROM build_orders WHERE id=? AND account=? AND offer='single' AND payment_id IS NOT NULL AND consumed=0",(order_id,account)).fetchone()
         if not row or not same_vehicle(vehicle_key(*row),vehicle):
             raise PermissionError("Paid report required")
