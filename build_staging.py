@@ -96,6 +96,9 @@ def application(env,start):
         start(status,headers)
         return [("<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>ShopTheBuild sandbox</title><main style='font:18px system-ui;max-width:600px;margin:40px auto;padding:20px'><h1>ShopTheBuild sandbox</h1><p>TEST ONLY — no real charges or report access.</p>"+body+"</main>").encode()]
     if env.get("REQUEST_METHOD")=="GET":
+        q=urllib.parse.parse_qs(env.get("QUERY_STRING",""))
+        if q.get("checkout")==["success"] and q.get("order_id") and q.get("session_id"):
+            return page("200 OK","<form method='post' action='/account-test/verify'><input type='hidden' name='order_id' value='"+html.escape(q["order_id"][0],quote=True)+"'><input type='hidden' name='session_id' value='"+html.escape(q["session_id"][0],quote=True)+"'><button>Verify account payment</button></form>")
         return page("200 OK","<p><a href='/login'>Sign in or register</a></p><form method='post' action='/logout'><button>Sign out</button></form><p>Use Stripe test card 4242 4242 4242 4242, a future expiry and any three-digit CVC.</p><form method='post' action='/test-checkout'><button name='offer' value='single'>AI Build Report — AUD $1.10</button> <button name='offer' value='monthly'>Unlimited Builds — AUD $5/month</button></form><p>A successful return is not proof of entitlement or webhook processing.</p>")
     if route!="/test-checkout" or env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN:
         return page("403 Forbidden","Invalid request.")
@@ -152,7 +155,7 @@ from ai_build_policy import vehicle_key
 from build_checkout_service import start_checkout
 _previous=application
 def application(env,start):
-    if env.get("PATH_INFO") not in ("/account-test","/account-test/checkout"):
+    if env.get("PATH_INFO") not in ("/account-test","/account-test/checkout","/account-test/verify"):
         return _previous(env,start)
     def page(status,body):
         start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
@@ -161,6 +164,13 @@ def application(env,start):
         token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
         account=sessions.account(token.value) if token else None
         if not account: return page("401 Unauthorized","<a href='/login'>Sign in first</a>")
+        if env.get("PATH_INFO")=="/account-test/verify":
+            if env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN: return page("403 Forbidden","Invalid request")
+            n=int(env.get("CONTENT_LENGTH") or 0)
+            if not 0<n<=4096: raise ValueError()
+            q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
+            result=reconcile(path=path,account=account,order_id=q["order_id"][0],session_id=q["session_id"][0],orders=orders,subscriptions=subscriptions)
+            return page("200 OK","Payment verified for this account: "+html.escape(result["offer"]))
         if env.get("REQUEST_METHOD")=="GET":
             return page("200 OK","<form method='post' action='/account-test/checkout'><label>Test registration <input name='plate' value='TEST123' required></label><label>State <select name='state'><option>VIC</option><option>NSW</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label><button name='offer' value='single'>Test $1.10</button><button name='offer' value='monthly'>Test $5/month</button></form>")
         if env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN: return page("403 Forbidden","Invalid request")
