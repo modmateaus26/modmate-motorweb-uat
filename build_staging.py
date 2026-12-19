@@ -101,3 +101,31 @@ def application(env,start):
         return page("200 OK","<p>Stripe test checkout is ready.</p><p><a rel=\'noreferrer\' href=\'"+html.escape(url,quote=True)+"\'>Continue to Stripe checkout</a></p>")
     except Exception:
         return page("503 Service Unavailable","Sandbox checkout could not start. Return to the test page and contact the administrator.")
+
+def verify_sandbox_payments():
+    key=os.environ.get("STRIPE_TEST_SECRET_KEY","")
+    if not key.startswith(("sk_test_","rk_test_")):
+        return
+    try:
+        req=urllib.request.Request("https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete",headers={"Authorization":"Bearer "+key})
+        with urllib.request.urlopen(req,timeout=15) as response:
+            data=json.load(response)
+        for mode,amount in (("payment",110),("subscription",500)):
+            matches=[s for s in data.get("data",[]) if s.get("livemode") is False and s.get("metadata",{}).get("purpose")=="sandbox_smoke_test" and s.get("mode")==mode and s.get("amount_total")==amount and s.get("currency")=="aud" and s.get("status")=="complete" and s.get("payment_status")=="paid" and (mode!="subscription" or s.get("subscription"))]
+            print("STB sandbox payment "+mode+": "+("PASS paid checkout" if matches else "NOT FOUND in recent completed sessions"),flush=True)
+            if mode=="subscription" and matches:
+                sid=matches[0]["subscription"]
+                if isinstance(sid,str) and sid.startswith("sub_") and sid[4:].isalnum():
+                    try:
+                        req=urllib.request.Request("https://api.stripe.com/v1/subscriptions/"+sid,headers={"Authorization":"Bearer "+key})
+                        with urllib.request.urlopen(req,timeout=10) as response:
+                            sub=json.load(response)
+                        print("STB sandbox subscription active: "+("PASS" if sub.get("livemode") is False and sub.get("status")=="active" else "NOT ACTIVE"),flush=True)
+                    except Exception:
+                        print("STB sandbox subscription status unavailable",flush=True)
+    except urllib.error.HTTPError as exc:
+        print("STB sandbox payment verification HTTP "+str(exc.code),flush=True)
+    except Exception:
+        print("STB sandbox payment verification unavailable",flush=True)
+
+verify_sandbox_payments()
