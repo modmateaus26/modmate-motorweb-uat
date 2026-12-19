@@ -12,9 +12,7 @@
       2015,
       2016,
       2017,
-      2018,
-      2019,
-      2020
+      2018
     ],
     "price_cents": 414604,
     "currency": "aud",
@@ -22,7 +20,11 @@
     "reviewed": false,
     "source_url": "https://www.modsdirect.com.au/products/milltek-sport-sedan-catback-nonvalved-nonres-oval-tips-audi-s3-8v",
     "availability": "backorder",
-    "review_notes": "Confirm exact engine, emissions, configuration and road compliance."
+    "review_notes": "Manufacturer identifies motorsport-only use; exclude from road recommendations.",
+    "engine": "2.0 TFSI quattro",
+    "emissions": "non-gpf",
+    "road_use": "excluded",
+    "manufacturer_url": "https://www.millteksport.de/Audi_S3_8VV2_NonValved_NonResonated_Louder_CatBack_Race_Exhaust_System_with_Quad_Oval_Polished_Trims--product--4099.html"
   },
   {
     "id": "milltek-SSXAU470",
@@ -36,6 +38,8 @@
     "reviewed": false,
     "source_url": "https://eurokustoms.com.au/collections/milltek-sport/products/milltek-cat-back-audi-s3-8v-8v-2-saloon-and-cabriolet",
     "availability": "made to order",
-    "review_notes": "Confirm SKU-specific price, year, body, engine and GPF."
+    "review_notes": "US manufacturer lists 2013–2018 sedan/cabriolet; UK page mixes SKU SSXAU474MP and SSXAU470. Confirm exact GPF application, selected price and Australian noise compliance.",
+    "road_use": "unconfirmed",
+    "manufacturer_url": "https://www.milltekcorp.com/Milltek_NonResonated_CatBack_Exhaust_Audi_S3_8V2_Cerakote_Black_Tips--product--3995.html"
   }
 ]
