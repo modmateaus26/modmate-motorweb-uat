@@ -146,5 +146,32 @@ def verify_sandbox_payments():
 
 verify_sandbox_payments()
 
+# Account-bound checkout UI, isolated from the standalone smoke test.
+from http.cookies import SimpleCookie
+from ai_build_policy import vehicle_key
+from build_checkout_service import start_checkout
+_previous=application
+def application(env,start):
+    if env.get("PATH_INFO") not in ("/account-test","/account-test/checkout"):
+        return _previous(env,start)
+    def page(status,body):
+        start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
+        return [("<h1>Account checkout test</h1><p>Test only. No real charges or reports.</p>"+body).encode()]
+    try:
+        token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
+        account=sessions.account(token.value) if token else None
+        if not account: return page("401 Unauthorized","<a href='/login'>Sign in first</a>")
+        if env.get("REQUEST_METHOD")=="GET":
+            return page("200 OK","<form method='post' action='/account-test/checkout'><label>Test registration <input name='plate' value='TEST123' required></label><label>State <select name='state'><option>VIC</option><option>NSW</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label><button name='offer' value='single'>Test $1.10</button><button name='offer' value='monthly'>Test $5/month</button></form>")
+        if env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN: return page("403 Forbidden","Invalid request")
+        n=int(env.get("CONTENT_LENGTH") or 0)
+        if not 0<n<=1024: raise ValueError()
+        q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
+        result=start_checkout(account=account,vehicle=vehicle_key(q["state"][0],q["plate"][0]),offer=q["offer"][0],orders=orders,stripe_create=stripe_create,site_origin=_TEST_ORIGIN,sandbox=True)
+        url=result["checkout_url"]
+        if urllib.parse.urlparse(url).scheme!="https" or urllib.parse.urlparse(url).hostname!="checkout.stripe.com": raise ValueError()
+        return page("200 OK","<a rel='noreferrer' href='"+html.escape(url,quote=True)+"'>Continue to Stripe test checkout</a>")
+    except Exception:
+        return page("400 Bad Request","Unable to start account checkout.")
 from staging_auth import wrap_auth
 application=wrap_auth(application,sessions,path,_TEST_ORIGIN)
