@@ -41,5 +41,36 @@
     "review_notes": "US manufacturer lists 2013–2018 sedan/cabriolet; UK page mixes SKU SSXAU474MP and SSXAU470. Confirm exact GPF application, selected price and Australian noise compliance.",
     "road_use": "unconfirmed",
     "manufacturer_url": "https://www.milltekcorp.com/Milltek_NonResonated_CatBack_Exhaust_Audi_S3_8V2_Cerakote_Black_Tips--product--3995.html"
+  },
+  {
+    "id": "milltek-SSXAU545",
+    "brand": "Milltek",
+    "name": "Resonated non-valved cat-back",
+    "make": "Audi",
+    "model": "S3",
+    "body": "sedan",
+    "market": "AU",
+    "currency": "aud",
+    "price_cents": 422500,
+    "reviewed": false,
+    "source_url": "https://www.modsdirect.com.au/products/milltek-sport-cat-back-audi-s3-sedan-8v-8v-2-resonated-non-valved-quad-oval-polished-tips",
+    "road_use": "unconfirmed",
+    "availability": "backorder",
+    "review_notes": "Supplier lists 8V/8V.2; confirm exact GPF, engine, SKU and noise compliance."
+  },
+  {
+    "id": "milltek-SSXAU476",
+    "brand": "Milltek",
+    "name": "Resonated valved cat-back",
+    "make": "Audi",
+    "model": "S3",
+    "body": "sedan",
+    "market": "AU",
+    "currency": "aud",
+    "price_cents": 485000,
+    "reviewed": false,
+    "source_url": "https://racespecaustralia.com/milltek-sport-cat-back-audi-s3-sedan-8v-8v-2/",
+    "road_use": "unconfirmed",
+    "review_notes": "Confirm exact emissions application and Australian valve/noise compliance."
   }
 ]
