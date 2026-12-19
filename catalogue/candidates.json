@@ -243,5 +243,121 @@
     "market": "AU",
     "reviewed": false,
     "source_url": "https://www.xr6turbodevelopments.com.au/engine-cooling-drivetrain/forced-induction/intercoolers-intercooler-piping/"
+  },
+  {
+    "id": "99-ABX12183-KIT",
+    "brand": "Harrop",
+    "name": "Cold air intake",
+    "category": "intake",
+    "make": "HSV",
+    "models": [
+      "GTS",
+      "GTSR",
+      "Clubsport",
+      "Maloo",
+      "Tourer",
+      "Grange",
+      "Senator"
+    ],
+    "platform": "Gen F/F2",
+    "engine": "LSA",
+    "price_cents": 79000,
+    "currency": "aud",
+    "market": "AU",
+    "source_url": "https://www.harrop.com.au/cai-system-hsv-lsa",
+    "reviewed": false,
+    "review_notes": "ECU recalibration recommended by manufacturer; exact year/body/emissions and road suitability pending."
+  },
+  {
+    "id": "CAI887-A",
+    "brand": "VCM",
+    "name": "Cold air intake",
+    "category": "intake",
+    "make": "HSV",
+    "models": [
+      "Clubsport R8"
+    ],
+    "platform": "Gen F",
+    "engine": "LSA",
+    "price_cents": 59500,
+    "currency": "aud",
+    "market": "AU",
+    "source_url": "https://maceengineering.com.au/collections/hsv-cold-air-intake",
+    "reviewed": false,
+    "review_notes": "; exact year/body/emissions and road suitability pending."
+  },
+  {
+    "id": "CAI887-B",
+    "brand": "VCM",
+    "name": "Cold air intake",
+    "category": "intake",
+    "make": "HSV",
+    "models": [
+      "GTS"
+    ],
+    "platform": "Gen F",
+    "engine": "LSA",
+    "price_cents": 59500,
+    "currency": "aud",
+    "market": "AU",
+    "source_url": "https://maceengineering.com.au/collections/hsv-cold-air-intake",
+    "reviewed": false,
+    "review_notes": "; exact year/body/emissions and road suitability pending."
+  },
+  {
+    "id": "CAI887-C",
+    "brand": "VCM",
+    "name": "Cold air intake",
+    "category": "intake",
+    "make": "HSV",
+    "models": [
+      "Maloo"
+    ],
+    "platform": "Gen F",
+    "engine": "LSA",
+    "price_cents": 59500,
+    "currency": "aud",
+    "market": "AU",
+    "source_url": "https://maceengineering.com.au/collections/hsv-cold-air-intake",
+    "reviewed": false,
+    "review_notes": "; exact year/body/emissions and road suitability pending."
+  },
+  {
+    "id": "VW-MK777V2",
+    "brand": "MST",
+    "name": "Cold air intake",
+    "category": "intake",
+    "make": "Volkswagen",
+    "models": [
+      "Golf GTI",
+      "Golf R"
+    ],
+    "platform": "Mk7/Mk7.5",
+    "engine": "EA888 Gen 3 2.0 TSI",
+    "price_cents": 84900,
+    "currency": "aud",
+    "market": "AU",
+    "source_url": "https://www.chicaneaustralia.com.au/products/mst-performance-cold-air-intake-v2-volkswagen-golf-gti-r-mk7-mk7-5",
+    "reviewed": false,
+    "review_notes": "Designed for hybrid turbo setups; exact year/body/emissions and road suitability pending."
+  },
+  {
+    "id": "IT-VG7R-V2-MB",
+    "brand": "MODE",
+    "name": "Cold air intake",
+    "category": "intake",
+    "make": "Volkswagen",
+    "models": [
+      "Golf GTI",
+      "Golf R"
+    ],
+    "platform": "Mk7/Mk7.5",
+    "engine": "",
+    "price_cents": 49990,
+    "currency": "aud",
+    "market": "AU",
+    "source_url": "https://modeautoconcepts.com/collections/golf/products/mode-design-performance-intake-kit-v2-0-suits-vw-golf-mk7-gti-r-audi-s3-8v",
+    "reviewed": false,
+    "review_notes": "Intake plus heat shield option; exact year/body/emissions and road suitability pending."
   }
 ]
