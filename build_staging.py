@@ -13,6 +13,7 @@ from staging_payment_reconcile import reconcile
 
 
 import sqlite3
+from functools import lru_cache
 from contextlib import closing
 from pathlib import Path
 from http.cookies import SimpleCookie
@@ -117,11 +118,7 @@ def make_app(
         if not advisor_input(request, catalogue(IDENTITY))["parts"]:
             return None
         amount = {"single": 110, "monthly": 500}[offer]
-        if generator is generate_build and (
-            os.getenv("AI_BUILD_ENABLED") != "true"
-            or not os.getenv("OPENAI_API_KEY")
-            or not os.getenv("AI_BUILD_MODEL")
-        ):
+        if generator is generate_build and not configured():
             raise RuntimeError("Generation unavailable")
         price = identifier(
             os.getenv("STRIPE_BUILD_" + offer.upper() + "_PRICE_ID"), "price_"
@@ -361,20 +358,44 @@ def make_app(
     return dispatch
 
 
+def configured():
+    return bool(
+        os.getenv("STRIPE_TEST_SECRET_KEY", "").startswith(("sk_test_", "rk_test_"))
+        and os.getenv("AI_BUILD_ENABLED") == "true"
+        and all(os.getenv(name) for name in (
+            "GOOGLE_CLIENT_ID", "STRIPE_TEST_WEBHOOK_SECRET",
+            "STRIPE_BUILD_SINGLE_PRICE_ID", "STRIPE_BUILD_MONTHLY_PRICE_ID",
+            "AI_BUILD_MODEL", "OPENAI_API_KEY",
+        ))
+    )
+
+
+def staging_path():
+    root = Path("/var/data")
+    path = Path(os.getenv("BUILD_DB_PATH", "/var/data/build-staging.sqlite"))
+    if path.resolve().parent != root or path.is_symlink():
+        raise RuntimeError("Invalid staging storage path")
+    # Linux bind mounts may share a device number with their parent.
+    if not os.path.ismount(root):
+        mounts = Path("/proc/self/mountinfo").read_text().splitlines()
+        if not any(line.split()[4] == str(root) for line in mounts):
+            raise RuntimeError("Mount the dedicated staging disk at /var/data")
+    return str(path)
+
+
+@lru_cache(maxsize=1)
 def application_factory():
-    path = Path(os.environ["BUILD_DB_PATH"])
-    if path.parent.resolve() != Path("/var/data") or not os.path.ismount("/var/data"):
-        raise RuntimeError("Mount the dedicated staging disk at /var/data")
-    for setting in (
-        "GOOGLE_CLIENT_ID",
-        "STRIPE_TEST_WEBHOOK_SECRET",
-        "STRIPE_BUILD_SINGLE_PRICE_ID",
-        "STRIPE_BUILD_MONTHLY_PRICE_ID",
-        "AI_BUILD_MODEL",
-        "OPENAI_API_KEY",
-    ):
-        if not os.getenv(setting):
-            raise RuntimeError("Missing staging configuration: " + setting)
-    if not os.getenv("STRIPE_TEST_SECRET_KEY", "").startswith(("sk_test_", "rk_test_")):
-        raise RuntimeError("Sandbox credentials required")
-    return make_app(str(path))
+    return make_app(staging_path())
+
+
+def application(env, start):
+    """Render's existing Gunicorn target. Never fall back to ephemeral storage."""
+    app = application_factory()
+    if env.get("PATH_INFO") == "/health":
+        with closing(sqlite3.connect(staging_path())) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("SELECT id FROM staging_checkouts JOIN build_orders ON oid=id LIMIT 1")
+        start("200 OK", [("Content-Type","application/json"), ("Cache-Control","no-store")])
+        return [json.dumps(dict(environment="test", storage="mounted", version="garage-v1",
+                                checkout_configured=configured())).encode()]
+    return app(env,start)
