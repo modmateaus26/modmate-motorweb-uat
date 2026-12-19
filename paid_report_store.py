@@ -1,7 +1,7 @@
 """Atomically redeem a paid single report and save its result to My Garage.
 Generation happens before redemption; concurrent requests cannot redeem twice.
 """
-import sqlite3
+from build_database import connect
 import json
 import time
 import uuid
@@ -12,7 +12,7 @@ def save_paid_report(path, order_id, account, vehicle, report):
     if not account or not order_id:
         raise PermissionError("Paid order required")
     payload=json.dumps(report)
-    with closing(sqlite3.connect(path)) as db, db:
+    with closing(connect(path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         row=db.execute("SELECT state,plate,vin FROM build_orders WHERE id=? AND account=? AND offer='single' AND payment_id IS NOT NULL AND consumed=0",(order_id,account)).fetchone()
         if not row or not same_vehicle(vehicle_key(*row),vehicle):
