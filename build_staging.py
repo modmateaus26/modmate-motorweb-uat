@@ -165,7 +165,7 @@ def application(env,start):
         account=sessions.account(token.value) if token else None
         if not account: return page("401 Unauthorized","<a href='/login'>Sign in first</a>")
         if env.get("PATH_INFO")=="/account-test/verify":
-            if env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN: return page("403 Forbidden","Invalid request")
+            if env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")): return page("403 Forbidden","Invalid request")
             n=int(env.get("CONTENT_LENGTH") or 0)
             if not 0<n<=4096: raise ValueError()
             q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
