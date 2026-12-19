@@ -18,8 +18,9 @@ class ReportServiceTests(unittest.TestCase):
         self.subs=Subscriptions(p)
         self.v=vehicle_key("VIC","ABC123")
         self.order=self.orders.create("alice",self.v,"single")
-        self.generator=Mock(return_value={"parts":[]})
-        self.args=dict(path=p,account="alice",vehicle=self.v,mode="safe_power",budget_cents=100000,order_id=self.order,subscription_id=None,subscriptions=self.subs,garage=self.garage,resolve_vehicle=Mock(return_value=dict(make="Holden",model="Commodore",year=2015,engine="V8",body="sedan")),verified_catalogue=Mock(return_value=[]),generator=self.generator)
+        self.part={"id":"fixture-only","price_cents":10000,"fitment_verified":True}
+        self.generator=Mock(return_value={"parts":[self.part]})
+        self.args=dict(path=p,account="alice",vehicle=self.v,mode="safe_power",budget_cents=100000,order_id=self.order,subscription_id=None,subscriptions=self.subs,garage=self.garage,resolve_vehicle=Mock(return_value=dict(make="Holden",model="Commodore",year=2015,engine="V8",body="sedan")),verified_catalogue=Mock(return_value=[self.part]),generator=self.generator)
     def test_unpaid(self):
         with self.assertRaises(PermissionError): create_report(**self.args)
         self.generator.assert_not_called()
@@ -45,3 +46,21 @@ class ReportServiceTests(unittest.TestCase):
         self.subs.renew("sub_test",4102444800)
         with self.assertRaises(PermissionError): create_report(**dict(self.args,subscription_id="sub_test",vehicle=vehicle_key("NSW","ABC123")))
         self.generator.assert_not_called()
+
+    def test_empty_catalogue_preserves_payment(self):
+        self.orders.mark_paid(self.order,"pi_test",110,"aud")
+        with self.assertRaises(ValueError):
+            create_report(**dict(self.args,verified_catalogue=Mock(return_value=[])))
+        self.generator.assert_not_called()
+        create_report(**self.args)
+    def test_empty_report_preserves_payment(self):
+        self.orders.mark_paid(self.order,"pi_test",110,"aud")
+        self.generator.return_value={"parts":[]}
+        with self.assertRaises(ValueError): create_report(**self.args)
+        self.generator.return_value={"parts":[self.part]}
+        create_report(**self.args)
+    def test_automatic_subscription(self):
+        self.subs.bind("sub_test","alice",self.v)
+        self.subs.renew("sub_test",4102444800)
+        create_report(**dict(self.args,order_id=None))
+        self.assertEqual(len(self.garage.list("alice")),1)
