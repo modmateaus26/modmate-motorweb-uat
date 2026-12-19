@@ -158,7 +158,7 @@ def application(env,start):
     if env.get("PATH_INFO") not in ("/account-test","/account-test/checkout","/account-test/verify"):
         return _previous(env,start)
     def page(status,body):
-        start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
+        start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
         return [("<h1>Account checkout test</h1><p>Test only. No real charges or reports.</p>"+body).encode()]
     try:
         token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
@@ -173,7 +173,7 @@ def application(env,start):
             return page("200 OK","Payment verified for this account: "+html.escape(result["offer"]))
         if env.get("REQUEST_METHOD")=="GET":
             return page("200 OK","<form method='post' action='/account-test/checkout'><label>Test registration <input name='plate' value='TEST123' required></label><label>State <select name='state'><option>VIC</option><option>NSW</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label><button name='offer' value='single'>Test $1.10</button><button name='offer' value='monthly'>Test $5/month</button></form>")
-        if env.get("REQUEST_METHOD")!="POST" or env.get("HTTP_ORIGIN")!=_TEST_ORIGIN: return page("403 Forbidden","Invalid request")
+        if env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")): return page("403 Forbidden","Invalid request")
         n=int(env.get("CONTENT_LENGTH") or 0)
         if not 0<n<=1024: raise ValueError()
         q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
