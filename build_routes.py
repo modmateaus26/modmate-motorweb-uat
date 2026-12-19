@@ -4,7 +4,7 @@ from http.cookies import SimpleCookie, CookieError
 from ai_build_policy import vehicle_key
 from build_checkout_service import start_checkout
 
-def build_routes(fallback, *, sessions, garage, orders, stripe_create, origin):
+def build_routes(fallback, *, sessions, garage, orders, stripe_create, origin, report_service=None):
     def application(env,start):
         path=env.get("PATH_INFO","")
         if not path.startswith("/api/build/"):
@@ -26,6 +26,24 @@ def build_routes(fallback, *, sessions, garage, orders, stripe_create, origin):
             return reply("401 Unauthorized",{"error":"Sign in required"})
         if path=="/api/build/garage" and method=="GET":
             return reply("200 OK",{"builds":garage.list(account)})
+        if path=="/api/build/report" and method=="POST":
+            if env.get("HTTP_ORIGIN")!=origin:
+                return reply("403 Forbidden",{"error":"Invalid origin"})
+            if report_service is None:
+                return reply("503 Service Unavailable",{"error":"Reports unavailable"})
+            try:
+                n=int(env.get("CONTENT_LENGTH") or 0)
+                if not 0<n<=16384: raise ValueError()
+                body=json.loads(env["wsgi.input"].read(n))
+                v=body["vehicle"]
+                result=report_service(account=account,vehicle=vehicle_key(v["state"],v["plate"],v.get("vin","")),mode=body["mode"],budget_cents=body["budget_cents"],order_id=body.get("order_id"))
+                return reply("200 OK",result)
+            except PermissionError:
+                return reply("403 Forbidden",{"error":"Report entitlement required"})
+            except (ValueError,KeyError,TypeError):
+                return reply("400 Bad Request",{"error":"Invalid report request"})
+            except Exception:
+                return reply("503 Service Unavailable",{"error":"Report unavailable"})
         if path=="/api/build/checkout" and method=="POST":
             if env.get("HTTP_ORIGIN")!=origin:
                 return reply("403 Forbidden",{"error":"Invalid origin"})
