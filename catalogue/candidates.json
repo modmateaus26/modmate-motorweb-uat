@@ -1,0 +1,41 @@
+[
+  {
+    "id": "milltek-SSXAU540",
+    "brand": "Milltek",
+    "name": "Sedan cat-back",
+    "make": "Audi",
+    "model": "S3",
+    "body": "sedan",
+    "years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "price_cents": 414604,
+    "currency": "aud",
+    "market": "AU",
+    "reviewed": false,
+    "source_url": "https://www.modsdirect.com.au/products/milltek-sport-sedan-catback-nonvalved-nonres-oval-tips-audi-s3-8v",
+    "availability": "backorder",
+    "review_notes": "Confirm exact engine, emissions, configuration and road compliance."
+  },
+  {
+    "id": "milltek-SSXAU470",
+    "brand": "Milltek",
+    "name": "Cat-back saloon/cabriolet",
+    "make": "Audi",
+    "model": "S3",
+    "price_cents": 356600,
+    "currency": "aud",
+    "market": "AU",
+    "reviewed": false,
+    "source_url": "https://eurokustoms.com.au/collections/milltek-sport/products/milltek-cat-back-audi-s3-8v-8v-2-saloon-and-cabriolet",
+    "availability": "made to order",
+    "review_notes": "Confirm SKU-specific price, year, body, engine and GPF."
+  }
+]
