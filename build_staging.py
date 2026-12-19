@@ -63,6 +63,7 @@ verify_test_prices()
 
 # Standalone sandbox smoke test; does not grant report entitlements.
 import time
+import html
 import threading
 _test_lock=threading.Lock()
 _test_last=0
@@ -97,7 +98,6 @@ def application(env,start):
         url=session["url"]
         if urllib.parse.urlparse(url).scheme!="https" or urllib.parse.urlparse(url).hostname!="checkout.stripe.com":
             raise ValueError()
-        start("303 See Other",[("Location",url),("Cache-Control","no-store")])
-        return [b""]
+        return page("200 OK","<p>Stripe test checkout is ready.</p><p><a rel=\'noreferrer\' href=\'"+html.escape(url,quote=True)+"\'>Continue to Stripe checkout</a></p>")
     except Exception:
         return page("503 Service Unavailable","Sandbox checkout could not start. Return to the test page and contact the administrator.")
