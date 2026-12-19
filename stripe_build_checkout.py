@@ -1,4 +1,5 @@
 """Stripe checkout parameters. No live calls; server must supply verified account and vehicle."""
+import os
 from ai_build_policy import SINGLE_BUILD_CENTS, MONTHLY_BUILD_CENTS
 
 def checkout_params(account_id, vehicle, offer, order_id):
@@ -14,6 +15,11 @@ def checkout_params(account_id, vehicle, offer, order_id):
         price["recurring"]={"interval":"month"}
     params={"mode":"subscription" if monthly else "payment","line_items":[{"price_data":price,"quantity":1}],
             "client_reference_id":str(order_id),"metadata":metadata}
+    configured=os.getenv("STRIPE_BUILD_MONTHLY_PRICE_ID" if monthly else "STRIPE_BUILD_SINGLE_PRICE_ID")
+    if configured:
+        if not configured.startswith("price_"):
+            raise ValueError("Invalid configured Stripe price")
+        params["line_items"]=[{"price":configured,"quantity":1}]
     if monthly:
         params["subscription_data"]={"metadata":metadata}
     else:
