@@ -37,3 +37,26 @@ def fallback(env,start):
 
 path=os.environ.get("BUILD_DB_PATH","/tmp/build-staging.sqlite")
 application=build_routes(fallback,sessions=Sessions(path),garage=Garage(path),orders=Orders(path),stripe_create=stripe_create,origin="https://www.shopthebuild.com.au")
+
+
+def verify_test_prices():
+    key=os.environ.get("STRIPE_TEST_SECRET_KEY","")
+    if not key.startswith(("sk_test_","rk_test_")):
+        print("STB Stripe verification: missing test credential",flush=True)
+        return
+    for label,amount,kind in (("SINGLE",110,"one_time"),("MONTHLY",500,"recurring")):
+        try:
+            price=os.environ["STRIPE_BUILD_"+label+"_PRICE_ID"]
+            if not price.startswith("price_") or not price[6:].isalnum():
+                raise ValueError("Invalid price identifier")
+            req=urllib.request.Request("https://api.stripe.com/v1/prices/"+price,headers={"Authorization":"Bearer "+key})
+            with urllib.request.urlopen(req,timeout=10) as response:
+                data=json.load(response)
+            valid=(data.get("livemode") is False and data.get("active") is True and data.get("currency")=="aud" and data.get("unit_amount")==amount and data.get("type")==kind and (kind!="recurring" or (data.get("recurring") or {}).get("interval")=="month" and (data.get("recurring") or {}).get("interval_count")==1))
+            print("STB Stripe verification "+label+": "+("PASS" if valid else "FAIL price attributes"),flush=True)
+        except urllib.error.HTTPError as exc:
+            print("STB Stripe verification "+label+": HTTP "+str(exc.code),flush=True)
+        except Exception:
+            print("STB Stripe verification "+label+": FAIL configuration or connection",flush=True)
+
+verify_test_prices()
