@@ -3,6 +3,7 @@ import os
 import json
 import re
 import sqlite3
+from build_database import connect
 import time
 import urllib.request
 from contextlib import closing
@@ -25,7 +26,7 @@ def identifier(value, prefix):
 def reconcile(*, path, account, order_id, session_id, orders, subscriptions, get=stripe_get):
     if not account:
         raise PermissionError("Sign in required")
-    with closing(sqlite3.connect(path)) as db:
+    with closing(connect(path)) as db:
         row = db.execute("SELECT state,plate,vin,offer,amount FROM build_orders WHERE id=? AND account=?", (order_id, account)).fetchone()
     if not row:
         raise PermissionError("Order not owned by account")
