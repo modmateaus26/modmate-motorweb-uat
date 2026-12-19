@@ -55,7 +55,11 @@ def reconcile(*, path, account, order_id, session_id, orders, subscriptions, get
     sub_id = identifier(session.get("subscription"), "sub_")
     sub = get("subscriptions/" + sub_id)
     if not (sub.get("id") == sub_id and sub.get("livemode") is False
-            and sub.get("status") == "active" and sub.get("metadata", {}).get("order_id") == order_id):
+            and sub.get("metadata", {}).get("order_id") == order_id):
+        raise PermissionError("Subscription mismatch")
+    if sub.get("status") != "active":
+        if sub.get("status") == "canceled":
+            subscriptions.cancel(sub_id, immediate=True)
         raise PermissionError("Subscription not active")
     items = sub.get("items", {})
     lines = items.get("data", [])
@@ -69,9 +73,12 @@ def reconcile(*, path, account, order_id, session_id, orders, subscriptions, get
         raise PermissionError("Subscription period expired")
     vehicle = vehicle_key(state, plate, vin)
     subscriptions.bind(sub_id, account, vehicle)
-    subscriptions.renew(sub_id, until)
-    if sub.get("cancel_at_period_end"):
-        subscriptions.cancel(sub_id)
+    # Apply a fresh Stripe snapshot, including rescinded end-of-period cancellations.
+    status = "cancel_at_period_end" if sub.get("cancel_at_period_end") else "active"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("""UPDATE build_subscriptions SET paid_until=?,status=?
+                      WHERE id=? AND account=? AND status!='cancelled' AND paid_until<=?""",
+                   (until,status,sub_id,account,until))
     if not subscriptions.allows(sub_id, account, vehicle, int(time.time())):
         raise PermissionError("Subscription access unavailable")
     return {"offer": offer, "verified": True, "paid_until": until}
