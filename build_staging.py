@@ -293,3 +293,17 @@ def verify_openai_once():
         print("STB AI probe: FAIL connection or configuration",flush=True)
 
 verify_openai_once()
+
+# Run offline launch gates on staging startup, without API calls or customer data.
+def verify_report_gates():
+    import unittest
+    import io
+    try:
+        suite=unittest.defaultTestLoader.loadTestsFromName("test_report_catalogue_adapter")
+        result=unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+        print("STB catalogue gate: "+("PASS" if result.wasSuccessful() and result.testsRun else "FAIL")+" tests="+str(result.testsRun),flush=True)
+    except Exception:
+        print("STB catalogue gate: FAIL",flush=True)
+
+verify_report_gates()
+
