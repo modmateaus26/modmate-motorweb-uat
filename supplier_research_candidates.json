@@ -23,7 +23,7 @@
       "price_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
       "price_checked": "2026-12-21",
       "additional_fitment_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
-      "fitment_note": "2014 Maloo 6.2L listed; factory airbox required",
+      "fitment_note": "2014 Maloo 6.2L listed; factory airbox required; the 340 kW SV Enhanced has a different intake (see HSV factory specifications), so do not assume the panel is shared.",
       "image_permission": "pending",
       "power_gain_kw": null,
       "manufacturer_fitment_confirmed": true,
@@ -55,7 +55,12 @@
         "variant": "R8",
         "body": "UTE / PICKUP",
         "engine": "LS3"
-      }
+      },
+      "additional_configuration_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+      "covered_service_slots": [
+        "engine_air_filter"
+      ],
+      "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades."
     },
     {
       "manufacturer": "ACDelco",
@@ -97,7 +102,13 @@
         "engine": "LS3"
       },
       "price_checked": "2026-12-21",
-      "power_gain_kw": null
+      "power_gain_kw": null,
+      "covered_service_slots": [
+        "engine_oil_filter",
+        "engine_air_filter",
+        "cabin_air_filter"
+      ],
+      "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades."
     },
     {
       "manufacturer": "Pacemaker",
@@ -144,6 +155,192 @@
         "body": "UTE / PICKUP",
         "engine": "LS3"
       }
+    },
+    {
+      "fitment_source": "https://www.tiperformance.com.au/wp-content/uploads/2025/07/denso_spark_plug_catalog_australia.pdf#page=19",
+      "price_source": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
+      "purchase_url": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
+      "price_checked": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "currency": "aud",
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "manufacturer": "Denso",
+      "part_number": "IT16TT",
+      "name": "Iridium TT spark plugs (set of 8)",
+      "category": "ignition maintenance",
+      "price_cents": 11800,
+      "sell_unit": "8_plug_set",
+      "quantity_for_vehicle": 1,
+      "availability": "orderable_stock_unconfirmed",
+      "stock_scope": "Retailer shows Add to cart; no numeric quantity or local pickup verified.",
+      "manufacturer_fitment_scope": "Denso AU lists VF Maloo LS3, 2013–2014, eight plugs; does not apply to LSA.",
+      "fitment_conditions": [
+        "Confirm the individual engine is LS3 and uses the factory spark-plug specification."
+      ],
+      "installation": "Workshop or competent installer; confirm vehicle service specification.",
+      "tuning": "Maintenance; no tuning requirement or power gain established.",
+      "supporting_modifications": [],
+      "approval_blockers": [
+        "Individual vehicle identity and retailer stock unverified",
+        "Supplier data and image permission"
+      ]
+    },
+    {
+      "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
+      "price_source": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
+      "purchase_url": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
+      "price_checked": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "currency": "aud",
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "manufacturer": "Bendix",
+      "manufacturer_fitment_scope": "VF Maloo 6.2 V8, May 2013–December 2015, HSV red calipers only; excludes AP yellow calipers",
+      "fitment_conditions": [
+        "Verify factory HSV red-caliper configuration and rotor/pad part match; exclude AP yellow calipers and aftermarket conversions."
+      ],
+      "tuning": "No ECU tuning or engine power claim.",
+      "supporting_modifications": [],
+      "part_number": "DB1937 ULT+",
+      "name": "Ultimate+ brake pads (one axle set)",
+      "category": "brake pads",
+      "axle_applications": [
+        "front",
+        "rear"
+      ],
+      "sell_unit": "one_axle_set",
+      "price_cents": 16635,
+      "availability": "check_before_purchase",
+      "stock_scope": "Retailer asks buyers to check availability. Item price excludes shipping.",
+      "installation": "Confirm which axle is being serviced; one set is not both axles. Workshop fitment recommended.",
+      "approval_blockers": [
+        "Individual brake configuration unverified",
+        "Supplier data and image permission",
+        "Stock unconfirmed"
+      ]
+    },
+    {
+      "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
+      "price_source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
+      "purchase_url": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
+      "price_checked": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "currency": "aud",
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "manufacturer": "Bendix",
+      "manufacturer_fitment_scope": "VF Maloo 6.2 V8, May 2013–December 2015, HSV red calipers only; excludes AP yellow calipers",
+      "fitment_conditions": [
+        "Verify factory HSV red-caliper configuration and rotor/pad part match; exclude AP yellow calipers and aftermarket conversions."
+      ],
+      "tuning": "No ECU tuning or engine power claim.",
+      "supporting_modifications": [],
+      "part_number": "BR9609",
+      "name": "Ultimate front brake rotor (single)",
+      "category": "brake rotor",
+      "axle_applications": [
+        "front"
+      ],
+      "sell_unit": "single_rotor",
+      "quantity_for_axle": 2,
+      "price_cents": 19522,
+      "axle_pair_price_cents": 39044,
+      "availability": "out_of_stock",
+      "stock_scope": "Retailer lists this exact SKU as sold out; listed price is reference only.",
+      "installation": "Workshop fitment; verify front rotor and caliper specification. Renew rotors in axle pairs.",
+      "approval_blockers": [
+        "Individual brake configuration unverified",
+        "Supplier data and image permission",
+        "Retailer sold out"
+      ]
+    },
+    {
+      "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
+      "price_source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
+      "purchase_url": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
+      "price_checked": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "currency": "aud",
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "manufacturer": "Bendix",
+      "manufacturer_fitment_scope": "VF Maloo 6.2 V8, May 2013–December 2015, HSV red calipers only; excludes AP yellow calipers",
+      "fitment_conditions": [
+        "Verify factory HSV red-caliper configuration and rotor/pad part match; exclude AP yellow calipers and aftermarket conversions."
+      ],
+      "tuning": "No ECU tuning or engine power claim.",
+      "supporting_modifications": [],
+      "part_number": "BR9610",
+      "name": "Ultimate rear brake rotor (single)",
+      "category": "brake rotor",
+      "axle_applications": [
+        "rear"
+      ],
+      "sell_unit": "single_rotor",
+      "quantity_for_axle": 2,
+      "price_cents": 19690,
+      "axle_pair_price_cents": 39380,
+      "availability": "out_of_stock",
+      "stock_scope": "Retailer lists this exact SKU as sold out; listed price is reference only.",
+      "installation": "Workshop fitment; verify rear rotor and caliper specification. Renew rotors in axle pairs.",
+      "approval_blockers": [
+        "Individual brake configuration unverified",
+        "Supplier data and image permission",
+        "Retailer sold out"
+      ]
     }
   ]
 }
