@@ -265,7 +265,7 @@ def application(env,start):
             return page("503 Service Unavailable","MotorWeb sample lookup unavailable.")
     if env.get("REQUEST_METHOD")=="GET" and route=="/report-test":
         builds=garage.list(account)
-        return page("200 OK","<form method='post' action='/report-test/generate'><label>Pilot vehicle <select name='plate'><option>PILOTGT</option><option>PILOTGTS</option></select></label><label>Single-build order ID (leave blank for subscription) <input name='order_id'></label><button>Generate genuine AI report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre>")
+        return page("200 OK","<form method='post' action='/report-test/generate'><label>Pilot vehicle <select name='plate'><option>PILOTGT</option><option>PILOTGTS</option></select></label><label>Single-build order ID (optional if one unused payment matches this vehicle) <input name='order_id'></label><button>Generate genuine AI report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre>")
     if route!="/report-test/generate" or env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")):
         return page("403 Forbidden","Invalid request")
     try:
@@ -274,7 +274,13 @@ def application(env,start):
         q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
         plate=q["plate"][0]
         if plate not in ("PILOTGT","PILOTGTS"): raise ValueError("Invalid pilot")
-        result=verified_staging_report(account=account,vehicle=vehicle_key("VIC",plate),mode="best_value",budget_cents=20000,order_id=q.get("order_id",[None])[0])
+        order_id=q.get("order_id",[""])[0].strip()
+        if not order_id:
+            with closing(connect(path)) as db:
+                paid=db.execute("SELECT id FROM build_orders WHERE account=? AND state='VIC' AND plate=? AND vin='' AND offer='single' AND payment_id IS NOT NULL AND consumed=0 ORDER BY id",(account,plate)).fetchall()
+            if len(paid)==1:
+                order_id=paid[0][0]
+        result=verified_staging_report(account=account,vehicle=vehicle_key("VIC",plate),mode="best_value",budget_cents=20000,order_id=order_id or None)
         return page("200 OK","<p>Report generated and saved.</p><pre>"+html.escape(json.dumps(result,indent=2))+"</pre><a href='/report-test'>View My Garage</a>")
     except PermissionError:
         return page("403 Forbidden","Verified test payment or active subscription for the selected pilot required.")
