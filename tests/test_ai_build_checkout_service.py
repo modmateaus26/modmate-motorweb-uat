@@ -25,3 +25,21 @@ class CheckoutServiceTests(unittest.TestCase):
     def test_redirect(self):
         with self.assertRaises(ValueError): start_checkout(**dict(self.args,site_origin="https://example.com"))
         self.stripe.assert_not_called()
+
+    def test_staging_checkout_preserves_order_and_session(self):
+        origin="https://shopthebuild-build-staging.onrender.com"
+        for offer,amount in [("single",110),("monthly",500)]:
+            with self.subTest(offer=offer):
+                start_checkout(**dict(self.args,offer=offer,site_origin=origin,sandbox=True))
+                params=self.stripe.call_args.kwargs
+                self.assertEqual(params["line_items"][0]["price_data"]["currency"],"aud")
+                self.assertEqual(params["line_items"][0]["price_data"]["unit_amount"],amount)
+                self.assertEqual(params["success_url"],origin+"/?checkout=success&order_id=order123&session_id={CHECKOUT_SESSION_ID}")
+                self.assertEqual(params["cancel_url"],origin+"/?checkout=cancelled")
+                self.orders.create.assert_called_with("alice",self.args["vehicle"],offer)
+
+    def test_staging_rejects_production_return_origin(self):
+        with self.assertRaises(ValueError):
+            start_checkout(**dict(self.args,sandbox=True))
+        self.orders.create.assert_not_called()
+        self.stripe.assert_not_called()
