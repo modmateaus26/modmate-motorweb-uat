@@ -71,7 +71,10 @@ def resolve_motorweb_uat(vehicle):
     if len(rows)!=1 or not isinstance(rows[0],dict):
         raise ValueError("Unambiguous vehicle required")
     row=rows[0]
-    return {"make":row.get("make"),"model":row.get("model"),"year":row.get("year"),"variant":row.get("variant"),"body":row.get("body-style"),"engine":row.get("engine"),"description":row.get("vehicle-description"),"source":"MotorWeb UAT"}
+    import re
+    description=row.get("vehicle-description") or ""
+    specs=re.search(r"\b(\d+(?:\.\d+)?)L\s+(\d+)cyl\s+(Petrol|Diesel)\b",description,re.I)
+    return {"make":row.get("make"),"model":row.get("model"),"year":row.get("year"),"variant":row.get("variant"),"body":row.get("body-style"),"engine":row.get("engine") or None,"engine_description":({"litres":specs.group(1),"cylinders":int(specs.group(2)),"fuel":specs.group(3)} if specs else None),"engine_verification":"exact identifier required" if not row.get("engine") else "provider supplied","description":description,"source":"MotorWeb UAT"}
 def fixture_identity(vehicle):
     if (vehicle.state, vehicle.plate, vehicle.vin) != ("VIC", "TEST123", ""):
         raise ValueError("Only the synthetic staging vehicle is supported")
