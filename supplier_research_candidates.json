@@ -16,11 +16,11 @@
       "part_number": "33-2919",
       "category": "air filter",
       "fitment_source": "https://www.knfilters.com/air-filters/hsv/maloo",
-      "australian_retailer": "https://www.supercheapauto.com.au/p/kn-kn-air-filter-33-2919-interchangeable-with-a1557/388322.html",
-      "price_cents": 11899,
+      "australian_retailer": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
+      "price_cents": 10199,
       "fitment_verified": false,
-      "currency": "AUD",
-      "price_source": "https://www.supercheapauto.com.au/p/kn-kn-air-filter-33-2919-interchangeable-with-a1557/388322.html",
+      "currency": "aud",
+      "price_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
       "price_checked": "2026-12-21",
       "additional_fitment_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
       "fitment_note": "2014 Maloo 6.2L listed; factory airbox required",
@@ -28,35 +28,122 @@
       "power_gain_kw": null,
       "manufacturer_fitment_confirmed": true,
       "manufacturer_fitment_scope": "2014 HSV Maloo 6.2L V8, factory airbox",
-      "availability": "unconfirmed_for_delivery_location",
-      "purchase_url": "https://www.supercheapauto.com.au/p/kn-kn-air-filter-33-2919-interchangeable-with-a1557/388322.html",
+      "availability": "in_stock",
+      "purchase_url": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
       "approval_blockers": [
-        "exact vehicle engine identifier",
-        "factory airbox confirmation",
-        "retailer stock confirmation"
-      ]
+        "Trusted vehicle identity and airbox confirmation",
+        "Supplier data and image permission"
+      ],
+      "verified_at": "2026-12-21",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_evidence": null,
+      "name": "High-flow replacement panel air filter",
+      "stock_scope": "Retailer page states in stock; delivery not independently confirmed",
+      "fitment_conditions": [
+        "Confirm LS3 identity",
+        "Confirm original compatible airbox"
+      ],
+      "installation": "Drop-in panel replacement; check seal",
+      "tuning": "No tuning requirement established by source",
+      "supporting_modifications": [],
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      }
     },
     {
       "manufacturer": "ACDelco",
       "part_number": "ACK66",
       "category": "service kit",
       "fitment_source": "https://acdelco.com.au/gm-b2cau/cms/pdf/Catalogue/%21ACDelco%20Passenger%20Filter%20Catalogue%20%28Jun%2023%29.pdf#page=5",
-      "price_cents": null,
-      "fitment_verified": false
+      "price_cents": 8199,
+      "fitment_verified": false,
+      "verified_at": "2026-12-21",
+      "currency": "aud",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_evidence": null,
+      "name": "Filter service kit",
+      "gm_part_number": "19524123",
+      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_scope": "HSV VF Maloo R8 LS3 06/2013–10/2017",
+      "price_source": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
+      "purchase_url": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
+      "availability": "special_order",
+      "fitment_conditions": [
+        "Confirm LS3 and compatible original filter housings"
+      ],
+      "installation": "Replace AC092 oil, ACA154 air and ACC24 cabin filters using service procedure",
+      "tuning": "Maintenance only; no power gain claimed",
+      "supporting_modifications": [],
+      "approval_blockers": [
+        "Special order; stock unconfirmed",
+        "Supplier data and image permission",
+        "Trusted vehicle identity"
+      ],
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "price_checked": "2026-12-21",
+      "power_gain_kw": null
     },
     {
       "manufacturer": "Pacemaker",
       "part_number": "PP5381-59",
       "category": "cat-back exhaust",
       "fitment_source": "https://pacemaker.com.au/products/hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
-      "price_cents": 269562,
-      "currency": "AUD",
+      "price_cents": 229129,
+      "currency": "aud",
       "price_checked": "2026-12-21",
-      "availability": "backorder",
+      "availability": "low_stock_call_to_confirm",
       "fitment_note": "May 2013–September 2015 LS3 Maloo ute with factory fixed exhaust tips only",
       "fitment_verified": false,
       "image_permission": "pending",
-      "power_gain_kw": null
+      "power_gain_kw": null,
+      "verified_at": "2026-12-21",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_evidence": null,
+      "name": "Twin 3-inch cat-back exhaust",
+      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_scope": "VF GEN-F Maloo LS3 ute May 2013–September 2015, fixed factory tips",
+      "price_source": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+      "purchase_url": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+      "manufacturer_rrp_cents": 269562,
+      "manufacturer_availability": "sold_out_backorder",
+      "fitment_conditions": [
+        "Confirm LS3",
+        "Confirm factory fixed tips and compatible exhaust connections"
+      ],
+      "installation": "Exhaust workshop fitment; confirm connections, clearance and road noise compliance",
+      "tuning": "Not established by source",
+      "supporting_modifications": null,
+      "approval_blockers": [
+        "Stock confirmation",
+        "Trusted vehicle configuration",
+        "Supplier data and image permission"
+      ],
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      }
     }
   ]
 }
