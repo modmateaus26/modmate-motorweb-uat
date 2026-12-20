@@ -17,8 +17,15 @@
       "category": "air filter",
       "fitment_source": "https://www.knfilters.com/air-filters/hsv/maloo",
       "australian_retailer": "https://www.supercheapauto.com.au/p/kn-kn-air-filter-33-2919-interchangeable-with-a1557/388322.html",
-      "price_cents": null,
-      "fitment_verified": false
+      "price_cents": 11899,
+      "fitment_verified": false,
+      "currency": "AUD",
+      "price_source": "https://www.supercheapauto.com.au/p/kn-kn-air-filter-33-2919-interchangeable-with-a1557/388322.html",
+      "price_checked": "2026-12-21",
+      "additional_fitment_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
+      "fitment_note": "2014 Maloo 6.2L listed; factory airbox required",
+      "image_permission": "pending",
+      "power_gain_kw": null
     },
     {
       "manufacturer": "ACDelco",
@@ -27,6 +34,20 @@
       "fitment_source": "https://acdelco.com.au/gm-b2cau/cms/pdf/Catalogue/%21ACDelco%20Passenger%20Filter%20Catalogue%20%28Jun%2023%29.pdf#page=5",
       "price_cents": null,
       "fitment_verified": false
+    },
+    {
+      "manufacturer": "Pacemaker",
+      "part_number": "PP5381-59",
+      "category": "cat-back exhaust",
+      "fitment_source": "https://pacemaker.com.au/products/hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+      "price_cents": 269562,
+      "currency": "AUD",
+      "price_checked": "2026-12-21",
+      "availability": "backorder",
+      "fitment_note": "May 2013–September 2015 LS3 Maloo ute with factory fixed exhaust tips only",
+      "fitment_verified": false,
+      "image_permission": "pending",
+      "power_gain_kw": null
     }
   ]
 }
