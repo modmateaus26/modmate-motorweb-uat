@@ -221,7 +221,7 @@ def application(env,start):
 _report_previous=application
 def application(env,start):
     route=env.get("PATH_INFO")
-    if route not in ("/report-test","/report-test/generate"):
+    if route not in ("/report-test","/report-test/generate","/vehicle-test"):
         return _report_previous(env,start)
     def page(status,body):
         start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
@@ -230,6 +230,13 @@ def application(env,start):
     account=sessions.account(token.value) if token else None
     if not account:
         return page("401 Unauthorized","<a href='/login'>Sign in first</a>")
+    if route=="/vehicle-test" and env.get("REQUEST_METHOD")=="GET":
+        try:
+            identity=resolve_motorweb_uat(vehicle_key("QLD","CB03"))
+            missing=[k for k in ("make","model","year","engine","body") if not identity.get(k)]
+            return page("200 OK","<h2>MotorWeb UAT sample lookup</h2><pre>"+html.escape(json.dumps(identity,indent=2))+"</pre><p>Missing required fields: "+html.escape(", ".join(missing) or "none")+"</p><p>No paid report generated.</p>")
+        except Exception:
+            return page("503 Service Unavailable","MotorWeb sample lookup unavailable.")
     if env.get("REQUEST_METHOD")=="GET" and route=="/report-test":
         builds=garage.list(account)
         return page("200 OK","<form method='post' action='/report-test/generate'><button>Generate synthetic subscription report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre>")
