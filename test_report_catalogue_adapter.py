@@ -1,0 +1,27 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import report_catalogue_adapter as adapter
+
+class CatalogueAdapterTests(unittest.TestCase):
+    def test_gate(self):
+        identity=dict(make="HSV",model="Maloo",year=2014,engine="LS3",body="ute",variant="R8")
+        part=dict(identity=identity,id="test",name="Fixture",manufacturer="Fixture",part_number="test",category="test",price_source="https://example.com",fitment_source="https://example.com",verified_at="2026-12-21",price_cents=100,currency="aud",fitment_verified=True,fitment_conditions=[],availability="in_stock")
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"catalogue.json"
+            with patch.object(adapter,"CATALOGUE",path):
+                self.assertEqual(adapter.report_catalogue(identity),[])
+                for status,record,expected in [
+                    ("research_only",part,0),
+                    ("approved_for_reports",dict(part,availability="backorder"),0),
+                    ("approved_for_reports",dict(part,fitment_conditions=["fixed tips"]),0),
+                    ("approved_for_reports",dict(part,fitment_verified=False),0),
+                    ("approved_for_reports",dict(part,identity=dict(identity,engine="LSA")),0),
+                    ("approved_for_reports",part,1)]:
+                    path.write_text(json.dumps(dict(status=status,parts=[record])))
+                    self.assertEqual(len(adapter.report_catalogue(identity)),expected)
+
+if __name__ == "__main__":
+    unittest.main()
