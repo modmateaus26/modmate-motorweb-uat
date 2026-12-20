@@ -23,5 +23,13 @@ class CatalogueAdapterTests(unittest.TestCase):
                     path.write_text(json.dumps(dict(status=status,parts=[record])))
                     self.assertEqual(len(adapter.report_catalogue(identity)),expected)
 
+    def test_repository_catalogue_is_fail_closed_until_approved(self):
+        identity=dict(make="HSV",model="Maloo",year=2014,engine="LS3",body="ute",variant="R8")
+        data=json.loads(adapter.CATALOGUE.read_text(encoding="utf-8"))
+        if data.get("status") != "approved_for_reports":
+            self.assertEqual(adapter.report_catalogue(identity),[])
+        else:
+            self.assertIsInstance(data.get("parts"),list)
+
 if __name__ == "__main__":
     unittest.main()
