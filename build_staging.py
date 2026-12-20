@@ -32,6 +32,9 @@ def stripe_create(**params):
     return result
 
 def fallback(env,start):
+    if env.get("PATH_INFO")=="/preview":
+        start("200 OK",[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'")])
+        return [b"""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShopTheBuild Australia</title><main style="font:18px system-ui;max-width:720px;margin:60px auto;padding:24px"><h1>ShopTheBuild Australia</h1><h2>Build your car with confidence.</h2><p>Vehicle-specific modification plans, Australian parts pricing and fitment-aware recommendations.</p><h3>Coming soon</h3><p>Choose safe power, maximum power or best value. Verified vehicle and supplier coverage is being tested.</p><p>Preview only. Reports, customer purchases and subscriptions are not available here.</p></main>"""]
     if env.get("PATH_INFO")=="/health":
         start("200 OK",[("Content-Type","application/json")])
         return [b'{"status":"running","environment":"test"}']
