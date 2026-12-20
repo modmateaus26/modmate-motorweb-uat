@@ -52,7 +52,24 @@ sessions=Sessions(path)
 garage=Garage(path)
 orders=Orders(path)
 subscriptions=Subscriptions(path)
-application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
+# Synthetic fixture only: exercises entitlement and persistence without live AI or fitment claims.
+from build_report_service import create_report
+from ai_build_advisor import advisor_input, validate_selection
+def fixture_identity(vehicle):
+    if (vehicle.state, vehicle.plate, vehicle.vin) != ("VIC", "TEST123", ""):
+        raise ValueError("Only the synthetic staging vehicle is supported")
+    return {"make":"TEST", "model":"Synthetic fixture", "year":"2020", "engine":"TEST", "body":"TEST"}
+def fixture_catalogue(identity):
+    return [{"id":"fixture-1","name":"Synthetic test part — not for purchase","price_cents":10000,"category":"test","fitment_verified":True}]
+def fixture_generator(request, parts):
+    payload=advisor_input(request,parts)
+    report=validate_selection(payload,[p["id"] for p in payload["parts"]])
+    report["sandbox_fixture"]=True
+    report["notice"]="Synthetic staging report only. No real AI, vehicle fitment or purchase recommendation."
+    return report
+def staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
+    return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=fixture_identity,verified_catalogue=fixture_catalogue,generator=fixture_generator)
+application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=staging_report,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
 
 
 def verify_test_prices():
