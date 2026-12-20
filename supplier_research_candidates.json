@@ -25,7 +25,16 @@
       "additional_fitment_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
       "fitment_note": "2014 Maloo 6.2L listed; factory airbox required",
       "image_permission": "pending",
-      "power_gain_kw": null
+      "power_gain_kw": null,
+      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_scope": "2014 HSV Maloo 6.2L V8, factory airbox",
+      "availability": "unconfirmed_for_delivery_location",
+      "purchase_url": "https://www.supercheapauto.com.au/p/kn-kn-air-filter-33-2919-interchangeable-with-a1557/388322.html",
+      "approval_blockers": [
+        "exact vehicle engine identifier",
+        "factory airbox confirmation",
+        "retailer stock confirmation"
+      ]
     },
     {
       "manufacturer": "ACDelco",
