@@ -92,6 +92,14 @@ def fixture_generator(request, parts):
     return report
 def staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
     return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=fixture_identity,verified_catalogue=fixture_catalogue,generator=fixture_generator)
+# Real catalogue path remains opt-in and is not exposed to public routes.
+def verified_staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
+    if os.environ.get("AI_BUILD_ENABLED","").lower() != "true":
+        raise RuntimeError("Verified AI reports disabled")
+    from report_catalogue_adapter import report_catalogue
+    from ai_build_engine import generate_build
+    return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=resolve_motorweb_uat,verified_catalogue=report_catalogue,generator=generate_build)
+
 application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=staging_report,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
 
 
