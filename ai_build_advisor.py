@@ -14,7 +14,7 @@ def advisor_input(request, verified_parts):
             continue
         if not p.get("id"):
             continue
-        parts.append({k:p[k] for k in ("id","name","price_cents","category","estimated_kw") if k in p})
+        parts.append({k:p[k] for k in ("id","name","price_cents","category","estimated_kw","manufacturer","part_number","price_source","purchase_url","fitment_source","verified_at") if k in p})
     return {"mode":request["mode"], "identity":request["identity"],
             "budget_cents":request["budget_cents"], "parts":parts,
             "instructions":"Select only listed part IDs. Safe power prioritises reliability; maximum power requires supporting modifications; best value prioritises benefit per dollar. Never invent fitment, prices or power gains. Flag legal, emissions, tuning and installation requirements. Do not add individual power gains as guaranteed combined gains."}
