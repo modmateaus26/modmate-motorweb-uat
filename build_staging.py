@@ -254,3 +254,31 @@ def application(env,start):
         return page("503 Service Unavailable","Report generation unavailable.")
 from staging_auth import wrap_auth
 application=wrap_auth(application,sessions,path,_TEST_ORIGIN)
+
+
+# One-shot staging-only API connectivity probe; no customer data or report access.
+def verify_openai_once():
+    if os.environ.get("AI_BUILD_PROBE") != "true":
+        return
+    key=os.environ.get("OPENAI_API_KEY")
+    model=os.environ.get("AI_BUILD_MODEL")
+    if not key or not model:
+        print("STB AI probe: missing configuration",flush=True)
+        return
+    try:
+        with closing(connect(path)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS staging_ai_probe (id INTEGER PRIMARY KEY)")
+            claimed=db.execute("INSERT INTO staging_ai_probe VALUES (1) ON CONFLICT (id) DO NOTHING RETURNING id").fetchone()
+        if not claimed:
+            return
+        payload={"model":model,"messages":[{"role":"user","content":"Reply with OK."}],"max_completion_tokens":16}
+        req=urllib.request.Request("https://api.openai.com/v1/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},method="POST")
+        with urllib.request.urlopen(req,timeout=20) as response:
+            data=json.loads(response.read(65536))
+        print("STB AI probe: "+("PASS" if data.get("choices") else "FAIL empty response"),flush=True)
+    except urllib.error.HTTPError as exc:
+        print("STB AI probe: HTTP "+str(exc.code),flush=True)
+    except Exception:
+        print("STB AI probe: FAIL connection or configuration",flush=True)
+
+verify_openai_once()
