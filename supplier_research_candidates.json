@@ -34,7 +34,26 @@
         "exact vehicle engine identifier",
         "factory airbox confirmation",
         "retailer stock confirmation"
-      ]
+      ],
+      "retailer_offers": [
+        {
+          "retailer": "VCM Performance",
+          "price_cents": 10199,
+          "currency": "AUD",
+          "availability": "listed_in_stock",
+          "source": "https://vcmperformance.com.au/collections/k-n-warehouse-clearance-sale/products/33-2919-k-n-replacement-air-filter",
+          "checked_at": "2026-12-21"
+        },
+        {
+          "retailer": "Repco",
+          "price_cents": 9520,
+          "currency": "AUD",
+          "availability": "unconfirmed",
+          "source": "https://www.repco.com.au/parts-service/filtration/air-filters/k-n-high-flow-air-filter-33-2919/p/A9326739?kwSearch=filters",
+          "checked_at": "2026-12-21"
+        }
+      ],
+      "stock_intake_source": "https://vcmperformance.com.au/collections/car-filter-care-service-kits"
     },
     {
       "manufacturer": "ACDelco",
