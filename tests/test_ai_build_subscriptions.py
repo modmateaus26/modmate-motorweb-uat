@@ -43,3 +43,23 @@ class SubscriptionStoreTests(unittest.TestCase):
         self.s.cancel("sub1",True)
         self.assertFalse(self.s.renew("sub1",200))
         self.assertFalse(self.s.allows("sub1","alice",self.v,1))
+
+    def test_active_lookup_is_vehicle_and_account_scoped(self):
+        self.s.renew("sub1",100)
+        self.assertEqual(self.s.find_active("alice",self.v,99),"sub1")
+        for account,vehicle in [
+            ("bob",self.v),
+            ("alice",vehicle_key("NSW","ABC123")),
+            ("alice",vehicle_key("VIC","XYZ123")),
+        ]:
+            with self.subTest(account=account,vehicle=vehicle):
+                self.assertIsNone(self.s.find_active(account,vehicle,99))
+        self.assertIsNone(self.s.find_active("alice",self.v,100))
+
+    def test_active_lookup_requires_bound_vin(self):
+        bound=vehicle_key("VIC","VIN123","6G1EK42F06L123456")
+        self.s.bind("sub_vin","alice",bound)
+        self.s.renew("sub_vin",100)
+        self.assertEqual(self.s.find_active("alice",bound,99),"sub_vin")
+        self.assertIsNone(self.s.find_active("alice",vehicle_key("VIC","VIN123"),99))
+        self.assertIsNone(self.s.find_active("alice",vehicle_key("VIC","VIN123","6G1EK42F06L123457"),99))
