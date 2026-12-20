@@ -200,5 +200,30 @@ def application(env,start):
         return page("200 OK","<a rel='noreferrer' href='"+html.escape(url,quote=True)+"'>Continue to Stripe test checkout</a>")
     except Exception:
         return page("400 Bad Request","Unable to start account checkout.")
+# Authenticated browser smoke test for the synthetic report and garage.
+_report_previous=application
+def application(env,start):
+    route=env.get("PATH_INFO")
+    if route not in ("/report-test","/report-test/generate"):
+        return _report_previous(env,start)
+    def page(status,body):
+        start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
+        return [("<h1>ShopTheBuild report test</h1><p>Synthetic test data only. No real charges.</p>"+body).encode()]
+    token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
+    account=sessions.account(token.value) if token else None
+    if not account:
+        return page("401 Unauthorized","<a href='/login'>Sign in first</a>")
+    if env.get("REQUEST_METHOD")=="GET" and route=="/report-test":
+        builds=garage.list(account)
+        return page("200 OK","<form method='post' action='/report-test/generate'><button>Generate synthetic subscription report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre>")
+    if route!="/report-test/generate" or env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")):
+        return page("403 Forbidden","Invalid request")
+    try:
+        result=staging_report(account=account,vehicle=vehicle_key("VIC","TEST123"),mode="best_value",budget_cents=20000)
+        return page("200 OK","<p>Report generated and saved.</p><pre>"+html.escape(json.dumps(result,indent=2))+"</pre><a href='/report-test'>View My Garage</a>")
+    except PermissionError:
+        return page("403 Forbidden","Active test subscription for VIC TEST123 required.")
+    except Exception:
+        return page("503 Service Unavailable","Report generation unavailable.")
 from staging_auth import wrap_auth
 application=wrap_auth(application,sessions,path,_TEST_ORIGIN)
