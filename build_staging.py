@@ -265,7 +265,10 @@ def application(env,start):
             return page("503 Service Unavailable","MotorWeb sample lookup unavailable.")
     if env.get("REQUEST_METHOD")=="GET" and route=="/report-test":
         builds=garage.list(account)
-        return page("200 OK","<form method='post' action='/report-test/generate'><label>Pilot vehicle <select name='plate'><option>PILOTGT</option><option>PILOTGTS</option></select></label><label>Single-build order ID (optional if one unused payment matches this vehicle) <input name='order_id'></label><button>Generate genuine AI report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre>")
+        with closing(connect(path)) as db:
+            rows=db.execute("SELECT id,state,plate,offer,payment_id IS NOT NULL,consumed FROM build_orders WHERE account=? ORDER BY id",(account,)).fetchall()
+        order_summary=[dict(order_id=x[0],state=x[1],plate=x[2],offer=x[3],verified=bool(x[4]),used=bool(x[5])) for x in rows]
+        return page("200 OK","<form method='post' action='/report-test/generate'><label>Pilot vehicle <select name='plate'><option>PILOTGT</option><option>PILOTGTS</option></select></label><label>Single-build order ID (optional if one unused payment matches this vehicle) <input name='order_id'></label><button>Generate genuine AI report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre><h2>My test orders</h2><pre>"+html.escape(json.dumps(order_summary,indent=2))+"</pre>")
     if route!="/report-test/generate" or env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")):
         return page("403 Forbidden","Invalid request")
     try:
