@@ -100,7 +100,7 @@ def verified_staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
     from ai_build_engine import generate_build
     return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=resolve_motorweb_uat,verified_catalogue=report_catalogue,generator=generate_build)
 
-application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=staging_report,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
+application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=verified_staging_report,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
 
 
 def verify_test_prices():
@@ -307,3 +307,29 @@ def verify_report_gates():
 
 verify_report_gates()
 
+
+# Bounded, staging-only real AI pilot; no customer data or entitlement bypass.
+def verify_real_pilot_once():
+    if os.environ.get("AI_BUILD_ENABLED","").lower() != "true":
+        return
+    from ai_build_policy import build_request
+    from report_catalogue_adapter import report_catalogue
+    from ai_build_engine import generate_build
+    for variant in ("GT","GTS"):
+        try:
+            with closing(connect(path)) as db, db:
+                db.execute("CREATE TABLE IF NOT EXISTS staging_real_pilot (variant TEXT PRIMARY KEY)")
+                claimed=db.execute("INSERT INTO staging_real_pilot VALUES (?) ON CONFLICT DO NOTHING RETURNING variant",(variant,)).fetchone()
+            if not claimed:
+                continue
+            identity={"make":"Toyota","model":"86","year":2015,"engine":"FA20D","body":"coupe","variant":variant}
+            request=build_request("best_value",vehicle_key("VIC","TEST123"),identity,20000)
+            parts=report_catalogue(identity)
+            if not parts:
+                raise ValueError("No verified parts")
+            report=generate_build(request,parts)
+            print("STB real AI pilot "+variant+": "+("PASS" if report.get("parts") else "FAIL empty selection"),flush=True)
+        except Exception as exc:
+            print("STB real AI pilot "+variant+": FAIL "+type(exc).__name__,flush=True)
+
+verify_real_pilot_once()
