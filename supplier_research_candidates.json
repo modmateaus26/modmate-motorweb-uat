@@ -1,0 +1,32 @@
+{
+  "status": "research_only_not_for_recommendations",
+  "vehicle": {
+    "make": "HOLDEN SPECIAL VEHICLES",
+    "model": "MALOO",
+    "year": 2014,
+    "variant": "R8",
+    "body": "UTE / PICKUP",
+    "factory_engine": "LS3",
+    "engine_source": "https://www.ralphdsilvahsv.com.au/ssl/CMS/files_cms/3605_HSV_GEN_F_Maloo.pdf#page=6",
+    "note": "Factory specification only; individual vehicle modifications and 325/340 kW configuration not confirmed."
+  },
+  "candidates": [
+    {
+      "manufacturer": "K&N",
+      "part_number": "33-2919",
+      "category": "air filter",
+      "fitment_source": "https://www.knfilters.com/air-filters/hsv/maloo",
+      "australian_retailer": "https://www.supercheapauto.com.au/p/kn-kn-air-filter-33-2919-interchangeable-with-a1557/388322.html",
+      "price_cents": null,
+      "fitment_verified": false
+    },
+    {
+      "manufacturer": "ACDelco",
+      "part_number": "ACK66",
+      "category": "service kit",
+      "fitment_source": "https://acdelco.com.au/gm-b2cau/cms/pdf/Catalogue/%21ACDelco%20Passenger%20Filter%20Catalogue%20%28Jun%2023%29.pdf#page=5",
+      "price_cents": null,
+      "fitment_verified": false
+    }
+  ]
+}
