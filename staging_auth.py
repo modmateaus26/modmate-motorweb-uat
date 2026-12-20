@@ -55,7 +55,7 @@ def wrap_auth(app,sessions,path,origin):
             if claims.get("email_verified") is not True: raise ValueError()
             if "__Host-stb_session" in cookies: sessions.revoke(cookies["__Host-stb_session"].value)
             session=sessions.issue(issuer+claims["sub"])
-            return reply(start,"303 See Other","Signed in",[("Location","/"),("Set-Cookie",sessions.cookie(session)),("Set-Cookie",cookie("__Host-stb_oidc","",0))])
+            return reply(start,"303 See Other","Signed in",[("Location","/account-test"),("Set-Cookie",sessions.cookie(session)),("Set-Cookie",cookie("__Host-stb_oidc","",0))])
         except Exception:
             return reply(start,"400 Bad Request","Sign-in could not be completed. Verify your email and try again.")
     return application
