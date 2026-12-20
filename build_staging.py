@@ -55,6 +55,23 @@ subscriptions=Subscriptions(path)
 # Synthetic fixture only: exercises entitlement and persistence without live AI or fitment claims.
 from build_report_service import create_report
 from ai_build_advisor import advisor_input, validate_selection
+# UAT lookup adapter. Do not infer missing engine or exact variant.
+def resolve_motorweb_uat(vehicle):
+    from app import TEST_VEHICLES
+    expected=TEST_VEHICLES.get((vehicle.state,vehicle.plate))
+    if not expected or (vehicle.vin and vehicle.vin!=expected):
+        raise ValueError("MotorWeb UAT sample vehicle required")
+    query=urllib.parse.urlencode({"plate":vehicle.plate,"jurisdiction":vehicle.state})
+    url="https://modmate-motorweb-uat.onrender.com/api/motorweb/lookup?"+query
+    with urllib.request.urlopen(url,timeout=20) as response:
+        raw=response.read(262145)
+    if len(raw)>262144:
+        raise ValueError("Oversized lookup response")
+    rows=json.loads(raw).get("vehicles",[])
+    if len(rows)!=1 or not isinstance(rows[0],dict):
+        raise ValueError("Unambiguous vehicle required")
+    row=rows[0]
+    return {"make":row.get("make"),"model":row.get("model"),"year":row.get("year"),"variant":row.get("variant"),"body":row.get("body-style"),"engine":row.get("engine"),"description":row.get("vehicle-description"),"source":"MotorWeb UAT"}
 def fixture_identity(vehicle):
     if (vehicle.state, vehicle.plate, vehicle.vin) != ("VIC", "TEST123", ""):
         raise ValueError("Only the synthetic staging vehicle is supported")
