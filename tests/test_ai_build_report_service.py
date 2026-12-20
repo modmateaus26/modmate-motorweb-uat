@@ -64,3 +64,21 @@ class ReportServiceTests(unittest.TestCase):
         self.subs.renew("sub_test",4102444800)
         create_report(**dict(self.args,order_id=None))
         self.assertEqual(len(self.garage.list("alice")),1)
+
+    def test_missing_exact_engine_preserves_paid_build(self):
+        self.orders.mark_paid(self.order,"pi_test",110,"aud")
+        identity=dict(make="Holden",model="Commodore",year=2015,engine=None,body="sedan")
+        with self.assertRaises(ValueError):
+            create_report(**dict(self.args,resolve_vehicle=Mock(return_value=identity)))
+        self.args["verified_catalogue"].assert_not_called()
+        self.generator.assert_not_called()
+        self.assertEqual(self.garage.list("alice"),[])
+        create_report(**self.args)
+
+    def test_automatic_subscription_cannot_generate_for_other_rego(self):
+        self.subs.bind("sub_test","alice",self.v)
+        self.subs.renew("sub_test",4102444800)
+        with self.assertRaises(PermissionError):
+            create_report(**dict(self.args,order_id=None,vehicle=vehicle_key("VIC","XYZ123")))
+        self.generator.assert_not_called()
+        self.args["resolve_vehicle"].assert_not_called()
