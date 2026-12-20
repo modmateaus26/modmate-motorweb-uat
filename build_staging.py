@@ -92,13 +92,18 @@ def fixture_generator(request, parts):
     return report
 def staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
     return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=fixture_identity,verified_catalogue=fixture_catalogue,generator=fixture_generator)
-# Real catalogue path remains opt-in and is not exposed to public routes.
+# Explicit staging-only vehicle identities, never represented as MotorWeb results.
+def resolve_pilot_vehicle(vehicle):
+    if vehicle.state=="VIC" and not vehicle.vin and vehicle.plate in ("PILOTGT","PILOTGTS"):
+        return {"make":"Toyota","model":"86","year":2015,"engine":"FA20D","body":"coupe","variant":"GT" if vehicle.plate=="PILOTGT" else "GTS","source":"staging pilot fixture"}
+    return resolve_motorweb_uat(vehicle)
+# Real catalogue path remains opt-in.
 def verified_staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
     if os.environ.get("AI_BUILD_ENABLED","").lower() != "true":
         raise RuntimeError("Verified AI reports disabled")
     from report_catalogue_adapter import report_catalogue
     from ai_build_engine import generate_build
-    return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=resolve_motorweb_uat,verified_catalogue=report_catalogue,generator=generate_build)
+    return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=resolve_pilot_vehicle,verified_catalogue=report_catalogue,generator=generate_build)
 
 application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=verified_staging_report,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
 
@@ -220,7 +225,7 @@ def application(env,start):
             result=reconcile(path=path,account=account,order_id=q["order_id"][0],session_id=q["session_id"][0],orders=orders,subscriptions=subscriptions)
             return page("200 OK","Payment verified for this account: "+html.escape(result["offer"]))
         if env.get("REQUEST_METHOD")=="GET":
-            return page("200 OK","<form method='post' action='/account-test/checkout'><label>Test registration <input name='plate' value='TEST123' required></label><label>State <select name='state'><option>VIC</option><option>NSW</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label><button name='offer' value='single'>Test $1.10</button><button name='offer' value='monthly'>Test $5/month</button></form>")
+            return page("200 OK","<form method='post' action='/account-test/checkout'><label>Test registration <input name='plate' value='PILOTGT' required></label><label>State <select name='state'><option>VIC</option><option>NSW</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label><button name='offer' value='single'>Test $1.10</button><button name='offer' value='monthly'>Test $5/month</button></form>")
         if env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")): return page("403 Forbidden","Invalid request")
         n=int(env.get("CONTENT_LENGTH") or 0)
         if not 0<n<=1024: raise ValueError()
@@ -239,7 +244,7 @@ def application(env,start):
         return _report_previous(env,start)
     def page(status,body):
         start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
-        return [("<h1>ShopTheBuild report test</h1><p>Synthetic test data only. No real charges.</p>"+body).encode()]
+        return [("<h1>ShopTheBuild report test</h1><p>Staging pilot vehicle identities only. Genuine AI reports. No real charges.</p>"+body).encode()]
     token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
     account=sessions.account(token.value) if token else None
     if not account:
@@ -253,14 +258,19 @@ def application(env,start):
             return page("503 Service Unavailable","MotorWeb sample lookup unavailable.")
     if env.get("REQUEST_METHOD")=="GET" and route=="/report-test":
         builds=garage.list(account)
-        return page("200 OK","<form method='post' action='/report-test/generate'><button>Generate synthetic subscription report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre>")
+        return page("200 OK","<form method='post' action='/report-test/generate'><label>Pilot vehicle <select name='plate'><option>PILOTGT</option><option>PILOTGTS</option></select></label><label>Single-build order ID (leave blank for subscription) <input name='order_id'></label><button>Generate genuine AI report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre>")
     if route!="/report-test/generate" or env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")):
         return page("403 Forbidden","Invalid request")
     try:
-        result=staging_report(account=account,vehicle=vehicle_key("VIC","TEST123"),mode="best_value",budget_cents=20000)
+        n=int(env.get("CONTENT_LENGTH") or 0)
+        if not 0<n<=4096: raise ValueError("Invalid form")
+        q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
+        plate=q["plate"][0]
+        if plate not in ("PILOTGT","PILOTGTS"): raise ValueError("Invalid pilot")
+        result=verified_staging_report(account=account,vehicle=vehicle_key("VIC",plate),mode="best_value",budget_cents=20000,order_id=q.get("order_id",[None])[0])
         return page("200 OK","<p>Report generated and saved.</p><pre>"+html.escape(json.dumps(result,indent=2))+"</pre><a href='/report-test'>View My Garage</a>")
     except PermissionError:
-        return page("403 Forbidden","Active test subscription for VIC TEST123 required.")
+        return page("403 Forbidden","Verified test payment or active subscription for the selected pilot required.")
     except Exception:
         return page("503 Service Unavailable","Report generation unavailable.")
 from staging_auth import wrap_auth
