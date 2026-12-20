@@ -208,7 +208,9 @@ from ai_build_policy import vehicle_key
 from build_checkout_service import start_checkout
 _previous=application
 def application(env,start):
-    if env.get("PATH_INFO") not in ("/account-test","/account-test/checkout","/account-test/verify"):
+    if env.get("PATH_INFO")=="/" and urllib.parse.parse_qs(env.get("QUERY_STRING","")).get("checkout")==["success"]:
+        env=dict(env,PATH_INFO="/account-test/return")
+    if env.get("PATH_INFO") not in ("/account-test","/account-test/checkout","/account-test/verify","/account-test/return"):
         return _previous(env,start)
     def page(status,body):
         start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
@@ -217,13 +219,18 @@ def application(env,start):
         token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
         account=sessions.account(token.value) if token else None
         if not account: return page("401 Unauthorized","<a href='/login'>Sign in first</a>")
+        if env.get("PATH_INFO")=="/account-test/return" and env.get("REQUEST_METHOD")=="GET":
+            q=urllib.parse.parse_qs(env.get("QUERY_STRING",""))
+            order=html.escape(q["order_id"][0],quote=True)
+            session=html.escape(q["session_id"][0],quote=True)
+            return page("200 OK","<form method=\'post\' action=\'/account-test/verify\'><input type=\'hidden\' name=\'order_id\' value=\'"+order+"\'><input type=\'hidden\' name=\'session_id\' value=\'"+session+"\'><button>Verify test payment</button></form>")
         if env.get("PATH_INFO")=="/account-test/verify":
             if env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")): return page("403 Forbidden","Invalid request")
             n=int(env.get("CONTENT_LENGTH") or 0)
             if not 0<n<=4096: raise ValueError()
             q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
             result=reconcile(path=path,account=account,order_id=q["order_id"][0],session_id=q["session_id"][0],orders=orders,subscriptions=subscriptions)
-            return page("200 OK","Payment verified for this account: "+html.escape(result["offer"]))
+            return page("200 OK","Payment verified for this account: "+html.escape(result["offer"])+"<p>Order ID: "+html.escape(q["order_id"][0])+"</p><a href=\'/report-test\'>Generate AI report</a>")
         if env.get("REQUEST_METHOD")=="GET":
             return page("200 OK","<form method='post' action='/account-test/checkout'><label>Test registration <input name='plate' value='PILOTGT' required></label><label>State <select name='state'><option>VIC</option><option>NSW</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label><button name='offer' value='single'>Test $1.10</button><button name='offer' value='monthly'>Test $5/month</button></form>")
         if env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")): return page("403 Forbidden","Invalid request")
