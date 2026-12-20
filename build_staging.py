@@ -243,6 +243,18 @@ def application(env,start):
         return page("200 OK","<a rel='noreferrer' href='"+html.escape(url,quote=True)+"'>Continue to Stripe test checkout</a>")
     except Exception:
         return page("400 Bad Request","Unable to start account checkout.")
+def render_report(report, plate):
+    esc=lambda v: html.escape(str(v),quote=True)
+    if report.get("sandbox_fixture"):
+        return "<article><h3>Legacy synthetic test — "+esc(plate)+"</h3><p>Not a purchase recommendation.</p></article>"
+    heading={"PILOTGT":"2015 Toyota 86 GT","PILOTGTS":"2015 Toyota 86 GTS"}.get(plate,plate)
+    cards=[]
+    for part in report.get("parts",[]):
+        url=str(part.get("price_source",""))
+        link="<a href='"+esc(url)+"' rel='noreferrer'>Supplier listing</a>" if urllib.parse.urlparse(url).scheme=="https" else ""
+        cards.append("<li><strong>"+esc(part.get("name",""))+"</strong><p>Part "+esc(part.get("part_number",""))+" · A$"+format(part["price_cents"]/100,".2f")+"</p>"+link+"</li>")
+    return "<article><h3>"+esc(heading)+"</h3><p>Verified catalogue recommendations</p><ul>"+"".join(cards)+"</ul><strong>Parts total: A$"+format(report.get("parts_total_cents",0)/100,".2f")+"</strong><p>"+esc(report.get("notice",""))+"</p></article>"
+
 # Authenticated browser smoke test for the synthetic report and garage.
 _report_previous=application
 def application(env,start):
@@ -250,8 +262,8 @@ def application(env,start):
     if route not in ("/report-test","/report-test/generate","/vehicle-test"):
         return _report_previous(env,start)
     def page(status,body):
-        start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; form-action 'self'; frame-ancestors 'none'")])
-        return [("<h1>ShopTheBuild report test</h1><p>Staging pilot vehicle identities only. Genuine AI reports. No real charges.</p>"+body).encode()]
+        start(status,[("Content-Type","text/html; charset=utf-8"),("Cache-Control","no-store"),("Referrer-Policy","same-origin"),("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")])
+        return [("<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:16px system-ui;background:#f3f5f7;color:#17212c;max-width:900px;margin:40px auto;padding:20px}article,form{background:white;border:1px solid #d9e0e7;border-radius:12px;padding:20px;margin:16px 0}button{background:#17212c;color:white;padding:12px;border:0;border-radius:6px}input,select{padding:8px;margin:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#145da0}</style><h1>ShopTheBuild report test</h1><p>Staging pilot vehicle identities only. Genuine AI reports. No real charges.</p>"+body).encode()]
     token=SimpleCookie(env.get("HTTP_COOKIE","")).get("__Host-stb_session")
     account=sessions.account(token.value) if token else None
     if not account:
@@ -268,7 +280,7 @@ def application(env,start):
         with closing(connect(path)) as db:
             rows=db.execute("SELECT id,state,plate,offer,payment_id IS NOT NULL,consumed FROM build_orders WHERE account=? ORDER BY id",(account,)).fetchall()
         order_summary=[dict(order_id=x[0],state=x[1],plate=x[2],offer=x[3],verified=bool(x[4]),used=bool(x[5])) for x in rows]
-        return page("200 OK","<form method='post' action='/report-test/generate'><label>Pilot vehicle <select name='plate'><option>PILOTGT</option><option>PILOTGTS</option></select></label><label>Single-build order ID (optional if one unused payment matches this vehicle) <input name='order_id'></label><button>Generate genuine AI report</button></form><h2>My Garage</h2><pre>"+html.escape(json.dumps(builds,indent=2))+"</pre><h2>My test orders</h2><pre>"+html.escape(json.dumps(order_summary,indent=2))+"</pre>")
+        return page("200 OK","<form method='post' action='/report-test/generate'><label>Pilot vehicle <select name='plate'><option>PILOTGT</option><option>PILOTGTS</option></select></label><label>Single-build order ID (optional if one unused payment matches this vehicle) <input name='order_id'></label><button>Generate genuine AI report</button></form><h2>My Garage</h2><pre>"+"</pre>"+"".join(render_report(b["report"],b["plate"]) for b in builds)+"<pre>"+"</pre><h2>My test orders</h2><pre>"+html.escape(json.dumps(order_summary,indent=2))+"</pre>")
     if route!="/report-test/generate" or env.get("REQUEST_METHOD")!="POST" or not (env.get("HTTP_ORIGIN")==_TEST_ORIGIN or (env.get("HTTP_ORIGIN") in (None,"null") and env.get("HTTP_SEC_FETCH_SITE")=="same-origin")):
         return page("403 Forbidden","Invalid request")
     try:
@@ -284,7 +296,7 @@ def application(env,start):
             if len(paid)==1:
                 order_id=paid[0][0]
         result=verified_staging_report(account=account,vehicle=vehicle_key("VIC",plate),mode="best_value",budget_cents=20000,order_id=order_id or None)
-        return page("200 OK","<p>Report generated and saved.</p><pre>"+html.escape(json.dumps(result,indent=2))+"</pre><a href='/report-test'>View My Garage</a>")
+        return page("200 OK","<p>Report generated and saved.</p><pre>"+"</pre>"+render_report(result["report"],plate)+"<pre>"+"</pre><a href='/report-test'>View My Garage</a>")
     except PermissionError:
         return page("403 Forbidden","Verified test payment or active subscription for the selected pilot required.")
     except Exception:
