@@ -1,6 +1,35 @@
 # Supplier release review — 2026-12-22 (Australia)
 
-**Research only.** No live reports or deployment have been enabled. Public search results can be cached, and advertised stock is not a warehouse reservation. The supplier catalogue has 13 candidate SKUs/packages. No supplier licence or actual individual vehicle configuration has been confirmed.
+**Research only.** No live reports or deployment have been enabled. Public search results can be cached, and advertised stock is not a warehouse reservation. The supplier catalogue has 16 candidate SKUs/packages. No supplier licence or actual individual vehicle configuration has been confirmed.
+
+**No supplier contact is authorised for this audit.** The historical enquiry below is retained only as an internal draft; it must not be sent.
+
+## Evidence audit
+
+All 16 records have a target vehicle configuration, manufacturer evidence classification, Australian offer source and snapshot freshness, and a separate data/image permission record. The target is factory-specification 2014 VF Gen-F Maloo R8 LS3 ute, not confirmed MotorWeb vehicle hardware. Standard 325 kW and SV Enhanced 340 kW intake configurations are both unresolved for the actual vehicle. `manufacturer_fitment_confirmed` denotes an exact catalogue variant match only, not installation approval. ACDelco ACK66 is the exact variant catalogue match; all other records retain narrower, historical, or conditional fitment evidence without that flag.
+
+| Candidate | Advertised AUD (unconfirmed) | Stock / scope | Outstanding fitment |
+|---|---:|---|---|
+| K&N 33-2919 | $101.99 | $101.99 clearance, $119.99 reference; advertised in stock and pickup, not checked live. | Factory airbox and matching filter reference; 340 kW bi-modal intake not assumed. |
+| ACDelco ACK66 | $81.99 | $81.99, Special Order; kit contains AC092, ACA154 and ACC24. | Compatible original oil, intake and cabin filter housings; SV Enhanced intake to verify. |
+| Pacemaker PP5381-59 | $2291.29 | $2,291.29, low stock — confirm; manufacturer $2,695.62 RRP sold out/backorder; prior direct snapshot showed another price/unavailable. | Actual fixed tips, compatible connections and bi-modal mufflers; workshop compliance. |
+| Denso IT16TT | $118.00 | $118 set of eight, adds to cart; no warehouse quantity or physical stock confirmation. | Factory LS3 spark plug specification, not LSA; quantity eight. |
+| Bendix DB1937 ULT+ | $166.35 | $166.35 one axle disc-pad set; check availability before purchasing. | Red calipers, actual front/rear fitment; separate set required per axle. |
+| Bendix BR9609 | $195.22 | $195.22 each sold out; historical price, not an offer for available stock. | Original red caliper/front geometry; lifecycle discontinued. |
+| Bendix BR9610 | $196.90 | $196.90 each sold out; historical price, not an offer for available stock. | Original red caliper/rear geometry; verify lifecycle and exact handbrake. |
+| DBA DBA42066OESL | $476.00 | $476 selected left; advertised in stock; right selected stock/price not established at V-Sport. | Red caliper; front 367 x 32 mm, 54 mm height; compatible LH/RH matched pair. |
+| DBA DBA42065S | $719.95 | $719.95 pair; product says unavailable, newer collection says 2 in stock. Prior record $647.96; conflicted physical availability. | Red caliper; rear 367 x 28 mm, 51.7 mm height, 190 mm handbrake; suffix and variant confirmation. |
+| Harrop Stage 1 Pack - LS3 | $2349.00 | $2,349 and In stock, enquiry only; fitted estimate depends on vehicle and labour. | Exact 325/340 intake, fascia clearance, actual engine and Harrop assessment; 350 kW estimate uses 304 kW standard baseline. |
+| Harrop Stage 5 Pack - LS3 | $26334.00 | $26,334 and In stock, enquiry only; fitted price subject to configuration and additional work. | Actual LS3, exhaust/bi-modal and drivetrain, fuelling, cooling and workshop suitability. |
+| Harrop FDFI2300 KIT | $15500.00 | $15,500 supply only, built to order, fitted quote varies. | Actual LS3, cooling, fuel, clearance, belt/ancillary and tune requirements. |
+| Whiteline BHF62XZ / W53150 | $631.00 | $631 kit, advertised in stock; $1,341 installed estimate includes alignment and consumables. | Actual front mounts, sway links and suspension geometry/clearance. |
+| DBA DBA42066OESR | $587.00 | $587 each public price, $498.95 club; special order. No warehouse stock confirmed. | Red caliper, front 367 x 32 mm, 54 mm height; paired left variant and side confirmed. |
+| DBA DBA42065 | $329.00 | $329 each, Special Order; two required, $658 items only if unchanged. | Red caliper, 367 x 28 mm, 51.7 mm height and 190 mm handbrake. |
+| Whiteline W53150 | $103.00 | $103 kit, advertised in stock; $718 fitted estimate including alignment and consumables. | Front lower control arm actual geometry/mounts and standard alignment. |
+
+- No record has independently verified live stock, confirmed final delivered price, written manufacturer or retailer data rights, or written image rights. The public terms are recorded individually; public visibility is not a release licence. `image_url` remains null. Reference pages/images are internal research provenance only.
+- DBA 2020 chart is an indexed extract; direct PDF retrieval was unavailable. Do not extrapolate an exact SKU from the base number, or a T3 suffix from the HD listing. The right rotor and plain rear are research alternatives only, not matched axle-set approvals.
+- Review date is not the seller snapshot timestamp; historical and conflicting offers are explicitly identified. No current price or stock guarantee is implied.
 
 ## Approval queue
 
@@ -13,13 +42,13 @@
 | 2 | Pacemaker PP5381-59 | Confirm what fixed factory tips means relative to the standard bi-modal mufflers; exact system interfaces, current quote and ETA; obtain any measured gains and image rights. | https://pacemaker.com.au/pages/contact |
 | 2 | Denso IT16TT | Confirm stock, quantity of eight, factory LS3 plug specification, latest catalogue and asset rights. | https://www.denso.com.au/contact |
 | 2 | Bendix DB1937 ULT+, BR9609/BR9610 | Confirm front/rear red-caliper fitment and current lifecycle or supersession; BR9609 ULT discontinued, BR9610 retailer sold out. Ask for written content and data permission. | https://www.bendix.com.au/contact ; https://www.bendix.com.au/terms-and-conditions |
-| 2 | DBA DBA42066OESL / DBA42065S | Confirm exact suffix, corresponding right front rotor and full axle-set pricing and stock; verify rear handbrake variant; request licensed data. Do not share VIN or registration without owner consent. | https://dba.com.au/contact/ |
+| 2 | DBA DBA42066OESL / DBA42066OESR / DBA42065S / DBA42065 | Confirm exact suffix, corresponding right front rotor and full axle-set pricing and stock; verify rear handbrake variant; request licensed data. Do not share VIN or registration without owner consent. | https://dba.com.au/contact/ |
 
 Bendix's announced catalogue distribution arrangement with PARts (https://partsdb.com.au/news-media/press/bendix-chooses-parts-product-management-solution-fitment/) suggests a scalable route: ask PARts (https://partsdb.com.au/parts-contact/) about authorised AU publisher access, coverage, commercial terms and refresh frequency. No contract, credentials or signup requested.
 
 K&N's international portal terms require specific authorization for reuse of content. Bendix's website terms require prior written permission for reproduction/display unless an exception applies. Product-page and image-reference URLs are references only, not a license. Keep public image_url null until written permission for the precise asset and our channel is documented.
 
-## Ready-to-send supplier enquiry (NOT SENT)
+## Historical supplier enquiry draft (NOT SENT; DO NOT SEND)
 
 Subject: ShopTheBuild Australia — fitment data and catalogue partnership
 
