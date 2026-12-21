@@ -285,14 +285,18 @@
       "quantity_for_axle": 2,
       "price_cents": 19522,
       "axle_pair_price_cents": 39044,
-      "availability": "out_of_stock",
-      "stock_scope": "Retailer lists this exact SKU as sold out; listed price is reference only.",
+      "availability": "discontinued",
+      "stock_scope": "Historical retailer price; sold out and manufacturer marks BR9609 ULT discontinued. Do not recommend or treat as available.",
       "installation": "Workshop fitment; verify front rotor and caliper specification. Renew rotors in axle pairs.",
       "approval_blockers": [
         "Individual brake configuration unverified",
         "Supplier data and image permission",
-        "Retailer sold out"
-      ]
+        "Retailer sold out",
+        "Manufacturer discontinued this SKU; historical reference only"
+      ],
+      "manufacturer_availability": "discontinued",
+      "lifecycle_source": "https://www.bendix.com.au/products/br9609-ult",
+      "lifecycle_checked": "2026-12-21"
     },
     {
       "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
@@ -341,6 +345,107 @@
         "Supplier data and image permission",
         "Retailer sold out"
       ]
+    },
+    {
+      "manufacturer": "DBA",
+      "category": "brake rotor",
+      "fitment_source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": false,
+      "base_application_confirmed": true,
+      "verified_at": "2026-12-21",
+      "price_checked": "2026-12-21",
+      "currency": "aud",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "installation": "Workshop fitment; replace axle pairs with correct matched specifications.",
+      "tuning": "No ECU tuning or engine power gain claimed.",
+      "supporting_modifications": [],
+      "approval_blockers": [
+        "Exact suffix manufacturer confirmation",
+        "Individual brake configuration and full axle availability unverified",
+        "Supplier data and image permission"
+      ],
+      "part_number": "DBA42066OESL",
+      "base_part_number": "42066",
+      "name": "OE slotted left front brake rotor (single)",
+      "manufacturer_fitment_scope": "DBA chart associates base 42066 with VF Maloo R8 red-caliper front applications; seller identifies left OESL suffix, not independently confirmed against manufacturer's current part finder.",
+      "fitment_conditions": [
+        "Factory HSV red caliper, 367 x 32 mm rotor; no AP yellow caliper or modified conversion.",
+        "Verify left and right matched rotor suffixes before ordering."
+      ],
+      "axle_applications": [
+        "front"
+      ],
+      "sell_unit": "single_left_rotor",
+      "quantity_for_axle": 2,
+      "availability": "left_listed_in_stock_pair_unconfirmed",
+      "stock_scope": "V-Sport lists selected left rotor in stock; right side stock and price unverified. Do not double the left price to infer pair cost.",
+      "price_cents": 47600,
+      "price_source": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
+      "purchase_url": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
+      "additional_fitment_source": "https://dba.com.au/product/front-4000-series-hd-brake-rotor-dba42066oesr/"
+    },
+    {
+      "manufacturer": "DBA",
+      "category": "brake rotor",
+      "fitment_source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": false,
+      "base_application_confirmed": true,
+      "verified_at": "2026-12-21",
+      "price_checked": "2026-12-21",
+      "currency": "aud",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "installation": "Workshop fitment; replace axle pairs with correct matched specifications.",
+      "tuning": "No ECU tuning or engine power gain claimed.",
+      "supporting_modifications": [],
+      "approval_blockers": [
+        "Exact suffix manufacturer confirmation",
+        "Individual brake configuration and full axle availability unverified",
+        "Supplier data and image permission"
+      ],
+      "part_number": "DBA42065S",
+      "base_part_number": "42065",
+      "name": "4000 Series T3 slotted rear brake rotor pair",
+      "manufacturer_fitment_scope": "DBA chart associates base 42065 with VF Maloo R8 red-caliper rear, with 190 mm handbrake; exact S suffix listed by retailer, not independently confirmed against manufacturer current part finder.",
+      "fitment_conditions": [
+        "Factory HSV red caliper, 367 x 28 mm rear rotor and 190 mm handbrake; exclude AP yellow and altered brakes.",
+        "Confirm exact suffix and brake dimensions."
+      ],
+      "axle_applications": [
+        "rear"
+      ],
+      "sell_unit": "axle_pair",
+      "quantity_for_axle": 1,
+      "availability": "out_of_stock",
+      "stock_scope": "Pro Speed Racing displays Unavailable; price reference only.",
+      "price_cents": 64796,
+      "price_source": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
+      "purchase_url": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s"
     }
   ]
 }
