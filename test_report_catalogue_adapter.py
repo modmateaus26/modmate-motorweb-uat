@@ -31,5 +31,13 @@ class CatalogueAdapterTests(unittest.TestCase):
         else:
             self.assertIsInstance(data.get("parts"),list)
 
+    def test_pilot_catalogue_exact_variant_and_engine(self):
+        identity=dict(make="Toyota",model="86",year=2015,engine="FA20D",body="coupe",variant="GT")
+        data=json.loads(adapter.CATALOGUE.read_text(encoding="utf-8"))
+        if data.get("status") != "approved_for_reports":
+            self.skipTest("Pilot catalogue not approved")
+        for field,value in (("engine","FA24"),("year",2016),("variant","Unknown"),("body","ute")):
+            self.assertEqual(adapter.report_catalogue(dict(identity,**{field:value})),[])
+
 if __name__ == "__main__":
     unittest.main()
