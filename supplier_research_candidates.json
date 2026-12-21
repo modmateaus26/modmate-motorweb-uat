@@ -8,7 +8,32 @@
     "body": "UTE / PICKUP",
     "factory_engine": "LS3",
     "engine_source": "https://www.ralphdsilvahsv.com.au/ssl/CMS/files_cms/3605_HSV_GEN_F_Maloo.pdf#page=6",
-    "note": "Factory specification only; individual vehicle modifications and 325/340 kW configuration not confirmed."
+    "note": "Factory specification only; individual vehicle modifications and 325/340 kW configuration not confirmed.",
+    "series": "VF GEN-F",
+    "factory_configuration_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+    "factory_configurations": [
+      {
+        "configuration": "standard",
+        "manufacturer_rated_flywheel_kw": 325,
+        "transmission_options": [
+          "6-speed manual",
+          "6-speed automatic"
+        ]
+      },
+      {
+        "configuration": "SV Enhanced",
+        "manufacturer_rated_flywheel_kw": 340,
+        "air_intake": "Bi-modal",
+        "transmission_options": [
+          "6-speed manual",
+          "6-speed automatic"
+        ]
+      }
+    ],
+    "actual_configuration_verified": false,
+    "configuration_evidence_checked": "2026-12-22",
+    "factory_brakes": "HSV specifications list 367 mm front and rear discs and red four-piston calipers; individual brakes must be checked.",
+    "factory_exhaust": "HSV lists bi-modal mufflers as standard; fixed-tip exhaust compatibility requires supplier confirmation and actual inspection."
   },
   "candidates": [
     {
@@ -21,7 +46,7 @@
       "fitment_verified": false,
       "currency": "aud",
       "price_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
-      "price_checked": "2026-12-21",
+      "price_checked": "2026-12-22",
       "additional_fitment_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
       "fitment_note": "2014 Maloo 6.2L listed; factory airbox required; the 340 kW SV Enhanced has a different intake (see HSV factory specifications), so do not assume the panel is shared.",
       "image_permission": "pending",
@@ -34,7 +59,7 @@
         "Trusted vehicle identity and airbox confirmation",
         "Supplier data and image permission"
       ],
-      "verified_at": "2026-12-21",
+      "verified_at": "2026-12-22",
       "image_url": null,
       "image_usage_permission": "not granted",
       "estimated_kw": null,
@@ -42,8 +67,9 @@
       "name": "High-flow replacement panel air filter",
       "stock_scope": "Retailer page states in stock; delivery not independently confirmed",
       "fitment_conditions": [
-        "Confirm LS3 identity",
-        "Confirm original compatible airbox"
+        "Confirm actual LS3 engine",
+        "Confirm specific factory airbox and filter reference HSV 92066873 / ACA154 / A1557; do not infer fitment from R8 or displacement alone",
+        "Confirm standard or SV Enhanced intake configuration"
       ],
       "installation": "Drop-in panel replacement; check seal",
       "tuning": "No tuning requirement established by source",
@@ -60,7 +86,19 @@
       "covered_service_slots": [
         "engine_air_filter"
       ],
-      "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades."
+      "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades.",
+      "price_observation": "Web search snapshot (crawled 2 months ago); $101.99 sale, $119.99 reference; advertised in stock, not live warehouse confirmation.",
+      "image_reference_url": "https://res.cloudinary.com/knfilters-com/image/upload/c_lpad%2Cdpr_2.0%2Cf_auto%2Ch_540%2Cq_auto%2Cw_540/v1/media/catalog/product/3/3/33-2919_2.jpg?_i=AB",
+      "cross_reference_source": "https://www.knfilters.com/33-2919-replacement-air-filter",
+      "id": "hsv-maloo-2014-r8-ls3-k-n-33-2919",
+      "product_url": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "safe_power_review",
+        "best_value_review"
+      ],
+      "image_reference_page": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
+      "release_approved": false
     },
     {
       "manufacturer": "ACDelco",
@@ -69,7 +107,7 @@
       "fitment_source": "https://acdelco.com.au/gm-b2cau/cms/pdf/Catalogue/%21ACDelco%20Passenger%20Filter%20Catalogue%20%28Jun%2023%29.pdf#page=5",
       "price_cents": 8199,
       "fitment_verified": false,
-      "verified_at": "2026-12-21",
+      "verified_at": "2026-12-22",
       "currency": "aud",
       "image_url": null,
       "image_usage_permission": "not granted",
@@ -83,7 +121,8 @@
       "purchase_url": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
       "availability": "special_order",
       "fitment_conditions": [
-        "Confirm LS3 and compatible original filter housings"
+        "Confirm actual LS3",
+        "Confirm original compatible AC092 oil, ACA154 air and ACC24 cabin filter housings; verify SV Enhanced airbox if applicable"
       ],
       "installation": "Replace AC092 oil, ACA154 air and ACC24 cabin filters using service procedure",
       "tuning": "Maintenance only; no power gain claimed",
@@ -101,14 +140,25 @@
         "body": "UTE / PICKUP",
         "engine": "LS3"
       },
-      "price_checked": "2026-12-21",
+      "price_checked": "2026-12-22",
       "power_gain_kw": null,
       "covered_service_slots": [
         "engine_oil_filter",
         "engine_air_filter",
         "cabin_air_filter"
       ],
-      "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades."
+      "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades.",
+      "price_observation": "Retrieved retailer page crawled today; $81.99, Special Order, not verified local fulfilment.",
+      "stock_scope": "Special Order; do not convert add-to-cart to physical stock.",
+      "id": "hsv-maloo-2014-r8-ls3-acdelco-ack66",
+      "product_url": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "maintenance_review"
+      ],
+      "image_reference_page": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
+      "release_approved": false,
+      "image_reference_url": null
     },
     {
       "manufacturer": "Pacemaker",
@@ -117,13 +167,13 @@
       "fitment_source": "https://pacemaker.com.au/products/hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
       "price_cents": 229129,
       "currency": "aud",
-      "price_checked": "2026-12-21",
-      "availability": "low_stock_call_to_confirm",
+      "price_checked": "2026-12-22",
+      "availability": "conflicting_stock_call_to_confirm",
       "fitment_note": "May 2013–September 2015 LS3 Maloo ute with factory fixed exhaust tips only",
       "fitment_verified": false,
       "image_permission": "pending",
       "power_gain_kw": null,
-      "verified_at": "2026-12-21",
+      "verified_at": "2026-12-22",
       "image_url": null,
       "image_usage_permission": "not granted",
       "estimated_kw": null,
@@ -136,15 +186,16 @@
       "manufacturer_rrp_cents": 269562,
       "manufacturer_availability": "sold_out_backorder",
       "fitment_conditions": [
-        "Confirm LS3",
-        "Confirm factory fixed tips and compatible exhaust connections"
+        "Confirm actual LS3",
+        "Confirm factory fixed exhaust tips, muffler/bi-modal configuration and compatible connections; supplier must resolve compatibility with standard R8 bi-modal mufflers",
+        "Verify workshop fitment and road-use suitability"
       ],
       "installation": "Exhaust workshop fitment; confirm connections, clearance and road noise compliance",
       "tuning": "Not established by source",
       "supporting_modifications": null,
       "approval_blockers": [
-        "Stock confirmation",
-        "Trusted vehicle configuration",
+        "Conflicting cached price and stock; obtain written quote and ETA",
+        "Trusted vehicle configuration and fixed-tip/bi-modal compatibility",
         "Supplier data and image permission"
       ],
       "identity": {
@@ -154,7 +205,22 @@
         "variant": "R8",
         "body": "UTE / PICKUP",
         "engine": "LS3"
-      }
+      },
+      "price_observation": "More recent search snapshot ($2291.29, Low Stock: Call to Confirm) conflicts with older opened snapshot ($2310.99, Unavailable / Low Stock). No live price/stock confirmation.",
+      "additional_configuration_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+      "id": "hsv-maloo-2014-r8-ls3-pacemaker-pp5381-59",
+      "product_url": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "safe_power_review",
+        "maximum_power_review"
+      ],
+      "image_reference_page": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+      "release_approved": false,
+      "image_reference_url": null,
+      "covered_service_slots": [
+        "cat_back"
+      ]
     },
     {
       "fitment_source": "https://www.tiperformance.com.au/wp-content/uploads/2025/07/denso_spark_plug_catalog_australia.pdf#page=19",
@@ -197,7 +263,16 @@
       "approval_blockers": [
         "Individual vehicle identity and retailer stock unverified",
         "Supplier data and image permission"
-      ]
+      ],
+      "id": "hsv-maloo-2014-r8-ls3-denso-it16tt",
+      "product_url": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "maintenance_review"
+      ],
+      "image_reference_page": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
+      "release_approved": false,
+      "image_reference_url": null
     },
     {
       "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
@@ -244,7 +319,16 @@
         "Individual brake configuration unverified",
         "Supplier data and image permission",
         "Stock unconfirmed"
-      ]
+      ],
+      "id": "hsv-maloo-2014-r8-ls3-bendix-db1937-ult",
+      "product_url": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "image_reference_page": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
+      "release_approved": false,
+      "image_reference_url": null
     },
     {
       "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
@@ -296,7 +380,16 @@
       ],
       "manufacturer_availability": "discontinued",
       "lifecycle_source": "https://www.bendix.com.au/products/br9609-ult",
-      "lifecycle_checked": "2026-12-21"
+      "lifecycle_checked": "2026-12-21",
+      "id": "hsv-maloo-2014-r8-ls3-bendix-br9609",
+      "product_url": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "image_reference_page": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
+      "release_approved": false,
+      "image_reference_url": null
     },
     {
       "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
@@ -344,7 +437,16 @@
         "Individual brake configuration unverified",
         "Supplier data and image permission",
         "Retailer sold out"
-      ]
+      ],
+      "id": "hsv-maloo-2014-r8-ls3-bendix-br9610",
+      "product_url": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "image_reference_page": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
+      "release_approved": false,
+      "image_reference_url": null
     },
     {
       "manufacturer": "DBA",
@@ -395,7 +497,16 @@
       "price_cents": 47600,
       "price_source": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
       "purchase_url": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
-      "additional_fitment_source": "https://dba.com.au/product/front-4000-series-hd-brake-rotor-dba42066oesr/"
+      "additional_fitment_source": "https://dba.com.au/product/front-4000-series-hd-brake-rotor-dba42066oesr/",
+      "id": "hsv-maloo-2014-r8-ls3-dba-dba42066oesl",
+      "product_url": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "image_reference_page": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
+      "release_approved": false,
+      "image_reference_url": null
     },
     {
       "manufacturer": "DBA",
@@ -445,7 +556,275 @@
       "stock_scope": "Pro Speed Racing displays Unavailable; price reference only.",
       "price_cents": 64796,
       "price_source": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
-      "purchase_url": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s"
+      "purchase_url": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
+      "id": "hsv-maloo-2014-r8-ls3-dba-dba42065s",
+      "product_url": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "image_reference_page": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
+      "release_approved": false,
+      "image_reference_url": null
+    },
+    {
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
+      "currency": "aud",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+      "manufacturer": "Harrop",
+      "manufacturer_fitment_scope": "Manufacturer lists HSV E-Series / Gen-F LS3 variants; specific 2014 Maloo R8 configuration and parts/options require confirmation.",
+      "availability": "advertised_in_stock_enquiry_required",
+      "purchase_type": "manufacturer_enquiry",
+      "tuning": "Manufacturer ECU calibration available only when fitted through Harrop Performance Centre.",
+      "approval_blockers": [
+        "Exact vehicle configuration and Maloo-specific package/options confirmed by supplier",
+        "Written fitted quote, installation availability and scope",
+        "Supplier catalogue and image permission",
+        "Vehicle-specific power-gain evidence and workshop assessment"
+      ],
+      "price_observation": "Manufacturer Australian product page, advertised package estimate; fitted quote may vary.",
+      "part_number": "Stage 1 Pack - LS3",
+      "name": "Harrop Stage 1 LS3 intake and calibration package",
+      "category": "intake and ECU tuning package",
+      "fitment_source": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+      "price_cents": 234900,
+      "price_source": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+      "purchase_url": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+      "image_reference_url": "https://www.harrop.com.au/image/cache/catalog/Website%20Photos%20Update%20-%202025/Performance%20Systems/HSV%20LS3/Harrop%20Stage%201%20350%20kW%20-%201-1024x1024.jpg",
+      "fitment_conditions": [
+        "Confirm LS3, 325/340 kW configuration, and compatibility of OTR and fascia with specific Maloo",
+        "Harrop Performance Centre assessment and fitment"
+      ],
+      "installation": "Package comprises OTR, fascia/infill panels and calibration; request vehicle-specific fitted quote.",
+      "supporting_modifications": [
+        "Workshop inspection; confirm any repairs or additional labour separately."
+      ],
+      "manufacturer_estimated_total_output_kw": 350,
+      "manufacturer_output_basis": "flywheel estimate; supplier's comparison baseline is 304 kW, not the Maloo R8 325/340 kW factory specification",
+      "covered_service_slots": [
+        "engine_air_filter",
+        "intake",
+        "ecu_calibration"
+      ],
+      "research_mode_roles": [
+        "safe_power_review",
+        "best_value_review"
+      ],
+      "overlap_note": "Alternatives to standalone panel filter or ECU tune; do not add manufacturer total power to other package figures.",
+      "id": "hsv-maloo-2014-r8-ls3-harrop-stage-1-pack-ls3",
+      "product_url": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+      "supplier_data_permission": "pending_written_authorization",
+      "image_reference_page": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+      "release_approved": false
+    },
+    {
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
+      "currency": "aud",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+      "manufacturer": "Harrop",
+      "manufacturer_fitment_scope": "Manufacturer lists HSV E-Series / Gen-F LS3 variants; specific 2014 Maloo R8 configuration and parts/options require confirmation.",
+      "availability": "advertised_in_stock_enquiry_required",
+      "purchase_type": "manufacturer_enquiry",
+      "tuning": "Harrop custom dyno calibration for 98 RON; only through Harrop Performance Centre.",
+      "approval_blockers": [
+        "Exact vehicle configuration and Maloo-specific package/options confirmed by supplier",
+        "Written fitted quote, installation availability and scope",
+        "Supplier catalogue and image permission",
+        "Vehicle-specific power-gain evidence and workshop assessment"
+      ],
+      "price_observation": "Manufacturer Australian product page, advertised package estimate; fitted quote may vary.",
+      "part_number": "Stage 5 Pack - LS3",
+      "name": "Harrop Stage 5 intercooled TVS2300 LS3 performance package",
+      "category": "supercharger performance package",
+      "fitment_source": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+      "price_cents": 2633400,
+      "price_source": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+      "purchase_url": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+      "image_reference_url": "https://www.harrop.com.au/image/cache/catalog/Perf%20Systems/VF%20Engine%20SCharger-1024x1024.JPG",
+      "fitment_conditions": [
+        "Confirm actual LS3 and suitability of engine, exhaust/tip and bi-modal options for Maloo ute",
+        "Workshop assessment of engine condition, cooling, fuelling, drivetrain, brakes and compliance before approving"
+      ],
+      "installation": "Harrop Performance Centre; package includes TVS2300, intercooler, OTR intake, headers, high-flow catalysts, cat-back and calibration.",
+      "supporting_modifications": [
+        "Fuel pump upgrade may be required; confirm condition and full supporting requirements with installer."
+      ],
+      "manufacturer_estimated_total_output_kw": 525,
+      "manufacturer_output_basis": "manufacturer flywheel estimate, not wheel output or vehicle-specific guaranteed gain",
+      "covered_service_slots": [
+        "engine_air_filter",
+        "intake",
+        "forced_induction",
+        "intercooler",
+        "headers",
+        "catalysts",
+        "cat_back",
+        "ecu_calibration"
+      ],
+      "research_mode_roles": [
+        "maximum_power_review"
+      ],
+      "overlap_note": "Complete alternative to Stage 1, standalone TVS2300 and overlapping intake/exhaust components.",
+      "id": "hsv-maloo-2014-r8-ls3-harrop-stage-5-pack-ls3",
+      "product_url": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+      "supplier_data_permission": "pending_written_authorization",
+      "image_reference_page": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+      "release_approved": false
+    },
+    {
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
+      "currency": "aud",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "manufacturer": "Harrop",
+      "part_number": "FDFI2300 KIT",
+      "name": "TVS2300 VE/VF LS2/LS3 supercharger kit",
+      "category": "supercharger kit",
+      "manufacturer_fitment_scope": "Manufacturer lists VE/VF Commodore including LS2 and LS3 HSV; exact Maloo kit configuration not established.",
+      "fitment_source": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+      "price_source": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+      "purchase_url": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+      "price_cents": 1550000,
+      "price_observation": "AU manufacturer page supply-only quote estimate, built to order; not fitted price.",
+      "availability": "built_to_order",
+      "purchase_type": "manufacturer_enquiry",
+      "image_reference_url": "https://www.harrop.com.au/image/cache/catalog/Website%20Photos%20Update%20-%202025/Superchargers/Supercharger%20Kits/TVS2300%20Holden%20VE-VF%20Commodore/TVS2300%20Holden%20VE-VF%20Commodore%20-%202-1024x1024.jpg",
+      "fitment_conditions": [
+        "Confirm LS3 and exact Maloo kit options",
+        "Workshop assessment and calibration plan"
+      ],
+      "installation": "Supply-only kit, includes intercooled supercharger, pulleys/brackets/belts, OTR and injectors; obtain dealer fitted quote.",
+      "tuning": "Confirm required calibration and fuel specification with installer; not included in documented supply-only list.",
+      "supporting_modifications": [
+        "Confirm fuel delivery and ancillary requirements with dealer."
+      ],
+      "approval_blockers": [
+        "Built to order, exact Maloo configuration, supplied/fitted inclusions and final quote pending",
+        "Catalogue and image permission",
+        "Vehicle-specific power-gain evidence"
+      ],
+      "covered_service_slots": [
+        "engine_air_filter",
+        "intake",
+        "forced_induction",
+        "intercooler",
+        "injectors"
+      ],
+      "research_mode_roles": [
+        "maximum_power_review"
+      ],
+      "id": "hsv-maloo-2014-r8-ls3-harrop-fdfi2300-kit",
+      "product_url": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+      "supplier_data_permission": "pending_written_authorization",
+      "image_reference_page": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+      "release_approved": false
+    },
+    {
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "fitment_verified": false,
+      "manufacturer_fitment_confirmed": true,
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
+      "currency": "aud",
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "manufacturer": "Whiteline",
+      "part_number": "BHF62XZ",
+      "name": "30 mm four-position adjustable front sway bar kit",
+      "category": "suspension",
+      "manufacturer_fitment_scope": "Whiteline GEN F Maloo vehicle application lists BHF62XZ front axle; confirm actual suspension configuration.",
+      "fitment_source": "https://whitelineperformance.com/au/search/product/suspension-parts/sway-bars-sway-bar-kits/sway-bars-sway-bar-kits-for-hsv-maloo-gen-f",
+      "price_source": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
+      "purchase_url": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
+      "price_cents": 63100,
+      "price_observation": "Manufacturer AU product listing $631 parts-only, advertised $1341 installed incl. fitting, alignment and consumables; snapshot crawled 2 months ago, quote required.",
+      "availability": "in_stock",
+      "stock_scope": "Advertised in stock on manufacturer snapshot; refresh before release.",
+      "fitment_conditions": [
+        "Confirm GEN-F and compatible front suspension/mounts, links, ride height and clearances"
+      ],
+      "installation": "Front axle kit includes bar, two bushings and two lateral locks; professional setup and alignment listed in installed offer.",
+      "tuning": "No engine ECU tuning or power gain.",
+      "supporting_modifications": [
+        "Inspect front links and mounting bushings; installer to choose matched setup."
+      ],
+      "approval_blockers": [
+        "Actual front suspension configuration review",
+        "Live stock/price recheck",
+        "Catalogue and photo permission"
+      ],
+      "covered_service_slots": [
+        "front_sway_bar"
+      ],
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "id": "hsv-maloo-2014-r8-ls3-whiteline-bhf62xz",
+      "product_url": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
+      "supplier_data_permission": "pending_written_authorization",
+      "image_reference_page": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
+      "release_approved": false,
+      "image_reference_url": null
     }
-  ]
+  ],
+  "research_policy": {
+    "updated_at": "2026-12-22",
+    "price_basis": "Advertised Australian price, not checkout confirmation; caches may lag. Do not set verified live stock from an index alone.",
+    "power_basis": "estimated_kw and power_gain_kw are incremental vehicle-specific estimates only; total-output claims are separate and non-additive.",
+    "permissions": "No supplier permission or actual vehicle configuration confirmed; no customer-visible imagery. image_reference_url is internal evidence only."
+  }
 }
