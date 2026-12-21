@@ -51,13 +51,16 @@
       "fitment_note": "2014 Maloo 6.2L listed; factory airbox required; the 340 kW SV Enhanced has a different intake (see HSV factory specifications), so do not assume the panel is shared.",
       "image_permission": "pending",
       "power_gain_kw": null,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "manufacturer_fitment_scope": "2014 HSV Maloo 6.2L V8, factory airbox",
-      "availability": "in_stock",
+      "availability": "advertised_in_stock_unconfirmed",
       "purchase_url": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
       "approval_blockers": [
         "Trusted vehicle identity and airbox confirmation",
-        "Supplier data and image permission"
+        "Supplier data and image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "verified_at": "2026-12-22",
       "image_url": null,
@@ -65,7 +68,7 @@
       "estimated_kw": null,
       "power_evidence": null,
       "name": "High-flow replacement panel air filter",
-      "stock_scope": "Retailer page states in stock; delivery not independently confirmed",
+      "stock_scope": "$101.99 clearance, $119.99 reference; advertised in stock and pickup, not checked live. Live stock, delivery and final fees not confirmed.",
       "fitment_conditions": [
         "Confirm actual LS3 engine",
         "Confirm specific factory airbox and filter reference HSV 92066873 / ACA154 / A1557; do not infer fitment from R8 or displacement alone",
@@ -87,7 +90,7 @@
         "engine_air_filter"
       ],
       "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades.",
-      "price_observation": "Web search snapshot (crawled 2 months ago); $101.99 sale, $119.99 reference; advertised in stock, not live warehouse confirmation.",
+      "price_observation": "Reviewed 2026-12-22; source freshness: 2 months (direct page); 3 weeks (clearance page). $101.99 clearance, $119.99 reference; advertised in stock and pickup, not checked live.",
       "image_reference_url": "https://res.cloudinary.com/knfilters-com/image/upload/c_lpad%2Cdpr_2.0%2Cf_auto%2Ch_540%2Cq_auto%2Cw_540/v1/media/catalog/product/3/3/33-2919_2.jpg?_i=AB",
       "cross_reference_source": "https://www.knfilters.com/33-2919-replacement-air-filter",
       "id": "hsv-maloo-2014-r8-ls3-k-n-33-2919",
@@ -98,7 +101,61 @@
         "best_value_review"
       ],
       "image_reference_page": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
-      "release_approved": false
+      "release_approved": false,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Factory airbox and matching filter reference; 340 kW bi-modal intake not assumed."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "year_model_engine_displacement_not_exact_variant",
+        "source": "https://www.knfilters.com/air-filters/hsv/maloo",
+        "summary": "K&N 2014 Maloo 6.2L petrol V8 listing explicitly gives 33-2919. Factory filter/airbox reference and 325/340 trim remain unresolved.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "VCM Performance",
+        "source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "2 months (direct page); 3 weeks (clearance page)",
+        "summary": "$101.99 clearance, $119.99 reference; advertised in stock and pickup, not checked live.",
+        "currency": "AUD",
+        "advertised_price_cents": 10199,
+        "price_basis": "sale",
+        "stock_status": "advertised_in_stock_unconfirmed",
+        "stock_verified_live": false,
+        "stock_source": "https://vcmperformance.com.au/products/33-2919-k-n-replacement-air-filter",
+        "delivery_and_fees_confirmed": false,
+        "alternate_source": "https://vcmperformance.com.au/collections/k-n-warehouse-clearance-sale/products/33-2919-k-n-replacement-air-filter"
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://internationalhub.knfilters.com/Terms",
+        "public_terms_summary": "International hub terms require written permission for content reuse; no project licence located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "sell_unit": "one_filter"
     },
     {
       "manufacturer": "ACDelco",
@@ -130,7 +187,10 @@
       "approval_blockers": [
         "Special order; stock unconfirmed",
         "Supplier data and image permission",
-        "Trusted vehicle identity"
+        "Trusted vehicle identity",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "identity": {
         "make": "HOLDEN SPECIAL VEHICLES",
@@ -148,8 +208,8 @@
         "cabin_air_filter"
       ],
       "overlap_note": "ACK66 and K&N 33-2919 overlap in the engine air-filter position; do not count both as separate air-filter upgrades.",
-      "price_observation": "Retrieved retailer page crawled today; $81.99, Special Order, not verified local fulfilment.",
-      "stock_scope": "Special Order; do not convert add-to-cart to physical stock.",
+      "price_observation": "Reviewed 2026-12-22; source freshness: 2 months (search snapshot). $81.99, Special Order; kit contains AC092, ACA154 and ACC24.",
+      "stock_scope": "$81.99, Special Order; kit contains AC092, ACA154 and ACC24. Live stock, delivery and final fees not confirmed.",
       "id": "hsv-maloo-2014-r8-ls3-acdelco-ack66",
       "product_url": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
       "supplier_data_permission": "pending_written_authorization",
@@ -158,7 +218,60 @@
       ],
       "image_reference_page": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Compatible original oil, intake and cabin filter housings; SV Enhanced intake to verify."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "exact_catalogue_variant_conditional",
+        "source": "https://acdelco.com.au/gm-b2cau/cms/pdf/Catalogue/%21ACDelco%20Passenger%20Filter%20Catalogue%20%28Jun%2023%29.pdf#page=5",
+        "summary": "ACDelco catalogue p5 lists VF R8 LS3 06/2013–10/2017, exact ACK66 / 19524123.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Supercheap Auto",
+        "source": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "2 months (search snapshot)",
+        "summary": "$81.99, Special Order; kit contains AC092, ACA154 and ACC24.",
+        "currency": "AUD",
+        "advertised_price_cents": 8199,
+        "price_basis": "advertised",
+        "stock_status": "special_order",
+        "stock_verified_live": false,
+        "stock_source": "https://www.supercheapauto.com.au/p/acdelco-filter-service-kit---ack66/SPO9913051.html",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://acdelco.com.au/terms-conditions",
+        "public_terms_summary": "Public terms located in index; direct page did not expose rights clause. No project data/image licence located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "sell_unit": "one_three_filter_kit"
     },
     {
       "manufacturer": "Pacemaker",
@@ -179,7 +292,7 @@
       "estimated_kw": null,
       "power_evidence": null,
       "name": "Twin 3-inch cat-back exhaust",
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "manufacturer_fitment_scope": "VF GEN-F Maloo LS3 ute May 2013–September 2015, fixed factory tips",
       "price_source": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
       "purchase_url": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
@@ -196,7 +309,10 @@
       "approval_blockers": [
         "Conflicting cached price and stock; obtain written quote and ETA",
         "Trusted vehicle configuration and fixed-tip/bi-modal compatibility",
-        "Supplier data and image permission"
+        "Supplier data and image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "identity": {
         "make": "HOLDEN SPECIAL VEHICLES",
@@ -206,7 +322,7 @@
         "body": "UTE / PICKUP",
         "engine": "LS3"
       },
-      "price_observation": "More recent search snapshot ($2291.29, Low Stock: Call to Confirm) conflicts with older opened snapshot ($2310.99, Unavailable / Low Stock). No live price/stock confirmation.",
+      "price_observation": "Reviewed 2026-12-22; source freshness: 1 month (search snapshot). $2,291.29, low stock — confirm; manufacturer $2,695.62 RRP sold out/backorder; prior direct snapshot showed another price/unavailable.",
       "additional_configuration_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
       "id": "hsv-maloo-2014-r8-ls3-pacemaker-pp5381-59",
       "product_url": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
@@ -220,17 +336,74 @@
       "image_reference_url": null,
       "covered_service_slots": [
         "cat_back"
-      ]
+      ],
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Actual fixed tips, compatible connections and bi-modal mufflers; workshop compliance."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "exact_model_engine_conditional",
+        "source": "https://pacemaker.com.au/products/hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+        "summary": "Pacemaker SKU PP5381-59 expressly lists GEN-F LS3 ute, May 2013–September 2015, with fixed factory exhaust tips only.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Exhaust Shop Australia",
+        "source": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "1 month (search snapshot)",
+        "summary": "$2,291.29, low stock — confirm; manufacturer $2,695.62 RRP sold out/backorder; prior direct snapshot showed another price/unavailable.",
+        "currency": "AUD",
+        "advertised_price_cents": 229129,
+        "price_basis": "conflicting",
+        "stock_status": "conflicting_stock_call_to_confirm",
+        "stock_verified_live": false,
+        "stock_source": "https://www.exhaustshop.com.au/products/pacemaker-hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+        "delivery_and_fees_confirmed": false,
+        "alternate_source": "https://pacemaker.com.au/products/hsv-vf-8-cylinder-6-0l-6-2l-gen-iv-ls2-ls3-ute-cat-back-3-inch",
+        "alternate_price_cents": 269562,
+        "alternate_stock_status": "manufacturer_sold_out_backorder"
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://pacemaker.com.au/policies/terms-of-service",
+        "public_terms_summary": "Public trade terms do not establish a catalogue/image publishing grant. No project authorisation located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "sell_unit": "one_exhaust_system",
+      "stock_scope": "$2,291.29, low stock — confirm; manufacturer $2,695.62 RRP sold out/backorder; prior direct snapshot showed another price/unavailable. Live stock, delivery and final fees not confirmed."
     },
     {
       "fitment_source": "https://www.tiperformance.com.au/wp-content/uploads/2025/07/denso_spark_plug_catalog_australia.pdf#page=19",
       "price_source": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
       "purchase_url": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
-      "price_checked": "2026-12-21",
-      "verified_at": "2026-12-21",
+      "price_checked": "2026-12-22",
+      "verified_at": "2026-12-22",
       "currency": "aud",
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "image_url": null,
       "image_usage_permission": "not granted",
       "estimated_kw": null,
@@ -252,7 +425,7 @@
       "sell_unit": "8_plug_set",
       "quantity_for_vehicle": 1,
       "availability": "orderable_stock_unconfirmed",
-      "stock_scope": "Retailer shows Add to cart; no numeric quantity or local pickup verified.",
+      "stock_scope": "$118 set of eight, adds to cart; no warehouse quantity or physical stock confirmation. Live stock, delivery and final fees not confirmed.",
       "manufacturer_fitment_scope": "Denso AU lists VF Maloo LS3, 2013–2014, eight plugs; does not apply to LSA.",
       "fitment_conditions": [
         "Confirm the individual engine is LS3 and uses the factory spark-plug specification."
@@ -262,7 +435,10 @@
       "supporting_modifications": [],
       "approval_blockers": [
         "Individual vehicle identity and retailer stock unverified",
-        "Supplier data and image permission"
+        "Supplier data and image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "id": "hsv-maloo-2014-r8-ls3-denso-it16tt",
       "product_url": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
@@ -272,17 +448,70 @@
       ],
       "image_reference_page": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Factory LS3 spark plug specification, not LSA; quantity eight."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "exact_model_engine_conditional",
+        "source": "https://www.tiperformance.com.au/wp-content/uploads/2025/07/denso_spark_plug_catalog_australia.pdf#page=19",
+        "summary": "Denso AU application catalogue p19 (retailer-hosted copy) lists VF LS3 2013–14 qty 8; LSA listed separately with IT20TT.",
+        "checked_on": "2026-12-22",
+        "method": "manufacturer-branded catalogue hosted by retailer; not current direct manufacturer database"
+      },
+      "australian_offer_evidence": {
+        "seller": "TJ Auto Parts",
+        "source": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "today (direct page retrieved)",
+        "summary": "$118 set of eight, adds to cart; no warehouse quantity or physical stock confirmation.",
+        "currency": "AUD",
+        "advertised_price_cents": 11800,
+        "price_basis": "sale",
+        "stock_status": "orderable_stock_unconfirmed",
+        "stock_verified_live": false,
+        "stock_source": "https://tjautoparts.com.au/products/denso-it16tt-iridium-twin-tip-spark-plugs-set-of-8",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://www.denso.com.au/terms-conditions",
+        "public_terms_summary": "Public site licence described as personal/noncommercial viewing; no project commercial grant located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "price_observation": "Reviewed 2026-12-22; source freshness: today (direct page retrieved). $118 set of eight, adds to cart; no warehouse quantity or physical stock confirmation."
     },
     {
       "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
       "price_source": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
       "purchase_url": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
-      "price_checked": "2026-12-21",
-      "verified_at": "2026-12-21",
+      "price_checked": "2026-12-22",
+      "verified_at": "2026-12-22",
       "currency": "aud",
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "image_url": null,
       "image_usage_permission": "not granted",
       "estimated_kw": null,
@@ -313,12 +542,15 @@
       "sell_unit": "one_axle_set",
       "price_cents": 16635,
       "availability": "check_before_purchase",
-      "stock_scope": "Retailer asks buyers to check availability. Item price excludes shipping.",
+      "stock_scope": "$166.35 one axle disc-pad set; check availability before purchasing. Live stock, delivery and final fees not confirmed.",
       "installation": "Confirm which axle is being serviced; one set is not both axles. Workshop fitment recommended.",
       "approval_blockers": [
         "Individual brake configuration unverified",
         "Supplier data and image permission",
-        "Stock unconfirmed"
+        "Stock unconfirmed",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "id": "hsv-maloo-2014-r8-ls3-bendix-db1937-ult",
       "product_url": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
@@ -328,17 +560,70 @@
       ],
       "image_reference_page": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Red calipers, actual front/rear fitment; separate set required per axle."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "model_year_brake_hardware_conditional",
+        "source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
+        "summary": "Bendix 2020 Ultimate+ catalogue p15 lists VF Maloo 6.2 May 2013–Dec 2015, red calipers not AP yellow; DB1937 ULT+ both axles.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Ozi Auto Parts",
+        "source": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "last month",
+        "summary": "$166.35 one axle disc-pad set; check availability before purchasing.",
+        "currency": "AUD",
+        "advertised_price_cents": 16635,
+        "price_basis": "sale",
+        "stock_status": "check_before_purchase",
+        "stock_verified_live": false,
+        "stock_source": "https://www.oziautoparts.com.au/brakes/disc-pads/bendix-brake-pads/db1937-ult/",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://www.bendix.com.au/terms-and-conditions",
+        "public_terms_summary": "Website content subject to rights and prior written consent for use outside terms; no project permission located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "price_observation": "Reviewed 2026-12-22; source freshness: last month. $166.35 one axle disc-pad set; check availability before purchasing."
     },
     {
       "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
       "price_source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
       "purchase_url": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
-      "price_checked": "2026-12-21",
-      "verified_at": "2026-12-21",
+      "price_checked": "2026-12-22",
+      "verified_at": "2026-12-22",
       "currency": "aud",
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "image_url": null,
       "image_usage_permission": "not granted",
       "estimated_kw": null,
@@ -370,13 +655,16 @@
       "price_cents": 19522,
       "axle_pair_price_cents": 39044,
       "availability": "discontinued",
-      "stock_scope": "Historical retailer price; sold out and manufacturer marks BR9609 ULT discontinued. Do not recommend or treat as available.",
+      "stock_scope": "$195.22 each sold out; historical price, not an offer for available stock. Live stock, delivery and final fees not confirmed.",
       "installation": "Workshop fitment; verify front rotor and caliper specification. Renew rotors in axle pairs.",
       "approval_blockers": [
         "Individual brake configuration unverified",
         "Supplier data and image permission",
         "Retailer sold out",
-        "Manufacturer discontinued this SKU; historical reference only"
+        "Manufacturer discontinued this SKU; historical reference only",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "manufacturer_availability": "discontinued",
       "lifecycle_source": "https://www.bendix.com.au/products/br9609-ult",
@@ -389,17 +677,73 @@
       ],
       "image_reference_page": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Original red caliper/front geometry; lifecycle discontinued."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "historical_model_application_discontinued",
+        "source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
+        "summary": "Bendix catalogue p15 lists front BR9609 in Ultimate range for red-caliper VF Maloo; current manufacturer product BR9609 ULT says discontinued.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Allied Auto Online",
+        "source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "yesterday (collection)",
+        "summary": "$195.22 each sold out; historical price, not an offer for available stock.",
+        "currency": "AUD",
+        "advertised_price_cents": 19522,
+        "price_basis": "historical_unavailable",
+        "stock_status": "discontinued",
+        "stock_verified_live": false,
+        "stock_source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9609",
+        "delivery_and_fees_confirmed": false,
+        "alternate_source": "https://alliedautoonline.com.au/collections/braking-systems?page=119"
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://www.bendix.com.au/terms-and-conditions",
+        "public_terms_summary": "Website content subject to rights and prior written consent for use outside terms; no project permission located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "manufacturer_exact_part_number": "BR9609 ULT",
+      "manufacturer_lifecycle_status": "discontinued",
+      "price_observation": "Reviewed 2026-12-22; source freshness: yesterday (collection). $195.22 each sold out; historical price, not an offer for available stock."
     },
     {
       "fitment_source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
       "price_source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
       "purchase_url": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
-      "price_checked": "2026-12-21",
-      "verified_at": "2026-12-21",
+      "price_checked": "2026-12-22",
+      "verified_at": "2026-12-22",
       "currency": "aud",
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "image_url": null,
       "image_usage_permission": "not granted",
       "estimated_kw": null,
@@ -431,12 +775,15 @@
       "price_cents": 19690,
       "axle_pair_price_cents": 39380,
       "availability": "out_of_stock",
-      "stock_scope": "Retailer lists this exact SKU as sold out; listed price is reference only.",
+      "stock_scope": "$196.90 each sold out; historical price, not an offer for available stock. Live stock, delivery and final fees not confirmed.",
       "installation": "Workshop fitment; verify rear rotor and caliper specification. Renew rotors in axle pairs.",
       "approval_blockers": [
         "Individual brake configuration unverified",
         "Supplier data and image permission",
-        "Retailer sold out"
+        "Retailer sold out",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "id": "hsv-maloo-2014-r8-ls3-bendix-br9610",
       "product_url": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
@@ -446,7 +793,62 @@
       ],
       "image_reference_page": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Original red caliper/rear geometry; verify lifecycle and exact handbrake."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "historical_model_application_lifecycle_unconfirmed",
+        "source": "https://assets.bendix.com.au/bendix-anz/Bendix-Brake-Pads-Ultimate-Catalogue-PRJ-07511-2020.pdf#page=15",
+        "summary": "Bendix catalogue p15 lists rear BR9610 for red-caliper VF Maloo. Current manufacturer exact product page inaccessible; no evidence of current lifecycle.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Allied Auto Online",
+        "source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "yesterday (collection)",
+        "summary": "$196.90 each sold out; historical price, not an offer for available stock.",
+        "currency": "AUD",
+        "advertised_price_cents": 19690,
+        "price_basis": "historical_unavailable",
+        "stock_status": "out_of_stock",
+        "stock_verified_live": false,
+        "stock_source": "https://alliedautoonline.com.au/products/bendix-ultimate-brake-disc-rotor-br9610",
+        "delivery_and_fees_confirmed": false,
+        "alternate_source": "https://alliedautoonline.com.au/collections/braking-systems?page=119"
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://www.bendix.com.au/terms-and-conditions",
+        "public_terms_summary": "Website content subject to rights and prior written consent for use outside terms; no project permission located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "manufacturer_lifecycle_status": "not_confirmed",
+      "price_observation": "Reviewed 2026-12-22; source freshness: yesterday (collection). $196.90 each sold out; historical price, not an offer for available stock."
     },
     {
       "manufacturer": "DBA",
@@ -455,8 +857,8 @@
       "fitment_verified": false,
       "manufacturer_fitment_confirmed": false,
       "base_application_confirmed": true,
-      "verified_at": "2026-12-21",
-      "price_checked": "2026-12-21",
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
       "currency": "aud",
       "image_url": null,
       "image_usage_permission": "not granted",
@@ -476,8 +878,11 @@
       "supporting_modifications": [],
       "approval_blockers": [
         "Exact suffix manufacturer confirmation",
-        "Individual brake configuration and full axle availability unverified",
-        "Supplier data and image permission"
+        "Supplier data and image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed",
+        "Right SKU has a separate special-order listing; matched pair not approved"
       ],
       "part_number": "DBA42066OESL",
       "base_part_number": "42066",
@@ -493,7 +898,7 @@
       "sell_unit": "single_left_rotor",
       "quantity_for_axle": 2,
       "availability": "left_listed_in_stock_pair_unconfirmed",
-      "stock_scope": "V-Sport lists selected left rotor in stock; right side stock and price unverified. Do not double the left price to infer pair cost.",
+      "stock_scope": "$476 selected left; advertised in stock; right selected stock/price not established at V-Sport. Live stock, delivery and final fees not confirmed.",
       "price_cents": 47600,
       "price_source": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
       "purchase_url": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
@@ -506,7 +911,63 @@
       ],
       "image_reference_page": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Red caliper; front 367 x 32 mm, 54 mm height; compatible LH/RH matched pair."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "base_application_exact_suffix_unconfirmed",
+        "source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+        "summary": "DBA 2020 catalogue p113 indexed extract identifies front base 42066 for VF Maloo R8 red caliper; direct PDF inaccessible. Seller left suffix and current right-hand product do not establish left exact manufacturer fitment.",
+        "checked_on": "2026-12-22",
+        "method": "manufacturer catalogue indexed extract; direct PDF inaccessible; exact SKU/product pages where available"
+      },
+      "australian_offer_evidence": {
+        "seller": "V-Sport",
+        "source": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "last month (product); 2 days (collection)",
+        "summary": "$476 selected left; advertised in stock; right selected stock/price not established at V-Sport.",
+        "currency": "AUD",
+        "advertised_price_cents": 47600,
+        "price_basis": "advertised",
+        "stock_status": "left_listed_in_stock_pair_unconfirmed",
+        "stock_verified_live": false,
+        "stock_source": "https://www.vsport.com.au/products/dba-42066-oe-slotted-front-disc-vf-hsv-commodore",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://dba.com.au/disclaimer/",
+        "public_terms_summary": "Catalogue notice permits unaltered use/distribution with notice; not a grant for extracted database records or product images. No project-specific written licence located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "related_candidate_ids": [
+        "hsv-maloo-2014-r8-ls3-dba-dba42066oesr"
+      ],
+      "price_observation": "Reviewed 2026-12-22; source freshness: last month (product); 2 days (collection). $476 selected left; advertised in stock; right selected stock/price not established at V-Sport."
     },
     {
       "manufacturer": "DBA",
@@ -515,8 +976,8 @@
       "fitment_verified": false,
       "manufacturer_fitment_confirmed": false,
       "base_application_confirmed": true,
-      "verified_at": "2026-12-21",
-      "price_checked": "2026-12-21",
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
       "currency": "aud",
       "image_url": null,
       "image_usage_permission": "not granted",
@@ -537,7 +998,11 @@
       "approval_blockers": [
         "Exact suffix manufacturer confirmation",
         "Individual brake configuration and full axle availability unverified",
-        "Supplier data and image permission"
+        "Supplier data and image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed",
+        "Conflicting retailer stock and historical price; 4000 T3 eligibility not established"
       ],
       "part_number": "DBA42065S",
       "base_part_number": "42065",
@@ -545,16 +1010,17 @@
       "manufacturer_fitment_scope": "DBA chart associates base 42065 with VF Maloo R8 red-caliper rear, with 190 mm handbrake; exact S suffix listed by retailer, not independently confirmed against manufacturer current part finder.",
       "fitment_conditions": [
         "Factory HSV red caliper, 367 x 28 mm rear rotor and 190 mm handbrake; exclude AP yellow and altered brakes.",
-        "Confirm exact suffix and brake dimensions."
+        "Confirm exact suffix and brake dimensions.",
+        "Historical catalogue marks HD, not T3; confirm current DBA42065S exact suffix/application with manufacturer before release."
       ],
       "axle_applications": [
         "rear"
       ],
       "sell_unit": "axle_pair",
       "quantity_for_axle": 1,
-      "availability": "out_of_stock",
-      "stock_scope": "Pro Speed Racing displays Unavailable; price reference only.",
-      "price_cents": 64796,
+      "availability": "conflicting_stock_call_to_confirm",
+      "stock_scope": "$719.95 pair; product says unavailable, newer collection says 2 in stock. Prior record $647.96; conflicted physical availability. Live stock, delivery and final fees not confirmed.",
+      "price_cents": 71995,
       "price_source": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
       "purchase_url": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
       "id": "hsv-maloo-2014-r8-ls3-dba-dba42065s",
@@ -565,7 +1031,62 @@
       ],
       "image_reference_page": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Red caliper; rear 367 x 28 mm, 51.7 mm height, 190 mm handbrake; suffix and variant confirmation."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "base_application_variant_conflict",
+        "source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+        "summary": "DBA 2020 p113 lists rear base 42065, 190 mm handbrake, 4000 HD marked; 4000 T3 not marked in indexed chart. Retailer lists S T3 pair; cannot infer exact current SKU application.",
+        "checked_on": "2026-12-22",
+        "method": "manufacturer catalogue indexed extract; direct PDF inaccessible; exact SKU/product pages where available"
+      },
+      "australian_offer_evidence": {
+        "seller": "Pro Speed Racing",
+        "source": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "2 months (direct); last month (collection)",
+        "summary": "$719.95 pair; product says unavailable, newer collection says 2 in stock. Prior record $647.96; conflicted physical availability.",
+        "currency": "AUD",
+        "advertised_price_cents": 71995,
+        "price_basis": "conflicting",
+        "stock_status": "conflicting_stock_call_to_confirm",
+        "stock_verified_live": false,
+        "stock_source": "https://www.prospeedracing.com.au/products/dba-t3-4000-series-slotted-rotors-pair-hsv-vf-2013-on-rear-190mm-h-brake-dba42065s",
+        "delivery_and_fees_confirmed": false,
+        "alternate_source": "https://www.prospeedracing.com.au/collections/hsv-grange-aftermarket-parts"
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://dba.com.au/disclaimer/",
+        "public_terms_summary": "Catalogue notice permits unaltered use/distribution with notice; not a grant for extracted database records or product images. No project-specific written licence located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "previous_price_cents": 64796,
+      "price_observation": "Reviewed 2026-12-22; source freshness: 2 months (direct); last month (collection). $719.95 pair; product says unavailable, newer collection says 2 in stock. Prior record $647.96; conflicted physical availability."
     },
     {
       "identity": {
@@ -577,7 +1098,7 @@
         "engine": "LS3"
       },
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "verified_at": "2026-12-22",
       "price_checked": "2026-12-22",
       "currency": "aud",
@@ -595,9 +1116,12 @@
         "Exact vehicle configuration and Maloo-specific package/options confirmed by supplier",
         "Written fitted quote, installation availability and scope",
         "Supplier catalogue and image permission",
-        "Vehicle-specific power-gain evidence and workshop assessment"
+        "Vehicle-specific power-gain evidence and workshop assessment",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
-      "price_observation": "Manufacturer Australian product page, advertised package estimate; fitted quote may vary.",
+      "price_observation": "Reviewed 2026-12-22; source freshness: 2 days (product snapshot). $2,349 and In stock, enquiry only; fitted estimate depends on vehicle and labour.",
       "part_number": "Stage 1 Pack - LS3",
       "name": "Harrop Stage 1 LS3 intake and calibration package",
       "category": "intake and ECU tuning package",
@@ -630,7 +1154,61 @@
       "product_url": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
       "supplier_data_permission": "pending_written_authorization",
       "image_reference_page": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
-      "release_approved": false
+      "release_approved": false,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Exact 325/340 intake, fascia clearance, actual engine and Harrop assessment; 350 kW estimate uses 304 kW standard baseline."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "broad_manufacturer_family_conditional",
+        "source": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+        "summary": "Harrop specifies GEN-F HSV LS3 and VFII Commodore LS3; no specific Maloo R8 options confirmed.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Harrop",
+        "source": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "2 days (product snapshot)",
+        "summary": "$2,349 and In stock, enquiry only; fitted estimate depends on vehicle and labour.",
+        "currency": "AUD",
+        "advertised_price_cents": 234900,
+        "price_basis": "package_estimate",
+        "stock_status": "advertised_in_stock_enquiry_required",
+        "stock_verified_live": false,
+        "stock_source": "https://www.harrop.com.au/performance-systems/hsv-ls3/harrop-stage-1-350-kw",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://www.harrop.com.au/terms-conditions",
+        "public_terms_summary": "Sale terms identify intellectual property; no project-specific data/image grant located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "sell_unit": "one_package",
+      "stock_scope": "$2,349 and In stock, enquiry only; fitted estimate depends on vehicle and labour. Live stock, delivery and final fees not confirmed."
     },
     {
       "identity": {
@@ -642,7 +1220,7 @@
         "engine": "LS3"
       },
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "verified_at": "2026-12-22",
       "price_checked": "2026-12-22",
       "currency": "aud",
@@ -660,9 +1238,12 @@
         "Exact vehicle configuration and Maloo-specific package/options confirmed by supplier",
         "Written fitted quote, installation availability and scope",
         "Supplier catalogue and image permission",
-        "Vehicle-specific power-gain evidence and workshop assessment"
+        "Vehicle-specific power-gain evidence and workshop assessment",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
-      "price_observation": "Manufacturer Australian product page, advertised package estimate; fitted quote may vary.",
+      "price_observation": "Reviewed 2026-12-22; source freshness: 2 days (opened description); 3 months (price snapshot). $26,334 and In stock, enquiry only; fitted price subject to configuration and additional work.",
       "part_number": "Stage 5 Pack - LS3",
       "name": "Harrop Stage 5 intercooled TVS2300 LS3 performance package",
       "category": "supercharger performance package",
@@ -699,7 +1280,61 @@
       "product_url": "https://www.harrop.com.au/harrop-stage-5-525-kw",
       "supplier_data_permission": "pending_written_authorization",
       "image_reference_page": "https://www.harrop.com.au/harrop-stage-5-525-kw",
-      "release_approved": false
+      "release_approved": false,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Actual LS3, exhaust/bi-modal and drivetrain, fuelling, cooling and workshop suitability."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "broad_manufacturer_family_conditional",
+        "source": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+        "summary": "Harrop lists HSV E-series/GEN-F LS3; exhaust and bi-modal options, fuel pump upgrade may be needed.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Harrop",
+        "source": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "2 days (opened description); 3 months (price snapshot)",
+        "summary": "$26,334 and In stock, enquiry only; fitted price subject to configuration and additional work.",
+        "currency": "AUD",
+        "advertised_price_cents": 2633400,
+        "price_basis": "package_estimate",
+        "stock_status": "advertised_in_stock_enquiry_required",
+        "stock_verified_live": false,
+        "stock_source": "https://www.harrop.com.au/harrop-stage-5-525-kw",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://www.harrop.com.au/terms-conditions",
+        "public_terms_summary": "Sale terms identify intellectual property; no project-specific data/image grant located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "sell_unit": "one_package",
+      "stock_scope": "$26,334 and In stock, enquiry only; fitted price subject to configuration and additional work. Live stock, delivery and final fees not confirmed."
     },
     {
       "identity": {
@@ -711,7 +1346,7 @@
         "engine": "LS3"
       },
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "verified_at": "2026-12-22",
       "price_checked": "2026-12-22",
       "currency": "aud",
@@ -729,7 +1364,7 @@
       "price_source": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
       "purchase_url": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
       "price_cents": 1550000,
-      "price_observation": "AU manufacturer page supply-only quote estimate, built to order; not fitted price.",
+      "price_observation": "Reviewed 2026-12-22; source freshness: last week. $15,500 supply only, built to order, fitted quote varies.",
       "availability": "built_to_order",
       "purchase_type": "manufacturer_enquiry",
       "image_reference_url": "https://www.harrop.com.au/image/cache/catalog/Website%20Photos%20Update%20-%202025/Superchargers/Supercharger%20Kits/TVS2300%20Holden%20VE-VF%20Commodore/TVS2300%20Holden%20VE-VF%20Commodore%20-%202-1024x1024.jpg",
@@ -745,7 +1380,10 @@
       "approval_blockers": [
         "Built to order, exact Maloo configuration, supplied/fitted inclusions and final quote pending",
         "Catalogue and image permission",
-        "Vehicle-specific power-gain evidence"
+        "Vehicle-specific power-gain evidence",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "covered_service_slots": [
         "engine_air_filter",
@@ -761,7 +1399,61 @@
       "product_url": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
       "supplier_data_permission": "pending_written_authorization",
       "image_reference_page": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
-      "release_approved": false
+      "release_approved": false,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Actual LS3, cooling, fuel, clearance, belt/ancillary and tune requirements."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "broad_manufacturer_family_conditional",
+        "source": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+        "summary": "Harrop lists VE/VF Commodore incl LS2/LS3 HSV; exact Maloo ute application/options not established.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Harrop",
+        "source": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "last week",
+        "summary": "$15,500 supply only, built to order, fitted quote varies.",
+        "currency": "AUD",
+        "advertised_price_cents": 1550000,
+        "price_basis": "supply_only_estimate",
+        "stock_status": "built_to_order",
+        "stock_verified_live": false,
+        "stock_source": "https://www.harrop.com.au/superchargers/supercharger-kits/tvs2300-holden-ve-vf-commodore",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://www.harrop.com.au/terms-conditions",
+        "public_terms_summary": "Sale terms identify intellectual property; no project-specific data/image grant located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "sell_unit": "one_supply_only_kit",
+      "stock_scope": "$15,500 supply only, built to order, fitted quote varies. Live stock, delivery and final fees not confirmed."
     },
     {
       "identity": {
@@ -773,7 +1465,7 @@
         "engine": "LS3"
       },
       "fitment_verified": false,
-      "manufacturer_fitment_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
       "verified_at": "2026-12-22",
       "price_checked": "2026-12-22",
       "currency": "aud",
@@ -791,9 +1483,9 @@
       "price_source": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
       "purchase_url": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
       "price_cents": 63100,
-      "price_observation": "Manufacturer AU product listing $631 parts-only, advertised $1341 installed incl. fitting, alignment and consumables; snapshot crawled 2 months ago, quote required.",
-      "availability": "in_stock",
-      "stock_scope": "Advertised in stock on manufacturer snapshot; refresh before release.",
+      "price_observation": "Reviewed 2026-12-22; source freshness: 2 months. $631 kit, advertised in stock; $1,341 installed estimate includes alignment and consumables.",
+      "availability": "advertised_in_stock_unconfirmed",
+      "stock_scope": "$631 kit, advertised in stock; $1,341 installed estimate includes alignment and consumables. Live stock, delivery and final fees not confirmed.",
       "fitment_conditions": [
         "Confirm GEN-F and compatible front suspension/mounts, links, ride height and clearances"
       ],
@@ -805,7 +1497,10 @@
       "approval_blockers": [
         "Actual front suspension configuration review",
         "Live stock/price recheck",
-        "Catalogue and photo permission"
+        "Catalogue and photo permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
       ],
       "covered_service_slots": [
         "front_sway_bar"
@@ -818,13 +1513,425 @@
       "supplier_data_permission": "pending_written_authorization",
       "image_reference_page": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
       "release_approved": false,
-      "image_reference_url": null
+      "image_reference_url": null,
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Actual front mounts, sway links and suspension geometry/clearance."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "manufacturer_generation_hardware_conditional",
+        "source": "https://whitelineperformance.com/au/search/product/suspension-parts/sway-bars-sway-bar-kits/sway-bars-sway-bar-kits-for-hsv-maloo-gen-f",
+        "summary": "Whiteline GEN-F Maloo selector specifically lists BHF62XZ; direct SKU page front 30 mm four-position adjustable bar.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Whiteline",
+        "source": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "2 months",
+        "summary": "$631 kit, advertised in stock; $1,341 installed estimate includes alignment and consumables.",
+        "currency": "AUD",
+        "advertised_price_cents": 63100,
+        "price_basis": "advertised",
+        "stock_status": "advertised_in_stock_unconfirmed",
+        "stock_verified_live": false,
+        "stock_source": "https://whitelineperformance.com/au/front-sway-bar-30mm-4-point-adjustable-to-suit-holden-commodore-ve-vf-and-hsv-9986-bhf62xz.html",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://whitelineperformance.com/au/terms-and-conditions",
+        "public_terms_summary": "Terms limit content use and marketing; internal research is not authority for commercial republication. No written project grant located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "sell_unit": "one_kit"
+    },
+    {
+      "fitment_verified": false,
+      "release_approved": false,
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "image_reference_url": null,
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "currency": "aud",
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "supporting_modifications": [],
+      "id": "hsv-maloo-2014-r8-ls3-dba-dba42066oesr",
+      "manufacturer": "DBA",
+      "part_number": "DBA42066OESR",
+      "name": "4000 Series curved-slotted right front brake rotor (single)",
+      "category": "brake rotor",
+      "fitment_source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+      "additional_fitment_source": "https://dba.com.au/product/front-4000-series-hd-brake-rotor-dba42066oesr/",
+      "base_part_number": "42066",
+      "base_application_confirmed": true,
+      "manufacturer_fitment_confirmed": false,
+      "manufacturer_fitment_scope": "Historical DBA Maloo R8 red-caliper chart lists base 42066; DBA current right-hand product page confirms exact SKU/dimensions but does not confirm the specific Maloo application. Manufacturer calls it HD with curved slots; Repco calls it T3.",
+      "price_cents": 58700,
+      "price_source": "https://www.repco.com.au/parts-service/braking/brake-rotors/dba-t3-4000-performance-slotted-brake-rotor-367mm-front-rh-dba42066oesr/p/A5703983",
+      "purchase_url": "https://www.repco.com.au/parts-service/braking/brake-rotors/dba-t3-4000-performance-slotted-brake-rotor-367mm-front-rh-dba42066oesr/p/A5703983",
+      "availability": "special_order",
+      "sell_unit": "single_right_rotor",
+      "quantity_for_axle": 2,
+      "axle_applications": [
+        "front"
+      ],
+      "fitment_conditions": [
+        "Confirm factory red 4-piston caliper, front 367 x 32 mm rotor, 54 mm height, actual clearance and correct mating left SKU; exclude yellow AP or converted brakes.",
+        "Validate DBA product variant naming and left/right pair fitment."
+      ],
+      "installation": "Qualified brake installer; fit matched axle pair; check exact fitment and instructions.",
+      "tuning": "No ECU calibration or engine gain.",
+      "approval_blockers": [
+        "Special order, stock not confirmed",
+        "Exact application and compatible left rotor confirmation",
+        "Conflicting HD/curved-slotted versus retailer T3 description",
+        "Written data/image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
+      ],
+      "covered_service_slots": [
+        "front_brake_rotors"
+      ],
+      "product_url": "https://www.repco.com.au/parts-service/braking/brake-rotors/dba-t3-4000-performance-slotted-brake-rotor-367mm-front-rh-dba42066oesr/p/A5703983",
+      "image_reference_page": "https://www.repco.com.au/parts-service/braking/brake-rotors/dba-t3-4000-performance-slotted-brake-rotor-367mm-front-rh-dba42066oesr/p/A5703983",
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Red caliper, front 367 x 32 mm, 54 mm height; paired left variant and side confirmed."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "base_application_exact_sku_dimensions_confirmed",
+        "source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+        "summary": "DBA historical Maloo red-caliper row gives base 42066; manufacturer exact right SKU lists curved slots, 367 x 32 mm. No exact application match independently confirmed.",
+        "checked_on": "2026-12-22",
+        "method": "manufacturer catalogue indexed extract; direct PDF inaccessible; exact SKU/product pages where available"
+      },
+      "australian_offer_evidence": {
+        "seller": "Repco",
+        "source": "https://www.repco.com.au/parts-service/braking/brake-rotors/dba-t3-4000-performance-slotted-brake-rotor-367mm-front-rh-dba42066oesr/p/A5703983",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "3 weeks",
+        "summary": "$587 each public price, $498.95 club; special order. No warehouse stock confirmed.",
+        "currency": "AUD",
+        "advertised_price_cents": 58700,
+        "price_basis": "advertised",
+        "stock_status": "special_order",
+        "stock_verified_live": false,
+        "stock_source": "https://www.repco.com.au/parts-service/braking/brake-rotors/dba-t3-4000-performance-slotted-brake-rotor-367mm-front-rh-dba42066oesr/p/A5703983",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://dba.com.au/disclaimer/",
+        "public_terms_summary": "Catalogue notice permits unaltered use/distribution with notice; not a grant for extracted database records or product images. No project-specific written licence located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "related_candidate_ids": [
+        "hsv-maloo-2014-r8-ls3-dba-dba42066oesl"
+      ],
+      "price_observation": "Reviewed 2026-12-22; source freshness: 3 weeks. $587 each public price, $498.95 club; special order. No warehouse stock confirmed.",
+      "stock_scope": "$587 each public price, $498.95 club; special order. No warehouse stock confirmed. Live stock, delivery and final fees not confirmed."
+    },
+    {
+      "fitment_verified": false,
+      "release_approved": false,
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "image_reference_url": null,
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "currency": "aud",
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "supporting_modifications": [],
+      "id": "hsv-maloo-2014-r8-ls3-dba-dba42065",
+      "manufacturer": "DBA",
+      "part_number": "DBA42065",
+      "name": "4000 Series HD plain rear brake rotor (single)",
+      "category": "brake rotor",
+      "fitment_source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+      "manufacturer_fitment_scope": "DBA 2020 catalogue Maloo R8 VF red-caliper row identifies base 42065 for rear 190 mm handbrake, 367 x 28 mm, HD variant; retailer confirms exact unsuffixed DBA42065.",
+      "manufacturer_fitment_confirmed": false,
+      "base_application_confirmed": true,
+      "price_cents": 32900,
+      "price_source": "https://www.supercheapauto.com.au/p/dba-4000-standard-kp-hsv-vf-2013--r-190mm-h-brake/SPO6491691.html",
+      "purchase_url": "https://www.supercheapauto.com.au/p/dba-4000-standard-kp-hsv-vf-2013--r-190mm-h-brake/SPO6491691.html",
+      "availability": "special_order",
+      "sell_unit": "single_rotor",
+      "quantity_for_axle": 2,
+      "axle_pair_price_cents": 65800,
+      "axle_applications": [
+        "rear"
+      ],
+      "fitment_conditions": [
+        "Confirm factory red caliper, rear rotor 367 x 28 mm, 51.7 mm height and 190 mm handbrake; exclude AP/altered brakes and 200 mm handbrake."
+      ],
+      "installation": "Qualified brake installer; two matched rear rotors required; listed price is each.",
+      "tuning": "No ECU calibration or engine gain.",
+      "approval_blockers": [
+        "Historical manufacturer listing requires current exact-SKU fitment confirmation",
+        "Special order/ETA and complete axle stock not confirmed",
+        "Written data/image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
+      ],
+      "covered_service_slots": [
+        "rear_brake_rotors"
+      ],
+      "product_url": "https://www.supercheapauto.com.au/p/dba-4000-standard-kp-hsv-vf-2013--r-190mm-h-brake/SPO6491691.html",
+      "image_reference_page": "https://www.supercheapauto.com.au/p/dba-4000-standard-kp-hsv-vf-2013--r-190mm-h-brake/SPO6491691.html",
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Red caliper, 367 x 28 mm, 51.7 mm height and 190 mm handbrake."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "historical_base_and_hd_variant_conditional",
+        "source": "https://dba.com.au/wp-content/uploads/2022/07/F721-CATALOGUE-2020.pdf#page=113",
+        "summary": "DBA indexed 2020 Maloo red-caliper rear row lists 42065 and 4000 HD, 190 mm parking brake; Supercheap confirms unsuffixed exact SKU. Current manufacturer listing not found.",
+        "checked_on": "2026-12-22",
+        "method": "manufacturer catalogue indexed extract; direct PDF inaccessible; exact SKU/product pages where available"
+      },
+      "australian_offer_evidence": {
+        "seller": "Supercheap Auto",
+        "source": "https://www.supercheapauto.com.au/p/dba-4000-standard-kp-hsv-vf-2013--r-190mm-h-brake/SPO6491691.html",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "today (direct page)",
+        "summary": "$329 each, Special Order; two required, $658 items only if unchanged.",
+        "currency": "AUD",
+        "advertised_price_cents": 32900,
+        "price_basis": "advertised",
+        "stock_status": "special_order",
+        "stock_verified_live": false,
+        "stock_source": "https://www.supercheapauto.com.au/p/dba-4000-standard-kp-hsv-vf-2013--r-190mm-h-brake/SPO6491691.html",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://dba.com.au/disclaimer/",
+        "public_terms_summary": "Catalogue notice permits unaltered use/distribution with notice; not a grant for extracted database records or product images. No project-specific written licence located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "price_observation": "Reviewed 2026-12-22; source freshness: today (direct page). $329 each, Special Order; two required, $658 items only if unchanged.",
+      "stock_scope": "$329 each, Special Order; two required, $658 items only if unchanged. Live stock, delivery and final fees not confirmed."
+    },
+    {
+      "fitment_verified": false,
+      "release_approved": false,
+      "image_url": null,
+      "image_usage_permission": "not granted",
+      "image_reference_url": null,
+      "estimated_kw": null,
+      "power_gain_kw": null,
+      "power_evidence": null,
+      "currency": "aud",
+      "verified_at": "2026-12-22",
+      "price_checked": "2026-12-22",
+      "identity": {
+        "make": "HOLDEN SPECIAL VEHICLES",
+        "model": "MALOO",
+        "year": 2014,
+        "variant": "R8",
+        "body": "UTE / PICKUP",
+        "engine": "LS3"
+      },
+      "supplier_data_permission": "pending_written_authorization",
+      "research_mode_roles": [
+        "supporting_modification_review"
+      ],
+      "supporting_modifications": [],
+      "id": "hsv-maloo-2014-r8-ls3-whiteline-w53150",
+      "manufacturer": "Whiteline",
+      "part_number": "W53150",
+      "name": "Front lower control arm bushing kit, standard alignment",
+      "category": "suspension",
+      "fitment_source": "https://whitelineperformance.com/au/search/product/suspension-parts/suspension-bushes/control-arm-bushes/control-arm-bushes-for-hsv-maloo-gen-f",
+      "manufacturer_fitment_confirmed": false,
+      "manufacturer_fitment_scope": "Whiteline vehicle selector lists W53150 for HSV GEN-F Maloo front lower control arms; specific 2014 R8 arm geometry/modifications require inspection.",
+      "price_cents": 10300,
+      "price_source": "https://whitelineperformance.com/au/front-lower-control-arm-bushing-kit-to-suit-holden-commodore-ve-vf-and-hsv-9986-w53150.html",
+      "purchase_url": "https://whitelineperformance.com/au/front-lower-control-arm-bushing-kit-to-suit-holden-commodore-ve-vf-and-hsv-9986-w53150.html",
+      "availability": "advertised_in_stock_unconfirmed",
+      "sell_unit": "one_kit_four_bushings_two_tubes",
+      "quantity_for_vehicle": 1,
+      "fitment_conditions": [
+        "Confirm GEN-F front control arm configuration and standard alignment; verify actual arm/mount and whether replacement bushes are appropriate."
+      ],
+      "installation": "Professional installation and front wheel alignment; seller lists $718 fitted estimate including alignment and consumables.",
+      "tuning": "No ECU calibration or engine gain.",
+      "approval_blockers": [
+        "Confirm actual suspension/arm configuration",
+        "Refresh stock/price before release",
+        "Written data/image permission",
+        "Actual configuration unverified",
+        "Commercial catalogue and asset licence not on record",
+        "Live stock and final price not confirmed"
+      ],
+      "covered_service_slots": [
+        "front_lower_control_arm_bushings"
+      ],
+      "product_url": "https://whitelineperformance.com/au/front-lower-control-arm-bushing-kit-to-suit-holden-commodore-ve-vf-and-hsv-9986-w53150.html",
+      "image_reference_page": "https://whitelineperformance.com/au/front-lower-control-arm-bushing-kit-to-suit-holden-commodore-ve-vf-and-hsv-9986-w53150.html",
+      "vehicle_configuration": {
+        "target": {
+          "make": "HOLDEN SPECIAL VEHICLES",
+          "model": "MALOO",
+          "year": 2014,
+          "variant": "R8",
+          "body": "UTE / PICKUP",
+          "engine": "LS3",
+          "series": "VF GEN-F",
+          "engine_displacement_l": 6.2,
+          "engine_induction": "naturally aspirated",
+          "drive": "RWD"
+        },
+        "factory_specification_source": "https://www.hsv.com.au/classics/see/gen-f/maloor8/",
+        "actual_vehicle_configuration_confirmed": false,
+        "standard_325kw_status": "under_review_not_confirmed",
+        "sv_enhanced_340kw_status": "under_review_not_confirmed",
+        "transmission_status": "6-speed manual or automatic as factory options; individual and SKU-specific requirements unverified",
+        "required_hardware": "Front lower control arm actual geometry/mounts and standard alignment."
+      },
+      "manufacturer_fitment_evidence": {
+        "status": "manufacturer_generation_hardware_conditional",
+        "source": "https://whitelineperformance.com/au/search/product/suspension-parts/suspension-bushes/control-arm-bushes/control-arm-bushes-for-hsv-maloo-gen-f",
+        "summary": "Whiteline GEN-F Maloo finder lists W53150; SKU page standard alignment, 4 bushings and 2 tubes, front axle.",
+        "checked_on": "2026-12-22",
+        "method": "public manufacturer source, cached search or page retrieval"
+      },
+      "australian_offer_evidence": {
+        "seller": "Whiteline",
+        "source": "https://whitelineperformance.com/au/front-lower-control-arm-bushing-kit-to-suit-holden-commodore-ve-vf-and-hsv-9986-w53150.html",
+        "retrieved_on": "2026-12-22",
+        "snapshot_freshness": "2 months (product); last month (vehicle finder)",
+        "summary": "$103 kit, advertised in stock; $718 fitted estimate including alignment and consumables.",
+        "currency": "AUD",
+        "advertised_price_cents": 10300,
+        "price_basis": "advertised",
+        "stock_status": "advertised_in_stock_unconfirmed",
+        "stock_verified_live": false,
+        "stock_source": "https://whitelineperformance.com/au/front-lower-control-arm-bushing-kit-to-suit-holden-commodore-ve-vf-and-hsv-9986-w53150.html",
+        "delivery_and_fees_confirmed": false
+      },
+      "written_permission_evidence": {
+        "data": "no_written_permission_on_record",
+        "image": "no_written_permission_on_record",
+        "data_permission_document": null,
+        "image_permission_document": null,
+        "public_terms_source": "https://whitelineperformance.com/au/terms-and-conditions",
+        "public_terms_summary": "Terms limit content use and marketing; internal research is not authority for commercial republication. No written project grant located.",
+        "checked_on": "2026-12-22",
+        "retailer_data_permission": "no_written_permission_on_record",
+        "supplier_contacted": false
+      },
+      "price_observation": "Reviewed 2026-12-22; source freshness: 2 months (product); last month (vehicle finder). $103 kit, advertised in stock; $718 fitted estimate including alignment and consumables.",
+      "stock_scope": "$103 kit, advertised in stock; $718 fitted estimate including alignment and consumables. Live stock, delivery and final fees not confirmed."
     }
   ],
   "research_policy": {
     "updated_at": "2026-12-22",
     "price_basis": "Advertised Australian price, not checkout confirmation; caches may lag. Do not set verified live stock from an index alone.",
     "power_basis": "estimated_kw and power_gain_kw are incremental vehicle-specific estimates only; total-output claims are separate and non-additive.",
-    "permissions": "No supplier permission or actual vehicle configuration confirmed; no customer-visible imagery. image_reference_url is internal evidence only."
+    "permissions": "No supplier permission or actual vehicle configuration confirmed; no customer-visible imagery. image_reference_url is internal evidence only.",
+    "audit": {
+      "reviewed_on": "2026-12-22",
+      "scope": "all candidates; public cached sources only, no supplier contact or direct permission received",
+      "fitment_evidence": "An exact target identity is not an individual vehicle verification. manufacturer_fitment_confirmed is restricted to a direct exact variant catalogue application; evidence classifications describe partial and historical sources.",
+      "offer_evidence": "retrieved_on indicates research retrieval, not source last update; snapshot_freshness is relative as reported by search; price and stock not live verified.",
+      "permissions": "No written permission established for any record; no supplier outreach, no image display."
+    }
   }
 }
