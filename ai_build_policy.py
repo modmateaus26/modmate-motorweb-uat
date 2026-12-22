@@ -5,7 +5,7 @@ from dataclasses import dataclass
 CURRENCY = "aud"
 SINGLE_BUILD_CENTS = 110
 MONTHLY_BUILD_CENTS = 500
-BUILD_MODES = frozenset({"safe_power", "maximum_power", "best_value"})
+BUILD_MODES = frozenset({"safe_power", "maximum_power", "street", "track", "best_value"})
 STATES = frozenset({"ACT","NSW","NT","QLD","SA","TAS","VIC","WA"})
 
 @dataclass(frozen=True)

@@ -1,0 +1,48 @@
+<!doctype html><html lang="en-AU"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build studio · ShopTheBuild Australia</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:20px;background:#091013;color:#eff5f7;font:16px/1.5 system-ui}
+nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}nav img{width:200px;margin-right:auto}a,small,output{color:#c1fa53}
+h1{font-size:clamp(32px,6vw,62px);line-height:1.05;letter-spacing:-.04em;margin:12px 0}h2,h3{margin:0 0 14px}header{margin:32px 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:16px;align-items:start}
+section,article{padding:clamp(15px,3vw,26px);background:#162228;border:1px solid #33474e;border-radius:18px;min-width:0;overflow-wrap:anywhere}
+article{background:#0c161a;padding:16px;margin:10px 0}p,label,figcaption{color:#bbcad2}input,select,button{border:1px solid #536b75;border-radius:10px;background:#0c171c;color:white;font:inherit;padding:10px;min-height:46px;max-width:100%}
+button{cursor:pointer;font-weight:650}button:hover,button.primary{background:#bcfa42;color:#10210b}button:disabled{opacity:.55}label{display:block;flex:1 1 130px;margin-bottom:12px}input,select{display:block;width:100%;margin-top:6px}
+#message{display:block;padding:12px 0}svg,#reference{width:100%;max-height:320px;object-fit:contain}#visualGarage header{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+#visualGarage h2{margin:0}figcaption{font-size:14px;margin:12px 0}#visualGarage:not(.vg-stock) .vg-paint{fill:var(--paint)}
+#visualGarage:not(.vg-stock) .vg-shell{transform:translateY(var(--drop))}
+#visualGarage:not(.vg-stock) .rim{fill:var(--rim)}
+.vg-stock .kit{display:none}.kit{stroke:#acd744;stroke-width:6;fill:none}#visualGarage:not(.vg-stock) .vg-exhaust{stroke-width:var(--pipe)}
+#login{display:inline-block;padding:12px}details{margin:16px 0}summary{cursor:pointer}button,input,select{touch-action:manipulation}
+</style></head><body>
+<nav><img src="/brand-lockup.svg" alt="ShopTheBuild"><a href="#garage">My Garage</a><a href="#shops">Workshops</a>
+<span id="auth"><a id="login" href="/login">Sign in</a></span><form hidden id="logout" method="post" action="/logout"><button>Sign out</button></form></nav>
+<header><small>AUSTRALIA / STRIPE SANDBOX · NO REAL CHARGES</small><h1>Build your Toyota 86</h1>
+<p>2015 GT and GTS pilot vehicles only. All prices in AUD.</p></header>
+<main><section><h2>Choose a registration</h2>
+<label>Victorian pilot<select id="plate"><option value="PILOTGT">PILOTGT · VIC · GT</option><option value="PILOTGTS">PILOTGTS · VIC · GTS</option></select></label>
+<p id="vehicle">Sign in to check eligibility and recover purchases.</p>
+<div class="row"><label>Build goal<select id="mode"><option value="best_value">Best value</option><option value="street">Street</option><option value="track">Track</option><option value="maximum_power">Maximum safe performance</option></select></label>
+<label>Parts budget (AUD)<input type="number" min="1" step=".01" value="500" id="budget"></label></div>
+<div id="offers"><p>Single Build gives one AI report. Unlimited Builds covers one registration with no expiry or renewal. Other vehicles require a separate purchase. Allow two seconds between checkout attempts and ten seconds between reports.</p>
+<div class="row"><button id="single" disabled>Single · A$1.10 once</button><button id="unlimited" disabled>Unlimited · A$5.00 once</button></div></div>
+<button class="primary" id="generate" hidden>Generate report · no extra charge</button>
+<output id="message" role="status"></output>
+<details><summary>What if my vehicle is missing?</summary><p>Use the full VIN and build plate to confirm year, variant, engine and drivetrain with your manufacturer. This pilot cannot verify real vehicles. Never post identifiers publicly.</p></details>
+<details><summary>How do I restore my purchase?</summary><p>Sign in with the original account and select the same state and registration. If checkout was interrupted, select the same offer to resume or verify it.</p></details></section>
+<section id="visualGarage"><header><h2>Visual Garage</h2><button>Show stock</button></header><strong class="vg-vehicle"></strong>
+<svg viewBox="0 0 600 212" role="img"></svg><output></output>
+<figcaption>Illustrative coupe styling only. Wheel examples do not represent verified products, dimensions or fitment. Styling choices are excluded from paid reports.</figcaption>
+<div class="row"><label>Finish<select id="finish"><option>Paint</option><option>Matte wrap</option></select></label><label>Body colour<input type="color" id="colour" value="#168d96"></label>
+<label>Wheel colour<input id="rim" type="color" value="#c9ad75"></label></div>
+<div class="row"><label>Wheel inspiration<select id="spokes"><option value="5">Classic five</option><option value="6">RAYS · six</option><option value="10">BBS · ten</option></select></label>
+<label>Example diameter<select id="diam"><option>16</option><option selected>17</option><option>18</option></select></label>
+<label>Stance<select id="stance"><option value="0">Standard</option><option value="4">Sport</option><option value="7">Low</option></select></label></div>
+<div class="row"><label>Exterior<select id="kit"><option>Standard</option><option>Side skirts</option><option>Skirts + spoiler</option></select></label>
+<label>Tailpipe<select id="pipe"><option value="7">Standard</option><option value="12">Wide</option></select></label></div>
+<label>Reference photo · stays on this device<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+<img hidden id="reference" alt="Your local reference photo"><button hidden id="remove">Remove photo</button></section>
+<section id="garage"><h2>My Garage</h2><h3>Purchase history</h3><div id="history">Sign in to view purchases.</div><h3>Saved reports</h3><div id="reports"></div></section>
+<section id="shops"><h2>Find a workshop</h2><label>Suburb, state, postcode or specialty<input id="locationFilter" type="search" placeholder="Try Lidcombe or NSW"></label><div id="matches" aria-live="polite"></div></section></main>
+<script src="/visual-garage.js"></script><script src="/pilot.js"></script></body></html>

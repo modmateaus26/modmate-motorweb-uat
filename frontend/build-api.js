@@ -16,9 +16,9 @@ export async function buildApi(path, body) {
 }
 export const getGarage = () => buildApi("garage");
 export const getSession = () => buildApi("session");
-export const startBuildCheckout = (vehicle, offer) => {
-  if (!["single","monthly"].includes(offer)) throw new Error("Invalid offer");
-  return buildApi("checkout",{vehicle,offer});
+export const startBuildCheckout = (vehicle, offer, mode, budget_cents) => {
+  if (!["single","unlimited"].includes(offer)) throw new Error("Invalid offer");
+  return buildApi("checkout",{vehicle,offer,mode,budget_cents});
 };
 export const requestBuild = (vehicle, mode, budget_cents, order_id) => {
   if (!["safe_power","maximum_power","best_value"].includes(mode)) throw new Error("Invalid build mode");

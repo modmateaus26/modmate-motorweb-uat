@@ -23,7 +23,11 @@ def generate_build(request, verified_parts, *, transport=None):
                 raw = response.read(262145)
             if len(raw)>262144:
                 raise ValueError("Oversized AI response")
-            return json.loads(raw)
+            result = json.loads(raw)
+            usage = result.get("usage") or {}
+            print("STB pilot token counts", int(usage.get("prompt_tokens",0)),
+                  int(usage.get("completion_tokens",0)), flush=True)
+            return result
     else:
         model = os.getenv("AI_BUILD_MODEL", "test-model")
     body = {"model":model,"max_completion_tokens":1024,"messages":[

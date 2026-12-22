@@ -69,35 +69,17 @@ class StagingCheckoutTests(unittest.TestCase):
             with patch("report_catalogue_adapter.report_catalogue", return_value=[{"id": "synthetic"}]):
                 self.assertTrue(eligibility(vehicle))
 
-    def test_html_checkout_uses_same_prepayment_gate(self):
-        session = Mock()
-        session.account.return_value = "test-account"
-        orders = Mock()
-        orders.create.return_value = "test-order"
-        stripe = Mock(return_value={"url": "https://checkout.stripe.com/test"})
-        gate = Mock(return_value=False)
-        scope = dict(urllib=urllib, html=html, SimpleCookie=SimpleCookie, sessions=session,
-                     orders=orders, stripe_create=stripe, vehicle_key=vehicle_key,
-                     start_checkout=start_checkout, _TEST_ORIGIN=ORIGIN,
-                     staging_checkout_eligibility=gate)
-        exec(extract_function("application", "/account-test/checkout"), scope)
-        def call(offer):
-            raw = urllib.parse.urlencode({"state": "VIC", "plate": "PILOTGT", "offer": offer}).encode()
-            start = Mock()
-            scope["application"]({"PATH_INFO": "/account-test/checkout", "REQUEST_METHOD": "POST",
-                                  "HTTP_COOKIE": "__Host-stb_session=test", "HTTP_ORIGIN": ORIGIN,
-                                  "CONTENT_LENGTH": str(len(raw)), "wsgi.input": io.BytesIO(raw)}, start)
-            return start.call_args.args[0]
-        for offer in ("single", "monthly"):
-            with self.subTest(offer=offer):
-                self.assertEqual(call(offer), "400 Bad Request")
-                orders.create.assert_not_called()
-                stripe.assert_not_called()
-        gate.return_value = True
-        self.assertEqual(call("single"), "200 OK")
-        orders.create.assert_called_once()
-        stripe.assert_called_once()
-
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_hosted_checkout_uses_same_prepayment_gate(self):
+        import tempfile
+        from pilot_payments import OneOff
+        with tempfile.TemporaryDirectory() as tmp:
+            stripe, gate = Mock(), Mock(return_value=False)
+            checkout = OneOff(str(Path(tmp)/'test.db'), stripe, gate)
+            for offer in ("single", "unlimited", "monthly"):
+                with self.assertRaises(ValueError):
+                    checkout.checkout("account", vehicle_key("VIC","PILOTGT"),offer)
+            stripe.assert_not_called()
+            gate.return_value = True
+            stripe.return_value = dict(id="cs_test_1",status="open",livemode=False,url="https://checkout.stripe.com/test")
+            checkout.checkout("account", vehicle_key("VIC","PILOTGT"),"single")
+            stripe.assert_called_once()

@@ -17,6 +17,8 @@ LOOKUPS = []
 
 def serve(route):
     u = urlsplit(route.request.url)
+    if u.path == "/api/build/session":
+        return route.fulfill(json={"account": False})
     if u.path == "/api/motorweb/lookup":
         LOOKUPS.append(parse_qs(u.query))
         return route.fulfill(json={"vehicles": [dict(make="Audi", model="S3", year=2018,
