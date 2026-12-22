@@ -88,7 +88,7 @@ class OneOff:
                 client_reference_id=oid, metadata=metadata, payment_intent_data={'metadata':metadata},
                 line_items=[{'quantity':1,'price_data':{'currency':'aud','unit_amount':PRICES[original],
                     'product_data':{'name':'ShopTheBuild · '+('Single Build' if original=='single' else 'Unlimited Builds for one registration')}}}],
-                success_url=ORIGIN+'/?session_id={CHECKOUT_SESSION_ID}', cancel_url=ORIGIN+'/?cancelled=1')
+                success_url=ORIGIN+'/?session_id={CHECKOUT_SESSION_ID}', cancel_url=ORIGIN+'/?cancelled=1&pilot='+v.plate)
             sid = identifier(session['id'], 'cs_test_')
             if session.get('livemode') is not False:
                 raise PermissionError()

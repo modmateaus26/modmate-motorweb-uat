@@ -1,7 +1,6 @@
 """Isolated Stripe test checkout staging service; never accepts live keys."""
 import os
 import json
-import urllib.error
 import urllib.parse
 import urllib.request
 from account_sessions import Sessions
@@ -107,44 +106,3 @@ print("STB pilot readiness", {
     "ai_enabled": os.getenv("AI_BUILD_ENABLED","").lower()=="true",
     "ai_configured": bool(os.getenv("OPENAI_API_KEY") and os.getenv("AI_BUILD_MODEL")),
 }, flush=True)
-
-# Temporary one-run checkout integration check, removed after deployment validation.
-def validate_once():
-    import tempfile
-    from staging_payment_reconcile import stripe_get, identifier
-    from ai_build_policy import vehicle_key
-    from pilot_payments import PRICES
-    with closing(connect(path)) as db, db:
-        db.execute("CREATE TABLE IF NOT EXISTS pilot_smoke (name TEXT PRIMARY KEY)")
-        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('one_time_v3',)).rowcount:
-            return
-    with tempfile.TemporaryDirectory() as folder:
-        sandbox = OneOff(folder+'/check.db',stripe_create,staging_checkout_eligibility)
-        for plate,offer in [('PILOTGT','single'),('PILOTGTS','unlimited')]:
-            try:
-                result=sandbox.checkout('test-only',vehicle_key('VIC',plate),offer)
-                with closing(connect(sandbox.path)) as db:
-                    sid=identifier(db.execute('SELECT sid FROM pilot_checkout WHERE oid=?',(result['order_id'],)).fetchone()[0],'cs_test_')
-                base='checkout/sessions/'+sid
-                try:
-                    s=stripe_get(base)
-                    line,=stripe_get(base+'/line_items')['data']
-                    checked=(s['livemode'] is False and s['mode']=='payment' and s['currency']=='aud'
-                             and s['amount_total']==PRICES[offer] and s['payment_status']=='unpaid'
-                             and line['price']['type']=='one_time' and line['price']['unit_amount']==PRICES[offer])
-                    print('STB price check',offer,PRICES[offer],checked,flush=True)
-                finally:
-                    req=urllib.request.Request('https://api.stripe.com/v1/'+base+'/expire',data=b'',
-                        headers={'Authorization':'Bearer '+os.environ['STRIPE_TEST_SECRET_KEY']})
-                    with urllib.request.urlopen(req,timeout=10) as response:
-                        print('STB expired smoke',offer,json.load(response)['status']=='expired',flush=True)
-            except urllib.error.HTTPError as exc:
-                import re
-                error=json.loads(exc.read(8192)).get('error',{})
-                detail=re.sub(r'[^A-Za-z_ ]','',error.get('message','').split(':')[0])[:85]
-                print('STB price check error',offer,exc.code,error.get('code'),error.get('param'),detail,flush=True)
-            except Exception as exc:
-                print('STB price check error',offer,type(exc).__name__,getattr(exc,'code',None),flush=True)
-
-import threading
-threading.Thread(target=validate_once,daemon=True).start()

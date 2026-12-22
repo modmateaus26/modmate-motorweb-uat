@@ -77,6 +77,10 @@ async function boot() {
   el('auth').hidden = true;
   el('logout').hidden = false;
   const q = new URLSearchParams(location.search);
+  if (q.has('cancelled') && ['PILOTGT','PILOTGTS'].includes(q.get('pilot'))) {
+    el('plate').value = q.get('pilot');
+    styleCar();
+  }
   await run(async()=>{
     if (q.has('session_id')) {
       const result = await api('checkout/verify',{session_id:q.get('session_id')});

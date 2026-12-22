@@ -57,9 +57,11 @@ class EngineEvidenceTests(unittest.TestCase):
         from engine_evidence import corroborated_engine
         vin = 'A' * 17
         row = dict(vin=vin, make='Demo', model='A', year='2015', variant='GT',
-                   **{'body-style':'coupe', 'engine-code':'TEST1'})
+                   **{'body-style':'coupe', 'engine-code':'TEST1','drivetrain':'RWD','transmission-code':'TEST6'})
         sheet = dict(row, market='AU', document_id='fixture')
         self.assertEqual(corroborated_engine(vin, row, [sheet]), 'TEST1')
+        self.assertIsNone(corroborated_engine(vin, dict(row, drivetrain='AWD'), [sheet]))
+        self.assertIsNone(corroborated_engine(vin, row, [dict(sheet, **{'transmission-code':'OTHER'})]))
         for key in sheet:
             self.assertIsNone(corroborated_engine(vin, row, [dict(sheet, **{key:''})]))
         for records in ([], [sheet, sheet], [dict(sheet, market='US')]):

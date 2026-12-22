@@ -20,10 +20,14 @@ def corroborated_engine(vin, motorweb, factory_rows):
     sheet = rows[0]
     if sheet.get('market') != 'AU' or not isinstance(sheet.get('document_id'), str) or not sheet['document_id'].strip():
         return None
-    for key in ('make', 'model', 'year', 'variant', 'body-style', 'engine-code'):
+    for key in ('make', 'model', 'year', 'variant', 'body-style', 'engine-code', 'drivetrain', 'transmission-code'):
         value = motorweb.get(key)
         if not isinstance(value, str) or not value.strip() or value != sheet.get(key):
             return None
+    if sheet['drivetrain'] not in {'RWD','FWD','AWD','4WD'}:
+        return None
+    if sheet['transmission-code'].upper() in {'UNKNOWN','NA','NONE','TBC','N/A'}:
+        return None
     if not re.fullmatch('[0-9]{4}', sheet['year']):
         return None
     code = sheet['engine-code']
@@ -42,7 +46,7 @@ def inspect_projection(xml):
         raise ValueError('Expected auto-description')
     rows = root.findall('vehicle')
     return {name: sum(bool((row.findtext(name) or '').strip()) for row in rows)
-            for name in ('vin', 'engine-code', 'engine', 'engine-number', 'variant', 'body-style')}
+            for name in ('vin', 'engine-code', 'engine', 'engine-number', 'variant', 'body-style', 'drivetrain', 'transmission-code')}
 
 
 if __name__ == '__main__':

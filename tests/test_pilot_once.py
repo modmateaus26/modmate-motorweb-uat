@@ -121,3 +121,18 @@ class Purchases(unittest.TestCase):
             self.assertFalse(self.demo.store.throttle('pilot',10))
             self.assertTrue(self.demo.store.throttle('other',10))
             self.assertTrue(self.demo.store.throttle('pilot',10))
+
+
+class Metrics(unittest.TestCase):
+    def test_gain_evidence(self):
+        from pilot_metrics import gain_note
+        self.assertIn('No supported',gain_note({'verified_gain_kw':[1,2]}))
+        self.assertIn('No supported',gain_note({'verified_gain_kw':[3,1],'gain_source':'fixture'}))
+        self.assertIn('1.3–2.7 hp',gain_note({'verified_gain_kw':[1,2],'gain_source':'fixture'}))
+
+    def test_sample_economics(self):
+        from pilot_metrics import economics
+        from decimal import Decimal
+        self.assertEqual(economics(1000,500,'10','20','1'),(Decimal('0.02'),200))
+        with self.assertRaises(ValueError):
+            economics(0,0,'10','20','1')

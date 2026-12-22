@@ -7,6 +7,7 @@ from pathlib import Path
 from ai_build_policy import vehicle_key, build_request
 from paid_report_store import save_paid_report
 from pilot_payments import ORIGIN
+from pilot_metrics import gain_note
 from report_catalogue_adapter import report_catalogue
 from stripe_build_webhook import verified_event
 
@@ -53,6 +54,7 @@ def storefront(sessions, garage, payments, resolver, generator):
                     session = event['data']['object']
                     if session.get('metadata',{}).get('purpose') == 'pilot_once' and session.get('payment_status') == 'paid':
                         payments.verify(session['id'])
+                        print('STB verified test webhook', flush=True)
                 return ok({'received':True})
             token = SimpleCookie(env.get('HTTP_COOKIE','')).get('__Host-stb_session')
             account = sessions.account(token.value) if token else None
@@ -72,7 +74,9 @@ def storefront(sessions, garage, payments, resolver, generator):
                 raise ValueError()
             body = json.loads(env['wsgi.input'].read(n))
             if url == '/api/build/checkout/verify':
-                return ok(payments.verify(body['session_id'],account))
+                verified = payments.verify(body['session_id'],account)
+                print('STB verified test return', verified['offer'], verified['cents'], flush=True)
+                return ok(verified)
             v = vehicle_key(**body['vehicle'])
             if v.state != 'VIC' or v.vin or v.plate not in ('PILOTGT','PILOTGTS'):
                 raise ValueError()
@@ -104,11 +108,12 @@ def storefront(sessions, garage, payments, resolver, generator):
                          'best_value':'Compare installed quotes against the parts budget.',
                          'safe_power':'Check maintenance history first.'}
                 report['notice'] += ' ' + notes[request['mode']] + (
-                    ' Verify the factory airbox and seal. Stop if modified. No supported kW or hp gain is published for this combination.')
+                    ' Verify the factory airbox and seal. Stop if modified. ') + gain_note(parts[0])
                 if active[1] == 'single':
                     save_paid_report(payments.path,active[0],account,v,report)
                 else:
                     garage.save(account,v,report)
+                print('STB pilot report saved', active[1], flush=True)
                 return ok(report)
             raise PermissionError()
         except PermissionError:
