@@ -1,5 +1,39 @@
 # ShopTheBuild Australia | Staging audit
 
+## One-off pricing release from 9a81db7
+
+**Current policy overrides earlier pilot notes below.** Single Build costs A$1.10 once for one report. Unlimited Builds costs A$5.00 once for the selected registration and state. It has no expiry, rebilling or generation count cap. A different vehicle needs a separate purchase. The previous offline offer configuration and monthly demo were retired. Legacy payment records and live subscriptions were left alone.
+
+### Staging scope and release evidence
+
+- Only branch `staging-checkout-eligibility-fix` in `modmateaus26/modmate-motorweb-uat` was updated. The new [pilot storefront](https://shopthebuild-build-staging.onrender.com/) shares the existing Render staging backend, PostgreSQL database and Auth0 configuration. No paid hosting resource was added. The complete public site, existing live checkout and supplier research branch remain separate.
+- 9e70154 introduced the pilot storefront. Integration checks in bca487e and 8a393c3 exposed a Stripe HTTP 400 for the deprecated payment_method_types argument. b01b9e1 removed it. Render test deployment dep-dclfp5lg1s2s73f21qi0 created real Stripe sandbox sessions and read back both line items. The single session returned AUD 110 cents and the unlimited session returned AUD 500 cents. Both were one-time, unpaid, test-mode sessions. Both were immediately expired and confirmed expired. The checks used temporary isolated databases, with no user entitlements granted.
+- a954623 removes the temporary smoke code. Render deployment dep-dclfq4uc6qcc73d4dro0 is live on that commit. The new application never initiates payments or AI generation at startup.
+- Server-side prices use Stripe inline price data. A pending order is reused per account and Victorian registration with its order ID as the Stripe idempotency key. Cancelling returns to the pilot without granting access. An open session can be resumed. An expired session is retired. An unresolved creation older than 23 hours requires manual review to avoid another charge.
+- Verification checks authenticated ownership or signed webhook, test mode, session and order references, payment status, offer, exact amount, currency, single quantity, one-time line item and unique payment intent. The stored order survives session revocation and service restart. Recovery requires the same authenticated identity. The active entitlement hides the purchase buttons and bypasses new checkout. Account-specific rate limits of two seconds between checkouts and ten seconds between reports are disclosed in the pilot.
+- The app serves only the storefront and allowlisted assets, with no cross-origin credentials or wildcard CORS. Unauthenticated Garage, checkout and report requests returned HTTP 401. Login redirected to the identity provider. Health and session routes returned 200. Signed-out pages and account APIs use no-store. The review covers these functional controls only.
+
+### Functional checks
+
+- The final hosted signed-out page passed at 390 and 1440 pixels, including price visibility, disabled checkout, pilot selection, stock comparison, wheel changes, location search and document width. Local browser regression passed all 19 pages at 320, 390, 768 and 1440 pixels.
+
+- `python -m unittest discover -s tests` passed 134 tests and root discovery passed 15. Node strict-year tests and JS syntax checks passed.
+- `python tests/frontend_stage.py` runs the actual staging UI and WSGI handlers with offline payment and model transports at 390 and 1440 pixels. Both widths passed. The test clock advances between actions. A separate test checks rejection during the cooldown and recovery afterwards. Two simulated purchases saved three reports with a single unlimited charge. Tests also cover restart, other accounts, other plates, sign-out, expired, incomplete, duplicate, wrong amount and signed or altered webhook payloads.
+- The hosted pilot offers GT and GTS synthetic VIC identifiers only. The lookup resolves server-owned exact fixtures. No public registration or VIN can acquire the airbox exception. [MotorWeb](https://www.motorweb.com.au/) lists NEVDIS, V-Facts and engine and transmission information. Exact Australian engine, drivetrain and transmission codes still require trusted provider fields and VIN-matched manufacturer records. The offline evidence check rejects absent or contradictory records. A manufacturer build sheet has not been obtained.
+- The pilot currently limits generation to one verified catalogue option. This prevents unsupported combinations. Goal options cover best value, street, track and maximum safe performance. Recommendations include Australian parts prices, maintenance and fitment guidance. A part needs a reviewed kW range and evidence source before conversion to hp. No gain was invented for the test air filter.
+- The Visual Garage is a generic illustrative coupe. Compare stock and custom wheel styles, colours, diameters, wraps, stance, skirts, spoiler and exhaust. These controls do not establish physical fitment or order parts. Reference photos are local browser object URLs, removed on demand and never sent to the server. Workshop search combines location and specialty tokens from the existing directory.
+- Provider token counts are recorded without prompts or account identifiers. Run `python pilot_metrics.py --help` for the AUD calculator. Use actual input and output counts, applicable AUD rates per million and non-model costs. Its break-even count does not restrict access.
+
+### External verification still required
+
+The Stripe test webhook secret was absent at deployment. Configure a sandbox destination at `https://shopthebuild-build-staging.onrender.com/stripe-test/webhook` for checkout.session.completed and checkout.session.async_payment_succeeded, and supply its signing secret privately as STRIPE_TEST_WEBHOOK_SECRET on the existing staging service. The signed-in return flow independently retrieves and verifies the Checkout Session. No webhook is accepted without the secret.
+
+The shared authenticated browser was unavailable. Paid completion, real webhook delivery, cross-device Auth0 recovery and genuine AI delivery on this revision remain outstanding. Previous releases' successful reports are historical evidence only. AI credentials were reported configured, but spending limits and provider rates were not verified. No fresh paid AI call was made in the audit.
+
+---
+
+## Historical audit entries
+
 ## Release record
 
 Work stayed on `modmateaus26/modmate-motorweb-uat` branch `staging-checkout-eligibility-fix`. Base 4992806. Commit 858f4cf covers lookup and catalogue safeguards. Commit e270f72 covers the browser experience and regression coverage.
