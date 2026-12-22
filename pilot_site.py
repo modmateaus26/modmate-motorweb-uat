@@ -98,28 +98,10 @@ def storefront(sessions, garage, payments, resolver, generator):
                     return reply('429 Too Many Requests',{'error':'Wait two seconds before retrying checkout.'})
                 return ok(payments.checkout(account,v,body['offer']))
             if url == '/api/build/report':
-                active = payments.active(account,v)
-                if not active:
-                    raise PermissionError()
-                if not payments.throttle('report:'+account, 10):
+                try:
+                    return ok(fulfill_report(payments, garage, generator, account, v, request, parts))
+                except ReportBusy:
                     return reply('429 Too Many Requests',{'error':'Wait ten seconds between reports.'})
-                report = generator(request,parts)
-                if len(report['parts']) != 1 or report['parts'][0]['id'] != parts[0]['id']:
-                    raise ValueError()
-                report['goal'] = request['mode']
-                notes = {'street':'Confirm road and emissions compliance before fitting.',
-                         'track':'Check event rules and inspect the filter after dusty sessions.',
-                         'maximum_power':'Measure a baseline before further changes. Avoid unsupported tuning.',
-                         'best_value':'Compare installed quotes against the parts budget.',
-                         'safe_power':'Check maintenance history first.'}
-                report['notice'] += ' ' + notes[request['mode']] + (
-                    ' Verify the factory airbox and seal. Stop if modified. ') + gain_note(parts[0])
-                if active[1] == 'single':
-                    save_paid_report(payments.path,active[0],account,v,report)
-                else:
-                    garage.save(account,v,report)
-                print('STB pilot report saved', active[1], flush=True)
-                return ok(report)
             raise PermissionError()
         except PermissionError:
             return reply('403 Forbidden',{'error':'No verified access for this registration. Check your purchases.'})
@@ -128,3 +110,33 @@ def storefront(sessions, garage, payments, resolver, generator):
         except Exception:
             return reply('503 Service Unavailable',{'error':'Service unavailable. Check My Garage before retrying.'})
     return app
+
+
+class ReportBusy(Exception):
+    pass
+
+
+def fulfill_report(payments, garage, generator, account, v, request, parts):
+    """Only server-resolved principals, pilot identities and trusted catalogue rows."""
+    active = payments.active(account,v)
+    if not active:
+        raise PermissionError()
+    if not payments.throttle('report:'+account, 10):
+        raise ReportBusy()
+    report = generator(request,parts)
+    if len(report['parts']) != 1 or report['parts'][0]['id'] != parts[0]['id']:
+        raise ValueError()
+    report['goal'] = request['mode']
+    notes = {'street':'Confirm road and emissions compliance before fitting.',
+             'track':'Check event rules and inspect the filter after dusty sessions.',
+             'maximum_power':'Measure a baseline before further changes. Avoid unsupported tuning.',
+             'best_value':'Compare installed quotes against the parts budget.',
+             'safe_power':'Check maintenance history first.'}
+    report['notice'] += ' ' + notes[request['mode']] + (
+        ' Verify the factory airbox and seal. Stop if modified. ') + gain_note(parts[0])
+    if active[1] == 'single':
+        save_paid_report(payments.path,active[0],account,v,report)
+    else:
+        garage.save(account,v,report)
+    print('STB pilot report saved', active[1], flush=True)
+    return report
