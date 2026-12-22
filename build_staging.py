@@ -377,3 +377,52 @@ def verify_real_pilot_once():
             print("STB real AI pilot "+variant+": FAIL "+type(exc).__name__,flush=True)
 
 verify_real_pilot_once()
+
+
+def verify_staging_gt_receipt():
+    if os.getenv("RENDER_SERVICE_NAME") != "shopthebuild-build-staging":
+        return
+    from staging_payment_reconcile import stripe_get, identifier
+    with closing(connect(path)) as db:
+        db.execute("SET TRANSACTION READ ONLY")
+        row = db.execute("""
+            SELECT o.id, o.payment_id, o.amount, o.consumed,
+                   g.created_at, g.report, g.xmin = o.xmin
+            FROM build_orders o LEFT JOIN garage_builds g
+              ON g.account_id=o.account AND g.state=o.state
+              AND g.plate=o.plate AND g.vin=o.vin
+            WHERE o.state='VIC' AND o.plate='PILOTGT' AND o.vin=''
+              AND o.offer='single' AND encode(sha256(convert_to(o.id,'UTF8')),'hex')=?
+            ORDER BY (g.xmin=o.xmin) DESC, g.created_at DESC LIMIT 1
+        """, ("cfb3539483ab0c8768b3b50277c131095c015018d17d182c23c985c9aa2531ce",)).fetchone()
+    if not row:
+        print("GT-audit no matching order", flush=True)
+        return
+    order, payment, amount, used, saved, raw, atomic = row
+    report = json.loads(raw or "{}")
+    parts = report.get("parts", [])
+    correct = (report.get("parts_total_cents")==10799 and len(parts)==1
+               and parts[0].get("id")=="kn-33-2300-2015-gt")
+    print("GT-audit garage", saved, atomic, correct, used, amount, flush=True)
+    pid = identifier(payment, "pi_")
+    intent = stripe_get("payment_intents/" + pid)
+    if (intent.get("livemode") is False and intent.get("id")==pid
+            and intent.get("status")=="succeeded" and intent.get("currency")=="aud"
+            and intent.get("amount_received")==intent.get("amount")==amount==110
+            and intent.get("metadata",{}).get("order_id")==order):
+        print("GT-audit sandbox succeeded AUD 110", intent.get("created"), flush=True)
+    else:
+        print("GT-audit intent mismatch", flush=True)
+    sessions = stripe_get("checkout/sessions?payment_intent=" + pid + "&limit=1")
+    for s in sessions.get("data", []):
+        if (s.get("livemode") is False and s.get("payment_intent")==pid
+                and s.get("status")=="complete" and s.get("payment_status")=="paid"
+                and s.get("currency")=="aud" and s.get("amount_total")==110
+                and s.get("mode")=="payment" and s.get("client_reference_id")==order
+                and s.get("metadata",{}).get("order_id")==order):
+            print("GT-audit checkout paid AUD 110", flush=True)
+
+try:
+    verify_staging_gt_receipt()
+except Exception as exc:
+    print("GT-audit unavailable", type(exc).__name__, flush=True)
