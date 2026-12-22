@@ -64,7 +64,26 @@ def exercise(browser,width,tmp):
             assert loc('#offers').is_hidden()
     assert demo.created==[110,500]
     assert not errors,errors
+    demo.sessions.revoke(demo.token)
+    page.reload()
+    loc('#login').wait_for()
+    assert loc('#single').is_disabled()
     context.close()
+
+    # New app objects, new session and a clean browser profile, same persistent ledger.
+    demo = Demo(tmp+'/pilot.db')
+    other = browser.new_context(offline=True,service_workers='block',viewport=dict(width=width,height=844))
+    other.route('**/*',handle)
+    page = other.new_page()
+    page.set_default_timeout(6000)
+    page.goto(ORIGIN)
+    loc = page.locator
+    loc('#reports article').nth(2).wait_for()
+    loc('#plate').select_option('PILOTGTS')
+    loc('#generate').click()
+    loc('#reports article').nth(3).wait_for()
+    assert loc('#history article').count()==2 and not demo.created
+    other.close()
     print(width,'passed',flush=True)
 
 

@@ -6,6 +6,12 @@ const statusText = message => {el('message').textContent = message;};
 async function api(path, payload) {
   const res = await fetch('/api/build/'+path, {cache:'no-store', signal:AbortSignal.timeout(45000),
     ...(payload ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)} : {})});
+  if (res.status === 401 && path !== 'session') {
+    location.replace('/');
+    throw new Error('Session expired. Sign in to restore your purchases.');
+  }
+  if (!(res.headers.get('content-type') || '').includes('application/json'))
+    throw new Error('The service is unavailable. Reload My Garage before retrying.');
   const data = await res.json();
   if (!res.ok) throw new Error(data.error);
   return data;
@@ -18,7 +24,8 @@ function card(container, title, details) {
   el(container).append(article);
 }
 async function refresh() {
-  const [info, garage] = await Promise.all([api('lookup',{vehicle:vehicle()}),api('garage')]);
+  const info = await api('lookup',{vehicle:vehicle()});
+  const garage = await api('garage');
   el('vehicle').textContent = '2015 Toyota 86 '+info.identity.variant+' · FA20D · '+info.part+' · '+money(info.cents)+' parts';
   el('offers').hidden = !!info.access;
   el('generate').hidden = !info.access;
@@ -46,7 +53,10 @@ async function run(action) {
     statusText(message || '');
   } catch(e) {
     statusText(e.name === 'TimeoutError' ? 'Timed out. Reload My Garage before retrying.' : e.message);
-    el('single').disabled = el('unlimited').disabled = el('auth').hidden === false;
+    if (el('generate').hidden && el('offers').hidden) {
+      el('vehicle').textContent = 'Could not load this registration. Reload to retry.';
+    }
+    el('single').disabled = el('unlimited').disabled = !el('auth').hidden;
   } finally {
     el('plate').disabled = el('generate').disabled = false;
   }
@@ -69,7 +79,11 @@ for (const id of ['generate','single','unlimited']) el(id).onclick = () => run(a
 });
 el('plate').onchange = () => {
   styleCar();
-  if (el('auth').hidden) run(async()=>{});
+  if (el('auth').hidden) {
+    el('vehicle').textContent = 'Looking up the selected registration…';
+    el('generate').hidden = el('offers').hidden = true;
+    run(async()=>{});
+  }
 };
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 async function boot() {

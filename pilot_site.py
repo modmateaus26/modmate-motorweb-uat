@@ -66,7 +66,9 @@ def storefront(sessions, garage, payments, resolver, generator):
                 start('303 See Other',HEADERS+[('Location','/')])
                 return [b'']
             if method == 'GET' and url == '/api/build/garage':
-                return ok(dict(builds=garage.list(account), purchases=payments.history(account)))
+                builds = [dict(plate=row['plate'], report=row['report']) for row in garage.list(account)
+                          if row['state']=='VIC' and row['plate'] in ('PILOTGT','PILOTGTS') and not row['vin']]
+                return ok(dict(builds=builds, purchases=payments.history(account)))
             if method != 'POST' or env.get('HTTP_ORIGIN') != ORIGIN:
                 raise PermissionError()
             n = int(env.get('CONTENT_LENGTH') or 0)
@@ -84,8 +86,8 @@ def storefront(sessions, garage, payments, resolver, generator):
             parts = report_catalogue(identity, staging_factory_airbox_fixture=True)
             if len(parts) != 1:
                 raise ValueError()
-            active = payments.active(account,v)
             if url == '/api/build/lookup':
+                active = payments.recover(account,v)
                 return ok(dict(identity=identity,part=parts[0]['name'],cents=parts[0]['price_cents'],
                                access=active[1] if active else None))
             request = build_request(body['mode'], v, identity, body['budget_cents'])
@@ -95,7 +97,10 @@ def storefront(sessions, garage, payments, resolver, generator):
                 if not payments.throttle('checkout:'+account, 2):
                     return reply('429 Too Many Requests',{'error':'Wait two seconds before retrying checkout.'})
                 return ok(payments.checkout(account,v,body['offer']))
-            if url == '/api/build/report' and active:
+            if url == '/api/build/report':
+                active = payments.active(account,v)
+                if not active:
+                    raise PermissionError()
                 if not payments.throttle('report:'+account, 10):
                     return reply('429 Too Many Requests',{'error':'Wait ten seconds between reports.'})
                 report = generator(request,parts)

@@ -136,3 +136,95 @@ class Metrics(unittest.TestCase):
         self.assertEqual(economics(1000,500,'10','20','1'),(Decimal('0.02'),200))
         with self.assertRaises(ValueError):
             economics(0,0,'10','20','1')
+
+
+@patch.dict(os.environ, AI_BUILD_ENABLED='true')
+class ReturnRecovery(unittest.TestCase):
+    def test_missed_return_recovery_and_single_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Demo(tmp+'/recover.db')
+            v = vehicle_key('VIC','PILOTGT')
+            data = json.dumps(dict(vehicle=dict(state='VIC',plate='PILOTGT'),
+                                   mode='street',budget_cents=15000)).encode()
+            url = d.store.checkout('pilot',v,'single')['checkout_url']
+            sid = url.split('/')[-1]
+            d.data['checkout/sessions/'+sid].update(status='complete', payment_status='paid')
+            self.assertIsNone(d.store.recover('someone-else', v))
+            self.assertIsNone(d.store.recover('pilot',vehicle_key('VIC','PILOTGTS')))
+            self.assertEqual(json.loads(d.request('/api/build/lookup',data)[2])['access'],'single')
+            self.assertEqual(d.request('/api/build/report',data)[0],200)
+            d.store.verify(sid,'pilot')
+            self.assertIsNone(d.store.recover('pilot',v))
+            self.assertEqual(d.request('/api/build/report',data)[0],403)
+            Garage(d.path).save('pilot',vehicle_key('VIC','TEST123'),dict(notice='unrelated'))
+            saved = json.loads(d.request('/api/build/garage',method='GET')[2])
+            self.assertEqual(len(saved['builds']),1)
+            self.assertEqual(set(saved['builds'][0]),{'plate','report'})
+            self.assertEqual(d.created,[110])
+
+    def test_expired_session_cannot_activate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Demo(tmp+'/recover.db')
+            v = vehicle_key('VIC','PILOTGTS')
+            first = d.store.checkout('pilot',v,'unlimited')
+            sid = first['checkout_url'].split('/')[-1]
+            d.data['checkout/sessions/'+sid].update(status='expired')
+            self.assertIsNone(d.store.recover('pilot',v))
+            self.assertFalse(d.store.history('pilot'))
+            self.assertEqual(d.created,[500])
+
+    def test_delayed_success_requires_valid_signature_and_paid_session(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, STRIPE_TEST_WEBHOOK_SECRET='whsec_fixture'):
+            d = Demo(tmp+'/async.db')
+            v = vehicle_key('VIC','PILOTGTS')
+            sid = d.store.checkout('pilot',v,'unlimited')['checkout_url'].split('/')[-1]
+            session = d.data['checkout/sessions/'+sid]
+            session.update(status='complete',payment_status='unpaid')
+
+            def send(event, age=0):
+                raw = json.dumps(dict(livemode=False,type=event,data={'object':session})).encode()
+                ts = str(int(time.time())-age)
+                sig = hmac.new(b'whsec_fixture',ts.encode()+b'.'+raw,hashlib.sha256).hexdigest()
+                return d.request('/stripe-test/webhook',raw,'t='+ts+',v1='+sig)[0]
+
+            self.assertEqual(send('checkout.session.completed'),200)
+            self.assertFalse(d.store.active('pilot',v))
+            session.update(payment_status='paid')
+            self.assertEqual(send('checkout.session.async_payment_succeeded',600),400)
+            self.assertFalse(d.store.active('pilot',v))
+            self.assertEqual(send('checkout.session.async_payment_succeeded'),200)
+            self.assertEqual(send('checkout.session.completed'),200)
+            self.assertEqual(d.store.active('pilot',v)[1],'unlimited')
+            self.assertEqual(len(d.store.history('pilot')),1)
+
+    def test_entitlements_after_clean_process_restart(self):
+        import subprocess
+        import sys
+        from pathlib import Path
+        setup = """
+import json,sys
+sys.path.insert(0,'tests')
+from test_pilot_once import Demo,vehicle_key
+d = Demo(sys.argv[1])
+v = vehicle_key('VIC','PILOTGTS')
+data = json.dumps(dict(vehicle=dict(state='VIC',plate=v.plate),
+                       mode='street',budget_cents=15000)).encode()
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            for step in ["""
+sid = d.store.checkout('pilot',v,'unlimited')['checkout_url'].split('/')[-1]
+d.data['checkout/sessions/'+sid].update(status='complete',payment_status='paid')
+d.store.verify(sid,'pilot')
+d.sessions.revoke(d.token)
+assert not d.sessions.account(d.token)
+""", """
+assert d.store.checkout('pilot',v,'single') == {'access':True}
+assert d.request('/api/build/report',data)[0]==200
+assert not d.created
+""", """
+assert d.store.active('pilot',v)[1]=='unlimited'
+assert len(json.loads(d.request('/api/build/garage',method='GET')[2])['builds'])==1
+assert not d.created
+"""]:
+                subprocess.run([sys.executable,'-c',setup+step,tmp+'/restart.db'],
+                               cwd=Path(__file__).resolve().parents[1],check=True,timeout=15)

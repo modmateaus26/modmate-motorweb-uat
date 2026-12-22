@@ -48,6 +48,31 @@ class OneOff:
                 ((offer='single' AND amount=110) OR (offer='unlimited' AND amount=500))
                 ORDER BY offer DESC LIMIT 1""", (account,v.state,v.plate)).fetchone()
 
+    def recover(self, account, v):
+        """Recover a missed return or webhook. Never create a session on lookup."""
+        active = self.active(account, v)
+        if active:
+            return active
+        with closing(connect(self.path)) as db:
+            row = db.execute("""SELECT sid FROM pilot_checkout JOIN build_orders ON oid=id
+                WHERE account=? AND state=? AND plate=? AND vin='' AND consumed=0
+                AND payment_id IS NULL AND sid IS NOT NULL AND expired=0
+                ORDER BY created DESC LIMIT 1""", (account,v.state,v.plate)).fetchone()
+        if not row:
+            return self.active(account, v)
+        sid = identifier(row[0], 'cs_test_')
+        if not self.throttle('recover:'+sid, 3):
+            return self.active(account, v)
+        session = self.get('checkout/sessions/'+sid)
+        if session.get('id') != sid or session.get('livemode') is not False:
+            raise PermissionError()
+        if session.get('status') == 'complete' and session.get('payment_status') == 'paid':
+            self.verify(sid, account)
+        elif session.get('status') == 'expired':
+            with closing(connect(self.path)) as db, db:
+                db.execute('UPDATE pilot_checkout SET expired=1 WHERE sid=?', (sid,))
+        return self.active(account, v)
+
     def checkout(self, account, v, offer):
         if offer not in PRICES or self.eligible(v) is not True:
             raise ValueError('Unavailable vehicle or offer')
