@@ -50,7 +50,7 @@ class CatalogueAdapterTests(unittest.TestCase):
                     path.write_text(json.dumps(dict(status="approved_for_reports",parts=[part])))
                     self.assertEqual(adapter.report_catalogue(identity),[])
                     self.assertEqual(len(adapter.report_catalogue(identity,staging_factory_airbox_fixture=True)),1)
-                    for field,value in (("source","MotorWeb"),("year",2016),("engine","FA24"),("variant","Unknown")):
+                    for field,value in (("modified",True),("airbox","aftermarket"),("source","MotorWeb"),("year",2016),("engine","FA24"),("variant","Unknown")):
                         self.assertEqual(adapter.report_catalogue(dict(identity,**{field:value}),staging_factory_airbox_fixture=True),[])
                     for record in (dict(part,availability="backorder"),dict(part,fitment_verified=False),dict(part,fitment_conditions=["Other condition"])):
                         path.write_text(json.dumps(dict(status="approved_for_reports",parts=[record])))

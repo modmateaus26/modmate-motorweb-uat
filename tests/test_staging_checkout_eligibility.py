@@ -27,6 +27,31 @@ def extract_function(name, marker=None):
 
 
 class StagingCheckoutTests(unittest.TestCase):
+    @patch.dict(os.environ, AI_BUILD_ENABLED="true")
+    def test_only_victorian_pilot_keys_use_real_catalogue_exception(self):
+        from report_catalogue_adapter import report_catalogue
+
+        motorweb = Mock()
+        scope = dict(os=os, resolve_motorweb_uat=motorweb)
+        for name in ("resolve_pilot_vehicle", "staging_checkout_eligibility"):
+            exec(extract_function(name), scope)
+        eligible = scope["staging_checkout_eligibility"]
+        for plate, variant in (("PILOTGT", "GT"), ("PILOTGTS", "GTS")):
+            key = vehicle_key("VIC", plate)
+            identity = scope["resolve_pilot_vehicle"](key)
+            self.assertEqual(identity["variant"], variant)
+            self.assertTrue(eligible(key))
+            motorweb.assert_not_called()
+            self.assertEqual(report_catalogue(identity), [])
+            parts = report_catalogue(identity, staging_factory_airbox_fixture=True)
+            self.assertEqual([p["id"] for p in parts], ["kn-33-2300-2015-" + variant.lower()])
+            motorweb.return_value = dict(identity, source="MotorWeb")
+            for other in (vehicle_key("NSW", plate), vehicle_key("VIC", "OTHER"),
+                          vehicle_key("VIC", plate, "A" * 17)):
+                self.assertFalse(eligible(other))
+                motorweb.assert_called_once_with(other)
+                motorweb.reset_mock()
+
     def test_catalogue_preflight_fails_closed(self):
         resolver = Mock(return_value={"make": "Toyota", "model": "86", "year": 2015,
                                       "engine": "FA20D", "body": "coupe", "variant": "GT"})
