@@ -117,12 +117,16 @@ def measure_pilots():
     with closing(connect(path)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS pilot_smoke (name TEXT PRIMARY KEY)")
         if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING",
-                          ('bounded_ai_v1',)).rowcount:
+                          ('bounded_ai_configured_v1',)).rowcount:
             return
 
     def measured(body):
         # Cap even if configured model pricing is unknown. Do not change service configuration.
-        body['model'] = 'gpt-5.4-mini'
+        allowed = ('gpt-5-mini','gpt-5-nano','gpt-5.4-nano','gpt-4.1-mini','gpt-4.1-nano',
+                   'gpt-4o-mini','gpt-4o','gpt-4.1')
+        if body['model'] not in allowed:
+            raise ValueError('Unconfirmed model pricing')
+        print('STB metered model',body['model'],flush=True)
         body['store'] = False
         body['max_completion_tokens'] = 1024
         raw = json.dumps(body).encode()
@@ -135,7 +139,7 @@ def measure_pilots():
         usage = result['usage']
         print('STB metered AI',variant, int(usage['prompt_tokens']),
               int(usage.get('prompt_tokens_details',{}).get('cached_tokens',0)),int(usage['completion_tokens']),
-              result.get('model','').startswith('gpt-5.4-mini'),result.get('service_tier','default')=='default',
+              result.get('model','').startswith(body['model']),result.get('service_tier','default')=='default',
               'same model',os.getenv('AI_BUILD_MODEL') in ('gpt-5.4-mini',result.get('model')),flush=True)
         return result
 
