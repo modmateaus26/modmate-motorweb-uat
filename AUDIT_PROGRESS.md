@@ -1,6 +1,54 @@
 # ShopTheBuild Australia | Staging audit
 
-## One-off pricing release from 9a81db7
+## Release candidate from f0bb0bb
+
+**Production decision — hold.** [Production release gates and rollback](PRODUCTION_RELEASE_CHECKLIST.md) lists the required evidence and steps. This entry supersedes older test counts, model estimates and release status below. Only the staging branch and existing staging service were used.
+
+The final staging application is `bee9a93` on Render deployment `dep-dclg2re1egvs73bpt9bg`. Temporary audit jobs were removed. The signed webhook destination is enabled in the matching sandbox. The only remaining customer journey gaps for these purchases are external webhook delivery and interactive hosted account recovery. General production readiness also requires the data, privacy, operating and approval gates in the checklist.
+
+### New checks and fixes
+
+- Code commit 96ae644 recovers paid sessions when a customer misses the redirect or webhook. It checks the authenticated account's existing checkout for the same registration, without creating a session. Only server-confirmed test payments at the expected price count. A replay cannot restore a consumed single. Purchase history refreshes after reconciliation.
+- Garage responses now omit unrelated synthetic vehicles, VINs and internal build identifiers. Switching vehicles hides the old offer and report actions until the selected vehicle loads. Failed API responses provide recovery guidance. The pilot does not serve the full public website.
+- The offline suite passed 138 tests under tests and 15 at repository root, plus Node fitment tests, JavaScript syntax checks and Git whitespace checks. Local browser coverage includes 19 pages at 320, 390, 768 and 1440 pixels. Run `python tests/hosted_pilot_audit.py` for the read-only hosted pilot checks covering navigation, same-page links, pricing, signed-out controls, styling previews, mobile overflow and workshop search.
+- `python tests/frontend_stage.py` exercises the WSGI application and browser with controlled Stripe and AI responses. Two simulated orders produced four saved reports, one GT and three GTS. Session revocation, a fresh browser profile, new app instances and a separate three-process SQLite test verified recovery without further checkout. The browser test advances mock time for throttling. This does not prove external Auth0, actual Stripe fulfillment or hosted PostgreSQL restart recovery.
+- Local signature tests cover valid and altered bodies, expired timestamps, delayed success and duplicate delivery. Stripe's [fulfillment guidance](https://docs.stripe.com/checkout/fulfillment) supports independently checking paid status and repeated delivery. The deployed POST route is `/stripe-test/webhook`. Its required Render variable is `STRIPE_TEST_WEBHOOK_SECRET`. The connector was subsequently authorised for the ShopTheBuild sandbox. One enabled test destination was created for checkout.session.completed and checkout.session.async_payment_succeeded. Its secret was set directly on Render using a merge. Readiness reported true. No live operations were attempted.
+- Two separate, already paid orders were found and matched to the new service by checkout ID, order reference, amount, state, registration and offer. These are distinct from the two expired integration checks. The sandbox confirmed mode payment, paid status, one item of quantity one, AUD, one-time price and no subscription. The staging PostgreSQL ledger matched the corresponding payment intents. No duplicate purchases were made.
+- [Australia's Register of Approved Vehicles](https://rav.infrastructure.gov.au/) supports full VIN lookup for vehicles provided under the RVSA. It does not establish the current installed engine or aftermarket modifications. [MotorWeb](https://www.motorweb.com.au/) describes NEVDIS, V-Facts, engine and transmission information but does not establish the exact identifiers available in this AutoDescription feed. Obtain documented field semantics, a VIN-specific Australian manufacturer build record and confirmation of modifications. Do not infer compatibility from fuel, displacement, badges or a US decoder. No real VIN was submitted.
+
+### Paid sandbox orders and real AI delivery
+
+Both payments had completed before this run. No further payment was needed. Each Checkout Session and payment intent was matched to the account-bound staging order. Only these two existing pilot orders were targeted. The original count of saved reports since purchase was zero for each. Server-side fulfillment used the dashboard's entitlement checks, real model, approved catalogue and durable save path. These were not interactive browser purchases in this run.
+
+| Registration | Paid test purchase | Stored result | Access after fulfillment |
+| --- | --- | --- | --- |
+| PILOTGT VIC | A$1.10 once | One best-value report | Consumed, no remaining credit |
+| PILOTGTS VIC | A$5.00 once | Best-value and street reports | Unlimited, no expiry |
+
+- Deployments d11952c and f46e558 fulfilled the single first, then the two unlimited reports. The ten-second account cooldown stopped a request between the runs. The next run respected the cooldown and skipped the single. All three saved reports compared equal on readback. Rechecking the provider sessions left the single consumed and the unlimited plan active.
+- After a fresh Render redeployment at 29c8494, PostgreSQL contained one matching purchase-history row per order. GT still had exactly one stored report and no unused access. GTS retained two stored reports and active unlimited access. Both variants matched their approved catalogue IDs and the A$107.99 parts estimate.
+- The two historical events predate the new endpoint. The official Stripe CLI returned a zero process exit but the response body explicitly rejected redelivery with `more_permissions_required`. No successful external webhook signature is claimed. Resend from the authorised sandbox, confirm HTTP 200 and the application verification log, then repeat and check that counts remain unchanged. No payment or renewal is required for this test.
+- The actual hosted sign-out and cross-browser Auth0 test remains open. The shared desktop could not start. Server-side evidence and isolated browser-profile tests do not establish what a signed-in person sees.
+
+### Genuine AI measurements on Render staging
+
+The owner approved up to A$1.00 total. **Paid report calls** used GPT-4.1 mini with 350, 351 and 350 input tokens and 17 output tokens each. At full input price, 1,051 input and 51 output tokens cost US$0.000502 or approximately A$0.000774 combined. **All seven calls**, including the four diagnostics below, cost approximately A$0.00243 based on the published rates. Actual token usage is measured. AUD settlement is an estimate.
+
+For the four diagnostic calls only, two one-shot runs each limited the serialised request to 8 KiB and the completion to 1,024 tokens. No client credentials, payment events, user records or real plates were involved. The service configuration was unchanged.
+
+| Model | Tests | Input / cached / output per call | USD per call | Estimated AUD per call |
+| --- | --- | --- | --- | --- |
+| [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) | GT and GTS | 348 / 0 / 24 | 0.0003690 | 0.00056918 |
+| [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini), configured model | GT and GTS | 350 / 0 / 17 | 0.0001672 | 0.00025791 |
+
+- Calls used default-tier Chat Completions, real token counts, no cached tokens and the genuine validated part selection pipeline. All four returned the expected variant-specific part. Saving and reloading the validated report in an isolated temporary Garage succeeded in each case. A$107.99 is the part price. The temporary Garage was discarded. No customer credit was granted or consumed.
+- Temporary deployments dep-dclftlm1egvs73bp884g and dep-dclfu840916s738vr8j0 recorded the counts. The second run sent the configured model alias and verified the response model prefix. An older diagnostic comparing the bare alias to either GPT-5.4 mini or the full returned snapshot name printed false. This comparison is not the model selection step.
+- Published input/output rates per million USD were 0.75/4.50 and 0.40/1.60 respectively. Using the [RBA 22 December 2026 rate](https://www.rba.gov.au/statistics/frequency/exchange-rates.html) of US$0.6483 per A$1 yields **US$0.0010724 or approximately A$0.001654 for four calls**. This is usage-based cost before discounts, taxes, currency settlement or credits. No final provider invoice was accessed. A one-part selection workload cannot predict general catalogue or unlimited-plan economics.
+- Cleanup commit 26f1d83 restores the tested 96ae644 application tree. There are no AI calls at startup in that revision. These standalone calls did not consume purchases. Separate paid-order work is recorded above.
+
+---
+
+## Earlier one-off pricing release from 9a81db7
 
 **Current policy overrides earlier pilot notes below.** Single Build costs A$1.10 once for one report. Unlimited Builds costs A$5.00 once for the selected registration and state. It has no expiry, rebilling or generation count cap. A different vehicle needs a separate purchase. The previous offline offer configuration and monthly demo were retired. Legacy payment records and live subscriptions were left alone.
 
@@ -24,7 +72,7 @@
 - The Visual Garage is a generic illustrative coupe. Compare stock and custom wheel styles, colours, diameters, wraps, stance, skirts, spoiler and exhaust. These controls do not establish physical fitment or order parts. Reference photos are local browser object URLs, removed on demand and never sent to the server. Workshop search combines location and specialty tokens from the existing directory.
 - Provider token counts are recorded without prompts or account identifiers. Run `python pilot_metrics.py --help` for the AUD calculator. Use actual input and output counts, applicable AUD rates per million and non-model costs. Its break-even count does not restrict access.
 
-### External verification still required
+### External verification outstanding at the earlier release
 
 The Stripe test webhook secret was absent at deployment. Configure a sandbox destination at `https://shopthebuild-build-staging.onrender.com/stripe-test/webhook` for checkout.session.completed and checkout.session.async_payment_succeeded, and supply its signing secret privately as STRIPE_TEST_WEBHOOK_SECRET on the existing staging service. The signed-in return flow independently retrieves and verifies the Checkout Session. No webhook is accepted without the secret.
 
