@@ -106,3 +106,72 @@ print("STB pilot readiness", {
     "ai_enabled": os.getenv("AI_BUILD_ENABLED","").lower()=="true",
     "ai_configured": bool(os.getenv("OPENAI_API_KEY") and os.getenv("AI_BUILD_MODEL")),
 }, flush=True)
+
+# One-run, sandbox-only verification of the two existing pilot orders.
+def audit_sandbox_orders():
+    import hashlib, tarfile, tempfile, subprocess, time, io
+    from pathlib import Path
+    from staging_payment_reconcile import stripe_get
+    from ai_build_policy import vehicle_key
+    key = os.environ.get('STRIPE_TEST_SECRET_KEY','')
+    if not key.startswith(('sk_test_','rk_test_')) or not os.getenv('STRIPE_TEST_WEBHOOK_SECRET','').startswith('whsec_'):
+        return
+    with closing(connect(path)) as db, db:
+        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('sandbox_event_replay_v1',)).rowcount:
+            return
+    try:
+        target='we_1UpbxH3sSZJFVDmqFtNnlWjh'
+        endpoint=stripe_get('webhook_endpoints/'+target)
+        if endpoint['livemode'] is not False or endpoint['url']!=ORIGIN+'/stripe-test/webhook':
+            return
+        rows=[]
+        for event,plate,offer,amount in [('evt_1UpblZ3sSZJFVDmqWsHOz0w6','PILOTGT','single',110),
+                                         ('evt_1Upbm43sSZJFVDmqlCwuu5cc','PILOTGTS','unlimited',500)]:
+            e = stripe_get('events/'+event)
+            s = e['data']['object']
+            if not (e['livemode'] is False and e['type']=='checkout.session.completed'
+                    and s['metadata']['purpose']=='pilot_once' and s['metadata']['offer']==offer
+                    and s['payment_status']=='paid' and s['amount_total']==amount and s['currency']=='aud'):
+                raise ValueError('Unexpected sandbox payment')
+            with closing(connect(path)) as db:
+                row = db.execute("""SELECT account,created FROM build_orders JOIN pilot_checkout ON id=oid
+                    WHERE oid=? AND sid=? AND plate=? AND state='VIC' AND vin='' AND amount=? AND offer=?""",
+                    (s['client_reference_id'],s['id'],plate,amount,offer)).fetchone()
+            print('STB replay matched',offer, bool(row), flush=True)
+            if row:
+                rows.append((event,plate,offer,row[0],row[1],s['id'],s['payment_intent']))
+        def inspect(stage):
+            for event,plate,offer,account,created,sid,intent in rows:
+                with closing(connect(path)) as db:
+                    row=db.execute("""SELECT consumed, payment_id FROM build_orders JOIN pilot_checkout
+                                ON id=oid WHERE sid=? AND account=?""",(sid, account)).fetchone()
+                    reports=db.execute("""SELECT COUNT(*) FROM garage_builds WHERE account_id=?
+                        AND state='VIC' AND plate=? AND vin='' AND created_at>=?""",(account,plate,created)).fetchone()[0]
+                active=payments.active(account,vehicle_key('VIC',plate))
+                print('STB replay ledger',stage,offer,'paid',row[1]==intent,'used',row[0],
+                      'reports since order',reports,'active',bool(active and active[1]==offer),flush=True)
+        inspect('before')
+        if not rows:
+            return
+        with tempfile.TemporaryDirectory() as tmp:
+            source='https://github.com/stripe/stripe-cli/releases/download/v1.57.0/stripe_1.57.0_linux_x86_64.tar.gz'
+            with urllib.request.urlopen(source,timeout=35) as resp:
+                archive=resp.read(50000000)
+            if hashlib.sha256(archive).hexdigest()!='6928521fa1cdffa49948c4aafc56283642b0d8b822ce75db1023686dc6a22458':
+                raise ValueError('CLI digest mismatch')
+            binary=Path(tmp)/'stripe'
+            with tarfile.open(fileobj=io.BytesIO(archive),mode='r:gz') as bundle:
+                binary.write_bytes(bundle.extractfile('stripe').read())
+            binary.chmod(0o700)
+            for stage in ('first','duplicate'):
+                for event,plate,offer,*_ in rows:
+                    result=subprocess.run([str(binary),'events','resend',event,'--webhook-endpoint='+target,'--confirm'],
+                        env={'HOME':tmp,'STRIPE_API_KEY':key},cwd=tmp,capture_output=True,timeout=25)
+                    print('STB replay CLI',stage,offer,result.returncode,flush=True)
+                time.sleep(6)
+                inspect(stage)
+    except Exception as exc:
+        print('STB replay failure',type(exc).__name__,getattr(exc,'code',None),flush=True)
+
+import threading
+threading.Thread(target=audit_sandbox_orders,daemon=True).start()
