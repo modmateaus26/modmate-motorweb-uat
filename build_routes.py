@@ -19,13 +19,18 @@ def build_routes(fallback, *, sessions, garage, orders, stripe_create, origin, r
             account=sessions.account(token.value) if token else None
         except CookieError:
             account=None
+        except Exception:
+            return reply("503 Service Unavailable",{"error":"Account temporarily unavailable"})
         method=env.get("REQUEST_METHOD")
         if path=="/api/build/session" and method=="GET":
             return reply("200 OK",{"account":bool(account)})
         if not account:
             return reply("401 Unauthorized",{"error":"Sign in required"})
         if path=="/api/build/garage" and method=="GET":
-            return reply("200 OK",{"builds":garage.list(account)})
+            try:
+                return reply("200 OK",{"builds":garage.list(account)})
+            except Exception:
+                return reply("503 Service Unavailable",{"error":"Garage temporarily unavailable"})
         if path=="/api/build/checkout/verify" and method=="POST" and sandbox and payment_reconcile is not None:
             if env.get("HTTP_ORIGIN")!=origin:
                 return reply("403 Forbidden",{"error":"Invalid origin"})

@@ -25,6 +25,7 @@
       const span = parseSpan(yearKey);
       if (!span || yearNum < span.start || yearNum > span.end || rec[2]?.identityOnly) continue;
       const bodies = rec[2]?.bodyStyles || [];
+      if (provider && !bodies.length) continue;
       if (body && bodies.length && !bodies.some(b => norm(b) === norm(body))) continue;
       if (engineText && norm(engineText) !== norm(rec[0])) continue;
       if (variant && norm(variant) !== norm(rec[2]?.variant || modelName)) continue;

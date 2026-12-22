@@ -1,0 +1,4 @@
+{
+  "single": {"aud_cents": 110, "enabled": true},
+  "monthly": {"aud_cents": 500, "enabled": true}
+}

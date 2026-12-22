@@ -989,3 +989,8 @@ body.command-deck-page a.buy-button{background:#c6ff00;color:#141a1f}
 .vg-wrap:not(.vg-stock) .vg-paint{fill:#008f93}
 body.command-deck-page :is(.garage-item button,.planner-actions button,.stage-tabs button){min-height:44px}
 body.command-deck-page :is(button,input,select,textarea){scroll-margin-top:84px}
+#visualGarage .vg-vehicle{display:block;margin-top:8px;overflow-wrap:anywhere;font-size:15px}
+#regoStatus button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+  #regoPanel input,#regoPanel select,.vehicle-entry input,.vehicle-entry select{font-size:16px;min-height:44px}
+}

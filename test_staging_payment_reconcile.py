@@ -26,9 +26,21 @@ class PaymentTests(unittest.TestCase):
         amount = 500 if monthly else 110
         line = {"quantity":1,"price":{"id":"price_"+offer},"current_period_end":int(time.time())+3600}
         session = {"id":"cs_test_example","livemode":False,"status":"complete","payment_status":"paid","mode":"subscription" if monthly else "payment","currency":"aud","amount_total":amount,"client_reference_id":oid,"metadata":{"order_id":oid},"payment_intent":"pi_example","subscription":"sub_example"}
-        responses = {"checkout/sessions/cs_test_example":session,"checkout/sessions/cs_test_example/line_items":{"data":[line]},"subscriptions/sub_example":{"id":"sub_example","livemode":False,"status":"active","metadata":{"order_id":oid},"items":{"data":[line]},"latest_invoice":"in_example"},"invoices/in_example":{"livemode":False,"status":"paid","currency":"aud","amount_paid":amount}}
+        responses = {"checkout/sessions/cs_test_example":session,"checkout/sessions/cs_test_example/line_items":{"data":[line]},"subscriptions/sub_example":{"id":"sub_example","livemode":False,"status":"active","metadata":{"order_id":oid},"items":{"data":[line]},"latest_invoice":"in_example"},"invoices/in_example":{"id":"in_example","livemode":False,"status":"paid","currency":"aud","amount_paid":amount}}
         args = dict(path=self.path,account="account-a",order_id=oid,session_id="cs_test_example",orders=self.orders,subscriptions=self.subs,get=responses.__getitem__)
         return oid, session, args
+
+    def test_mismatched_invoice_and_invalid_quantities(self):
+        for field in ("invoice", "quantity", "amount"):
+            _, session, args = self.fixture("monthly")
+            if field == "invoice":
+                args["get"]("invoices/in_example")["id"] = "in_other"
+            elif field == "quantity":
+                args["get"]("checkout/sessions/cs_test_example/line_items")["data"][0]["quantity"] = True
+            else:
+                session["amount_total"] = 500.0
+            with self.assertRaises(PermissionError):
+                reconcile(**args)
 
     def test_single_consumed_once(self):
         oid, _, args = self.fixture("single")

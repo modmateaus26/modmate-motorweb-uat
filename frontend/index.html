@@ -2,6 +2,7 @@
 <html lang="en-AU">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0B0B0C">
   <meta name="commission-factory-verification" content="a8dcc88a6d534359819592212bf9a743">
@@ -24,7 +25,7 @@
   <link rel="stylesheet" href="workshops.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="site-v2.css">
-  <link rel="stylesheet" href="command-deck.css?v=4">
+  <link rel="stylesheet" href="command-deck.css?v=5">
   <link rel="stylesheet" href="catalog-page.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
@@ -224,9 +225,10 @@
         </div>
         <figure id="visualGarage">
           <header><h4>Visual Garage</h4><button type="button" aria-pressed="false" disabled>Show stock</button></header>
+          <strong class="vg-vehicle"></strong>
           <svg viewBox="0 0 600 212" role="img" aria-label="Illustrative side view of a generic coupe"></svg>
           <output aria-live="polite"></output>
-          <figcaption>Generic coupe illustration. Highlights show selected systems only. Check actual ride height, clearance and fitment with your installer.</figcaption>
+          <figcaption>Illustrative shape only. Highlights show selected systems only. Check actual ride height, clearance and fitment with your installer.</figcaption>
         </figure>
         <p class="legal-alert" id="legalAlert"></p>
         <ol class="build-order" id="buildOrder"><li>Add upgrades below to create a recommended install order.</li></ol>
@@ -323,7 +325,7 @@
           <a href="guides/holden-vf-ss.html"><span>HOLDEN VF SS · 2013–2017</span><strong>A sensible V8 upgrade order</strong><small>Tyres, brakes, intake, exhaust and calibration in a practical sequence.</small><b>Read guide ↗</b></a>
           <a href="guides/honda-civic-type-r-fk8.html"><span>HONDA CIVIC TYPE R FK8 · 2017–2021</span><strong>Plan a reliable turbo hatch build</strong><small>Understand tyre, cooling and fuel choices before chasing a dyno figure.</small><b>Read guide ↗</b></a>
         </div>
-        <figure class="guide-photo"><img src="workshop-build.webp" alt="Technician inspecting a performance hatchback in a workshop" width="1600" height="900" loading="lazy"><figcaption>Check the car's condition before asking it for more power.</figcaption></figure>
+        <figure class="guide-photo"><img src="workshop-build.webp" alt="Technician inspecting a performance hatchback in a workshop" width="1600" height="900" loading="lazy" decoding="async" fetchpriority="low"><figcaption>Check the car's condition before asking it for more power.</figcaption></figure>
       </article>
       </div>
 
@@ -506,8 +508,8 @@
   <script src="analytics-config.js"></script>
   <script src="fitment-config.js"></script>
   <script src="affiliate-config.js?v=1"></script>
-  <script src="visual-garage.js"></script>
-  <script src="app.js?v=8"></script>
+  <script src="visual-garage.js?v=2"></script>
+  <script src="app.js?v=9"></script>
   <script src="part-card.js?v=2"></script>
   <script src="catalog-data.js?v=1"></script>
   <script src="catalog.js?v=2"></script>
@@ -515,9 +517,9 @@
   <script src="holley-customiser.js?v=1"></script>
   <script src="paywall-config.js?v=3"></script>
   <script src="paywall.js?v=5"></script>
-  <script src="vehicle-entry.js?v=7"></script>
+  <script src="vehicle-entry.js?v=8"></script>
   <script src="motorweb-config.js?v=2"></script>
-  <script src="motorweb-lookup.js?v=6"></script>
+  <script src="motorweb-lookup.js?v=7"></script>
   <script src="motorbike.js?v=3"></script>
   <script src="catalog-page.js"></script>
   <script src="example-catalogue.js"></script>

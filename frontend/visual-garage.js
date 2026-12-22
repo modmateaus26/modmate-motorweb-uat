@@ -29,33 +29,53 @@
     <g class="vg-shell">
       <path class="vg-exhaust" d="M42 161H93" stroke="#74848c" stroke-width="7"/>
       <path class="vg-paint" fill="url(#vg-metal)" d="M46 110L57 91L159 80Q204 42 262 40L330 41Q354 42 434 91L530 106L559 125L563 161L505 167A48 48 0 1 0 411 167H191A48 48 0 1 0 97 167L47 157L39 136Z"/>
-      <path fill="#23333e" d="M165 87Q222 44 289 48L274 89ZM301 48L331 49Q355 52 415 91L290 89Z"/>
+      <path class="vg-window" fill="#23333e" d="M165 87Q222 44 289 48L274 89ZM301 48L331 49Q355 52 415 91L290 89Z"/>
       <path fill="none" stroke="#586b77" d="M287 94L282 148L383 150L397 96M50 113L528 110"/>
       <path stroke="#e9f6ff" stroke-width="7" d="M506 116L547 122"/>
       <path stroke="#f45d56" stroke-width="8" d="M47 103L94 105"/>
       <path stroke="#26343b" stroke-width="4" d="M295 102H314M517 149H559M196 161H405"/>
       <path class="vg-spring" d="M206 157H395" stroke="transparent" stroke-width="4"/>
     </g>${wheel(144)}${wheel(458)}`;
-  let highlights = [];
+  const paint = root.querySelector('.vg-paint');
+  const glass = root.querySelector('.vg-window');
+  const coupe = [paint.getAttribute('d'), glass.getAttribute('d')];
+  const profiles = {
+    hatch: ['M46 110L68 50Q76 37 125 37L323 39Q355 41 434 91', 'M76 87L95 47H189L176 88ZM202 47H289L274 89ZM301 48L331 49Q355 52 415 91L290 89Z'],
+    sedan: ['M46 110L56 85L134 80L208 41L330 41Q354 42 434 91', 'M151 87L217 48H289L274 89ZM301 48L331 49Q355 52 415 91L290 89Z'],
+    ute: ['M46 110L52 83H228V40H330Q354 42 434 91', 'M238 48H289L274 89H238ZM301 48L331 49Q355 52 415 91L290 89Z']
+  };
+  let highlights = [], hidden = 0;
   function draw(stock) {
     root.classList.toggle('vg-stock', stock);
     compare.setAttribute('aria-pressed', String(stock));
     compare.textContent = stock ? 'Show my build' : 'Show stock';
     compare.disabled = highlights.length === 0;
     summary.textContent = stock ? 'Stock reference' : highlights.join(' · ') || 'Select a wrap, tyres, brakes, suspension or exhaust to preview changes.';
+    if (!stock && hidden) summary.textContent += ' · ' + hidden + ' selected without a visual preview';
   }
   compare.onclick = () => draw(!root.classList.contains('vg-stock'));
-  window.updateVisualGarage = mods => {
+  window.updateVisualGarage = (mods, vehicle, body = '') => {
+    const shape = /^(sportback|hatch|hatchback)$/i.test(body) ? 'hatch'
+      : /^(sedan|saloon)$/i.test(body) ? 'sedan' : /^ute$/i.test(body) ? 'ute' : 'coupe';
+    const profile = profiles[shape];
+    paint.setAttribute('d', profile ? profile[0] + coupe[0].slice(coupe[0].indexOf('L530')) : coupe[0]);
+    glass.setAttribute('d', profile ? profile[1] : coupe[1]);
+    root.querySelector('svg').setAttribute('aria-label', 'Illustrative ' + shape + ' side view');
+    root.querySelector('.vg-vehicle').textContent = [vehicle, body, 'Generic ' + shape + ' preview'].filter(Boolean).join(' · ');
+    const shown = new Set();
     const names = mods.map(m => m.n);
     highlights = [];
     for (const [key,pattern,label] of [
       ['wrap',/^Vehicle wrap$/i,'Example wrap'], ['tyres',/^Performance tyres$/i,'Tyres'], ['brakes',/^Street brake package$/i,'Brakes'],
       ['lower',/^Suspension setup$/i,'Suspension'], ['pipe',/exhaust/i,'Exhaust']
     ]) {
-      const active = names.some(n => pattern.test(n));
+      const matches = names.filter(n => pattern.test(n));
+      matches.forEach(n => shown.add(n));
+      const active = matches.length > 0;
       root.classList.toggle('vg-'+key,active);
       if (active) highlights.push(label);
     }
+    hidden = names.length - shown.size;
     draw(false);
   };
 })();

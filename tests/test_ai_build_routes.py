@@ -26,6 +26,14 @@ class BuildRoutesTests(unittest.TestCase):
     def test_garage(self):
         self.assertEqual(self.call("garage")[0],"200 OK")
         self.garage.list.assert_called_once_with("alice")
+    def test_unavailable_storage_returns_generic_message(self):
+        for method in (self.garage.list, self.sessions.account):
+            method.side_effect = RuntimeError("private storage details")
+            status, response = self.call("garage")
+            self.assertEqual(status, "503 Service Unavailable")
+            self.assertNotIn("private", response["error"])
+            method.side_effect = None
+
     def test_unauthenticated(self):
         self.assertEqual(self.call("garage",cookie=False)[0],"401 Unauthorized")
         self.garage.list.assert_not_called()

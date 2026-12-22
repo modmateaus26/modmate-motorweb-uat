@@ -45,3 +45,47 @@ The separate opt-in command `python tests/uat_lookup_smoke.py` contacts MotorWeb
 1. Confirm the public offer and account flow before connecting the static site to checkout. The legacy public paywall points to a live API and displays A$5 one-off. The development build panel is unmounted and uses A$1.10 single or A$5 monthly in sandbox. No pricing or live routing was changed.
 2. Provide a staging host for the complete frontend with isolated test integrations to exercise the deployed public journey. The build test service alone cannot establish that journey. Obtain an authoritative engine field or verified mapping before enabling engine-specific recommendations for the UAT samples.
 3. Real Safari and physical device testing, external map navigation, supplier inventory freshness, external form delivery and the placeholder admin workflow remain outside the verified results. Production deployment requires separate approval.
+
+## Follow-up from 7ea215c | Isolated frontend and release checks
+
+This entry supersedes the local browser coverage and staging prerequisites above. The earlier Render release record applies to the previous revision. No new hosted environment, deployment command, paid provider request or Stripe transaction was required for the follow-up.
+
+### Reproduce the customer journey
+
+Run `python tests/frontend_stage.py` from the repository root with Playwright and Chromium. On a desktop, add `--interactive` to try VIC PILOTGT or PILOTGTS. Closing the browser ends the demo and removes the temporary SQLite database. This is a single-user local test environment. It does not open a public listener.
+
+The harness loads the website in an offline browser context with service workers blocked, rejects remote requests, overrides the live paywall configuration in memory and adds a pilot-only checkout panel. It uses a synthetic account and the real registration input, staging pilot identities, approved catalogue filter, order creation, reconciliation, AI selection validation, consumption and Garage storage. The browser panel and provider responses are simulated. Real sign-in, Stripe-hosted pages, webhook delivery, external AI output and a hosted frontend remain separate integration checks. No live payments or customer records were used.
+
+| Offline scenario | Result at 390 and 1440 px |
+| --- | --- |
+| Unknown registration | No matching vehicle, checkout hidden |
+| VIC PILOTGT | Selected the catalogue panel filter, simulated 110 AUD cents, saved one report and consumed the order |
+| VIC PILOTGTS | Selected the GTS filter, simulated 500 AUD cents, generated two reports against one active registration entitlement |
+| Persistence | Reload showed three saved reports. SQLite contained two orders. The other account had no reports and GT had no GTS subscription access. |
+| Amount separation | Each report displayed part 33-2300 and A$107.99 in parts, independent of the access fee. |
+
+The existing sandbox policy is A$1.10 for one report and A$5 **per month** for unlimited builds for one registration. The simulator uses a short synthetic active period for the renewal fixture. The offer switches in `tests/stage_offers.json` can enable or hide each plan. Amounts must match the server policy in `ai_build_policy.py`. Price drift stops the simulator. The existing sandbox Price IDs remain server-configured. The public A$5 one-off checkout is unchanged. Confirm the intended renewal terms before any public activation.
+
+### Engine evidence and fitment
+
+The [MotorWeb Australia product information](https://www.motorweb.com.au/) describes engine information. The UAT AutoDescription adapter projects six fields, omitting engine identifiers. Absence in the prior 16 projected responses does not establish what is available in the underlying XML. The [NHTSA vPIC documentation](https://vpic.nhtsa.dot.gov/api/) describes US Part 565 submissions and supports partial VIN decoding. Neither a partial decode nor a US-market match establishes an Australian vehicle's exact engine. No VIN was sent to a third-party decoder.
+
+Run `python engine_evidence.py < approved-uat-sample.xml` locally with an authorised sample to count candidate fields without exposing their values. This checks direct XML fields only. Confirm the schema with MotorWeb. An engine serial number, displacement or free-text description cannot substitute for an engine code.
+
+The offline comparison requires one reviewed Australian manufacturer record for the full VIN, document reference, matching make, model, year, variant, body and engine code. It assumes an independently trusted record source. No authoritative Australian build sheets were available. The comparison has no approval authority. Staging withholds engine verification for all ordinary UAT rows, including an unexpected raw engine field. Only the two existing exact VIC fixtures retain the airbox exception. Stock, approval and modification conditions remain in force.
+
+### Defensive controls and usability
+
+- Reconciliation checks the expected invoice identity, exact integer money and quantity, one matching price and a bounded provider response. Account and Garage storage failures return generic errors. Existing tests cover order ownership, consumption and subscription scope.
+- Lookup requests cancel on edits and time out after 25 seconds. Requests suppress referrers and browser caching. Errors distinguish no match, throttling and timeouts. The UAT API caps query length. Registration and VIN lookup still uses query parameters. Before using real identifiers, confirm upstream access-log redaction and retention or migrate the provider contract to a protected request body.
+- The Visual Garage displays the chosen vehicle, generic hatch, sedan, ute or coupe illustrations and a count of changes without visible geometry. Unsupported shapes use a generic coupe. These drawings cannot establish clearance or compatibility. Provider matches now also require body-style evidence.
+- Mobile registration and manual entry fields use larger touch targets. The offscreen workshop image uses asynchronous decoding and low fetch priority. No production performance or real-device benchmark was taken.
+
+### Final regression record
+
+- `python -m unittest discover -s tests` passed 129 tests. Root discovery passed 15 more.
+- `node --test tests/*.cjs`, JavaScript syntax checks and Git whitespace checks passed.
+- `python tests/browser_audit.py` passed all 18 pages at 320, 390, 768 and 1440 pixels in Chromium. All four widths now run by default.
+- `python tests/frontend_stage.py` passed both pilot journeys at mobile and desktop widths. No new hosted checkout or genuine AI request was made.
+
+A hosted end-to-end release still needs an isolated deployment target with test-only integrations, approval before additional spending and confirmation of public billing terms. Exact non-pilot engine confirmation depends on independently verified Australian vehicle evidence. No production release or supplier changes were made.

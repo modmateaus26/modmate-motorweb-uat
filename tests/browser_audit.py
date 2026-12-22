@@ -97,6 +97,8 @@ def exercise(page, width):
         loc(f'.add-mod[data-mod="{name}"]').click()
     assert "+29–71 hp" in loc("#gainTotal").text_content()
     assert loc("#buildCount").text_content() == "6"
+    assert "Generic hatch" in loc("#visualGarage .vg-vehicle").text_content()
+    assert "2 selected without" in loc("#visualGarage output").text_content()
     assert "Suspension" in loc("#visualGarage output").text_content()
     loc("#visualGarage button").click()
     assert "Stock" in loc("#visualGarage output").text_content()
@@ -180,7 +182,7 @@ def exercise(page, width):
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        for width in (390, 1440):
+        for width in (320, 390, 768, 1440):
             exercise(browser.new_page(viewport={"width":width,"height":844},
                                       has_touch=width < 600), width)
         browser.close()

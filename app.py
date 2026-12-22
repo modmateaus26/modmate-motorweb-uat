@@ -69,7 +69,10 @@ def application(env, start):
         return reply('404 Not Found', {})
     if env['REQUEST_METHOD'] != 'GET':
         return reply('405 Method Not Allowed', {})
-    params = urllib.parse.parse_qs(env.get('QUERY_STRING', ''), keep_blank_values=True)
+    raw = env.get('QUERY_STRING', '')
+    if len(raw) > 128 or raw.count('&') > 1:
+        return reply('400 Bad Request', {'error':'Use one VIN or a state and registration.'})
+    params = urllib.parse.parse_qs(raw, keep_blank_values=True)
     # Normalise only the published UAT identifiers, retaining the allowlist.
     params = {k: [v.strip().upper() for v in values] for k, values in params.items()}
     if set(params) == {'vin'} and len(params['vin']) == 1 and params['vin'][0] in TEST_VEHICLES.values():
@@ -80,6 +83,8 @@ def application(env, start):
         return reply('400 Bad Request', {'error':'Use a MotorWeb test vehicle, such as QLD CB03.'})
     try:
         vehicles = lookup(query)
+    except TimeoutError:
+        return reply('504 Gateway Timeout', {'error':'MotorWeb timed out. Please retry.'})
     except urllib.error.HTTPError as exc:
         if exc.code == 400:
             return reply('404 Not Found', {'error':'MotorWeb could not match that test vehicle.'})
