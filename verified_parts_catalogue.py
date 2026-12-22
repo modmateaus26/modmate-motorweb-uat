@@ -5,7 +5,7 @@ FIELDS = ("make", "model", "year", "engine", "body", "variant")
 
 def identity_key(identity):
     values = tuple(str(identity.get(k) or "").strip().casefold() for k in FIELDS)
-    if not all(values) or len(values[2]) != 4 or not values[2].isdigit():
+    if not all(values) or len(values[2]) != 4 or not values[2].isascii() or not values[2].isdigit():
         raise ValueError("Exact vehicle identity and variant required")
     return values
 

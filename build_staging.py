@@ -64,7 +64,8 @@ def resolve_motorweb_uat(vehicle):
     expected=TEST_VEHICLES.get((vehicle.state,vehicle.plate))
     if not expected or (vehicle.vin and vehicle.vin!=expected):
         raise ValueError("MotorWeb UAT sample vehicle required")
-    query=urllib.parse.urlencode({"plate":vehicle.plate,"jurisdiction":vehicle.state})
+    query=urllib.parse.urlencode({"vin": vehicle.vin} if vehicle.vin else
+                                 {"plate": vehicle.plate, "jurisdiction": vehicle.state})
     url="https://modmate-motorweb-uat.onrender.com/api/motorweb/lookup?"+query
     with urllib.request.urlopen(url,timeout=20) as response:
         raw=response.read(262145)

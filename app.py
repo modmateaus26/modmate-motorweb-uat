@@ -69,7 +69,9 @@ def application(env, start):
         return reply('404 Not Found', {})
     if env['REQUEST_METHOD'] != 'GET':
         return reply('405 Method Not Allowed', {})
-    params = urllib.parse.parse_qs(env['QUERY_STRING'])
+    params = urllib.parse.parse_qs(env.get('QUERY_STRING', ''), keep_blank_values=True)
+    # Normalise only the published UAT identifiers, retaining the allowlist.
+    params = {k: [v.strip().upper() for v in values] for k, values in params.items()}
     if set(params) == {'vin'} and len(params['vin']) == 1 and params['vin'][0] in TEST_VEHICLES.values():
         query = (('vin', params['vin'][0]),)
     elif set(params) == {'plate','jurisdiction'} and all(len(v)==1 for v in params.values()) and (params['jurisdiction'][0],params['plate'][0]) in TEST_VEHICLES:
