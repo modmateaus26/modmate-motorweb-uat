@@ -106,3 +106,56 @@ print("STB pilot readiness", {
     "ai_enabled": os.getenv("AI_BUILD_ENABLED","").lower()=="true",
     "ai_configured": bool(os.getenv("OPENAI_API_KEY") and os.getenv("AI_BUILD_MODEL")),
 }, flush=True)
+
+# Temporary, owner-authorised diagnostics. No grant, customer session or hosted report.
+def measure_pilots():
+    import tempfile
+    from ai_build_policy import vehicle_key, build_request
+    from report_catalogue_adapter import report_catalogue
+    if os.getenv("AI_BUILD_ENABLED","").lower() != "true" or not os.getenv("OPENAI_API_KEY"):
+        return
+    with closing(connect(path)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS pilot_smoke (name TEXT PRIMARY KEY)")
+        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING",
+                          ('bounded_ai_v1',)).rowcount:
+            return
+
+    def measured(body):
+        # Cap even if configured model pricing is unknown. Do not change service configuration.
+        body['model'] = 'gpt-5.4-mini'
+        body['store'] = False
+        body['max_completion_tokens'] = 1024
+        raw = json.dumps(body).encode()
+        if len(raw)>8192:
+            raise ValueError('Pilot prompt above budget')
+        req = urllib.request.Request('https://api.openai.com/v1/chat/completions',data=raw,
+            headers={'Content-Type':'application/json','Authorization':'Bearer '+os.environ['OPENAI_API_KEY']})
+        with urllib.request.urlopen(req,timeout=24) as res:
+            result = json.loads(res.read(262144))
+        usage = result['usage']
+        print('STB metered AI',variant, int(usage['prompt_tokens']),
+              int(usage.get('prompt_tokens_details',{}).get('cached_tokens',0)),int(usage['completion_tokens']),
+              result.get('model','').startswith('gpt-5.4-mini'),result.get('service_tier','default')=='default',
+              'same model',os.getenv('AI_BUILD_MODEL') in ('gpt-5.4-mini',result.get('model')),flush=True)
+        return result
+
+    with tempfile.TemporaryDirectory() as folder:
+        store=Garage(folder+'/isolated.db')
+        for variant,goal in [('GT','best_value'),('GTS','street')]:
+            try:
+                v=vehicle_key('VIC','PILOT'+variant)
+                identity=resolve_pilot_vehicle(v)
+                parts=report_catalogue(identity, staging_factory_airbox_fixture=True)
+                if len(parts)!=1 or not staging_checkout_eligibility(v):
+                    raise ValueError()
+                report=generate_build(build_request(goal,v,identity,50000),parts,transport=measured)
+                if [p['id'] for p in report['parts']] != ['kn-33-2300-2015-'+variant.lower()]:
+                    raise ValueError()
+                rid=store.save('fixture',v,report)
+                ok=any(r['id']==rid and r['report']==report for r in store.list('fixture'))
+                print('STB metered saved',variant,ok,report['parts_total_cents'],flush=True)
+            except Exception as exc:
+                print('STB metered failed',variant,type(exc).__name__,getattr(exc,'code',None),flush=True)
+
+import threading
+threading.Thread(target=measure_pilots,daemon=True).start()
