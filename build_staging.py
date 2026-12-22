@@ -377,3 +377,64 @@ def verify_real_pilot_once():
             print("STB real AI pilot "+variant+": FAIL "+type(exc).__name__,flush=True)
 
 verify_real_pilot_once()
+
+
+def verify_paid_gts_pilot():
+    from staging_payment_reconcile import stripe_get, identifier
+    if os.getenv("RENDER_SERVICE_ID") != "srv-dcitu3mk1f9s739dkpfg":
+        return
+    vehicle = vehicle_key("VIC", "PILOTGTS")
+    if not staging_checkout_eligibility(vehicle):
+        raise ValueError("eligibility")
+    with closing(connect(path)) as db:
+        rows = db.execute("""
+            SELECT o.id,o.account,o.payment_id,o.consumed FROM build_orders o
+            JOIN build_orders gt ON gt.account=o.account
+            WHERE gt.state='VIC' AND gt.plate='PILOTGT' AND gt.consumed=1
+            AND encode(sha256(convert_to(gt.id,'UTF8')),'hex')=?
+            AND o.state='VIC' AND o.plate='PILOTGTS' AND o.vin=''
+            AND o.offer='single' AND o.amount=110 AND o.payment_id IS NOT NULL
+        """, ("cfb3539483ab0c8768b3b50277c131095c015018d17d182c23c985c9aa2531ce",)).fetchall()
+        print("GTS-receipt eligible paid-count", len(rows), flush=True)
+        if len(rows)!=1:
+            return
+        order, account, payment, used = rows[0]
+        if not db.execute("SELECT pg_try_advisory_lock(hashtext(?))",(order,)).fetchone()[0]:
+            return
+        pid = identifier(payment,"pi_")
+        p = stripe_get("payment_intents/"+pid)
+        if not (p["livemode"] is False and p["status"]=="succeeded" and p["id"]==pid
+                and p["currency"]=="aud" and p["amount"]==p["amount_received"]==110
+                and p["metadata"]["order_id"]==order and 1797960600 <= p["created"] <= 1797961077):
+            print("GTS-receipt intent mismatch",flush=True)
+            return
+        s, = stripe_get("checkout/sessions?payment_intent="+pid+"&limit=2")["data"]
+        if not (s["livemode"] is False and s["payment_intent"]==pid and s["mode"]=="payment"
+                and s["status"]=="complete" and s["payment_status"]=="paid"
+                and s["currency"]=="aud" and s["amount_total"]==110
+                and s["metadata"]["order_id"]==s["client_reference_id"]==order):
+            return
+        print("GTS-receipt Stripe test paid AUD 110",p["created"],"used",used,flush=True)
+        result = None
+        if not used:
+            result = verified_staging_report(account=account,vehicle=vehicle,mode="best_value",
+                                             budget_cents=20000,order_id=order)
+        bid, saved = db.execute("""
+            SELECT g.id,g.created_at FROM garage_builds g JOIN build_orders o
+            ON o.account=g.account_id AND o.state=g.state AND o.plate=g.plate AND o.vin=g.vin
+            WHERE o.id=? AND o.consumed=1 AND g.xmin=o.xmin
+        """,(order,)).fetchone()
+        build, = [b for b in garage.list(account) if b["id"]==bid]
+        report = build["report"]
+        if result and (result["build_id"]!=bid or result["report"]!=report):
+            return
+        card = render_report(report, "PILOTGTS")
+        print("GTS-receipt redeemed garage", saved, report["parts_total_cents"],
+              [part["id"] for part in report["parts"]]==["kn-33-2300-2015-gts"],
+              all(t in card for t in ("2015 Toyota 86 GTS","33-2300","A$107.99")),flush=True)
+
+try:
+    verify_paid_gts_pilot()
+except Exception as exc:
+    import traceback
+    print("GTS-receipt error",type(exc).__name__,[(f.name,f.lineno) for f in traceback.extract_tb(exc.__traceback__)],flush=True)
