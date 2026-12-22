@@ -58,6 +58,15 @@
 
   function forgetReport() {
     window.shopReportId = '';
+    window.shopReportConfirmStarted = false;
+    const url = new URL(location.href);
+    if (url.searchParams.has('report')) {
+      url.searchParams.delete('report');
+      url.searchParams.delete('session_id');
+      history.replaceState(history.state, '', url);
+    }
+    hooks().forEach(el => { el.textContent = liveLabel; });
+    setStatus('');
     try { sessionStorage.removeItem(REPORT_KEY); } catch (error) {}
   }
 
@@ -107,8 +116,9 @@
     const response = await fetch(`${api}/api/report-unlock?${params}`, {credentials: 'omit'});
     if (!response.ok) return false;
     const data = await response.json();
-    if (data.unlocked) saveUnlock(reportId, data.sessionId || sessionId, data.proof || saved.proof);
-    return !!data.unlocked;
+    if (reportId !== window.shopReportId || data.unlocked !== true) return false;
+    saveUnlock(reportId, data.sessionId || sessionId, data.proof || saved.proof);
+    return true;
   }
 
   function markUnlocked() {
@@ -142,17 +152,19 @@
     const fromCheckout = !!sessionFromPage();
     if (!fromCheckout) {
       isUnlocked(id).then((unlocked) => {
+        if (id !== window.shopReportId) return;
         if (unlocked) {
           markUnlocked();
           setStatus('Report unlocked.');
           return;
         }
         showNotUnlocked();
-      }).catch(() => showNotUnlocked());
+      }).catch(() => { if (id === window.shopReportId) showNotUnlocked(); });
       return;
     }
     setStatus('Confirming the payment…');
     pollUnlock(id).then((unlocked) => {
+      if (id !== window.shopReportId) return;
       if (unlocked) {
         markUnlocked();
         setStatus('Report unlocked.');
@@ -170,15 +182,19 @@
       if (panel) panel.hidden = true;
       return;
     }
+    // Wait for confirmation before displaying a paid report.
+    document.body.classList.add('report-locked');
     let unlocked = false;
     try {
       unlocked = await isUnlocked(reportId);
     } catch (error) {
       unlocked = false;
     }
+    if (reportId !== window.shopReportId) return;
     document.body.classList.toggle('report-locked', !unlocked);
     if (panel) panel.hidden = unlocked;
     if (unlocked) markUnlocked();
+    else hooks().forEach(el => { el.textContent = liveLabel; });
   };
 
   async function startCheckout(button) {
@@ -206,14 +222,15 @@
         })
       });
       const data = await response.json().catch(() => ({}));
-      if (data.unlocked) {
+      if (reportId !== window.shopReportId) { button.disabled = false; return; }
+      if (response.ok && data.unlocked === true) {
         saveUnlock(reportId, data.sessionId || saved.sessionId, data.proof || saved.proof);
         markUnlocked();
         setStatus('This report is already unlocked.');
         button.disabled = false;
         return;
       }
-      if (data.url) {
+      if (response.ok && data.url && new URL(data.url).origin === 'https://checkout.stripe.com') {
         rememberReport(reportId);
         location.assign(data.url);
         return;

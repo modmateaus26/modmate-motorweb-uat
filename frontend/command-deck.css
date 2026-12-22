@@ -962,3 +962,30 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
   body.command-deck-page .brand{font-size:.78rem}
   .big{font-size:46px}
 }
+
+#visualGarage{margin:20px 0;padding:clamp(12px,3vw,24px);border:1px solid #39464d;border-radius:16px;background:#172127;color:#f4f7fa}
+#visualGarage header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:static;background:none}
+#visualGarage h4{margin:0;font-size:19px;color:inherit}
+#visualGarage svg{display:block;width:100%;max-width:670px;margin:12px auto}
+#visualGarage button{min-height:44px;border:1px solid #b8cfdd;border-radius:8px;background:#24323b;color:#fff;padding:8px 16px;cursor:pointer}
+#visualGarage button:disabled{opacity:.6;cursor:default}
+#visualGarage output{display:block;color:#c6ff00;font-weight:700}
+#visualGarage figcaption{color:#c5d1d8;margin-top:6px;font-size:14px}
+.vg-tyres:not(.vg-stock) .vg-tyre,.vg-lower:not(.vg-stock) .vg-spring{stroke:#c6ff00}
+.vg-brakes:not(.vg-stock) .vg-brake{fill:#ff663a}
+.vg-lower:not(.vg-stock) .vg-shell{transform:translateY(7px)}
+.vg-pipe:not(.vg-stock) .vg-exhaust{stroke:#c6ff00;stroke-width:11;transform:translateX(-9px)}
+
+/* Light planner cards share the dark deck's typography but need dark ink. */
+body.command-deck-page #results :is(.feature-card,.mod-card,.reality-check) :is(h3,.eyebrow,strong,small,.order-badge),
+body.command-deck-page #holley-customiser :is(.customiser-form label,.customiser-summary h3,.customiser-summary p,.customiser-summary strong,.customiser-summary small,.build-saved span){
+  color:#29363b;
+}
+body.command-deck-page #results .legal-alert{color:#6d2c10}
+body.command-deck-page #results .buy-seller span{color:inherit}
+body.command-deck-page #results .stage-tabs button:not(.active){color:#edf1f4;background:#24282c}
+body.command-deck-page :is(.directory-card,.cat-card) a:not(.primary-link,.btn,.buy-button){color:#c6ff00}
+body.command-deck-page a.buy-button{background:#c6ff00;color:#141a1f}
+.vg-wrap:not(.vg-stock) .vg-paint{fill:#008f93}
+body.command-deck-page :is(.garage-item button,.planner-actions button,.stage-tabs button){min-height:44px}
+body.command-deck-page :is(button,input,select,textarea){scroll-margin-top:84px}

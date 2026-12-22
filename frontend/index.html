@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="workshops.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="site-v2.css">
-  <link rel="stylesheet" href="command-deck.css">
+  <link rel="stylesheet" href="command-deck.css?v=4">
   <link rel="stylesheet" href="catalog-page.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
@@ -140,7 +140,7 @@
               <button type="button" class="missing-car" id="showManual">Car missing? Enter any make, model and year</button>
             </div>
           </div>
-          <div class="manual-panel hidden" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Toyota" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. 86 ZN6 or Falcon BA" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
+          <div class="manual-panel hidden" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Toyota" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. 86 ZN6 or Falcon BA" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option value="">Confirm body style</option><option>Sportback</option><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
             <label>Make<select id="make" required><option value="">Select make</option></select></label>
             <label>Model<select id="model" required disabled><option value="">Select model</option></select></label>
             <div class="split">
@@ -177,11 +177,6 @@
             <button type="button" class="btn btn-orange" data-report-hook>Full build report ($5), coming soon</button>
             <button type="button" class="btn btn-ghost" id="exampleSave">Save to garage</button>
           </div>
-          <div id="reportExplainer" class="report-explainer">
-            <p>Secure one-off payment of A$5 via Stripe. Your full report unlocks straight after payment. You can keep planning and browsing parts.</p>
-            <p id="paywallStatus" class="paywall-status" role="status"></p>
-            <p><a href="catalog.html">Browse the Commodore catalogue</a></p>
-          </div>
         </article>
         <article class="upgrade-preview live-preview" id="livePreview" aria-live="polite">
           <div class="preview-hd">
@@ -203,6 +198,11 @@
             </div>
           </div>
         </article>
+          <div id="reportExplainer" class="report-explainer">
+            <p>Secure one-off payment of A$5 via Stripe. Your full report unlocks straight after payment. You can keep planning and browsing parts.</p>
+            <p id="paywallStatus" class="paywall-status" role="status"></p>
+            <p><a href="catalog.html">Browse the Commodore catalogue</a></p>
+          </div>
       </div>
     </section>
 
@@ -211,7 +211,7 @@
         <div class="planner-head">
           <div><p class="eyebrow">BUILD PLANNER</p><h3>Plan it before you buy it.</h3></div>
           <div class="planner-controls">
-            <label>Maximum fitted budget<select id="budget"><option value="999999">Any budget</option><option value="2000">Under $2,000</option><option value="5000">Under $5,000</option><option value="10000">Under $10,000</option><option value="20000">Under $20,000</option></select></label>
+            <label>Fitted budget per upgrade<select id="budget"><option value="999999">Any budget</option><option value="2000">Under $2,000</option><option value="5000">Under $5,000</option><option value="10000">Under $10,000</option><option value="20000">Under $20,000</option></select></label>
             <label>Your state<select id="state"><option value="VIC">Victoria</option><option value="NSW">New South Wales</option><option value="QLD">Queensland</option><option value="SA">South Australia</option><option value="WA">Western Australia</option><option value="TAS">Tasmania</option><option value="ACT">ACT</option><option value="NT">Northern Territory</option></select></label>
           </div>
         </div>
@@ -222,10 +222,16 @@
           <div><small>Indicative gain</small><strong id="gainTotal">Start selecting</strong></div>
           <div class="planner-actions"><button id="saveBuild" type="button">Save to garage</button><button id="shareBuild" class="outline" type="button">Share build</button></div>
         </div>
+        <figure id="visualGarage">
+          <header><h4>Visual Garage</h4><button type="button" aria-pressed="false" disabled>Show stock</button></header>
+          <svg viewBox="0 0 600 212" role="img" aria-label="Illustrative side view of a generic coupe"></svg>
+          <output aria-live="polite"></output>
+          <figcaption>Generic coupe illustration. Highlights show selected systems only. Check actual ride height, clearance and fitment with your installer.</figcaption>
+        </figure>
         <p class="legal-alert" id="legalAlert"></p>
         <ol class="build-order" id="buildOrder"><li>Add upgrades below to create a recommended install order.</li></ol>
       </section>
-      <p class="price-note">Every applicable upgrade is listed below, grouped by category. The stage chips only narrow that list. Confirm exact year, trim and part number before ordering.</p>
+      <p class="price-note">Planning options are grouped by category. A listing does not confirm compatibility. The stage chips only narrow that list. Confirm exact year, trim and part number before ordering.</p>
       <div class="stage-tabs" role="tablist" aria-label="Optional stage filter"><button class="active" data-stage="all">All upgrades</button><button data-stage="1">Stage 1</button><button data-stage="2">Stage 2</button><button data-stage="support">Supporting</button></div>
       <p class="price-note"><strong>Australian price guide:</strong> typical retail and workshop ranges in AUD. Exact quotes vary by vehicle, brand, location and condition.</p>
       <p class="price-note"><strong>Horsepower guide:</strong> individual rough estimates use the listed factory output. Gains from multiple parts overlap and must not be added together. Actual gains and wheel horsepower vary with fuel, tune, parts, condition and dyno.</p>
@@ -286,7 +292,7 @@
         <div class="workshop-directory" id="workshopDirectory">
           <p class="directory-banner" id="directoryBanner" hidden></p>
           <form class="workshop-finder-form" id="directoryFilters" hidden>
-            <label for="directorySuburb">Suburb or postcode<input id="directorySuburb" type="search" placeholder="e.g. Sunshine North" autocomplete="off"></label>
+            <label for="directorySuburb">Suburb, state or postcode<input id="directorySuburb" type="search" placeholder="e.g. Sunshine North" autocomplete="off"></label>
             <label for="directorySpecialty">Specialty<select id="directorySpecialty"><option value="">All specialties</option><option>Performance tuning</option><option>Exhaust fabrication</option><option>Suspension and brakes</option><option>Dyno tuning</option><option>Auto electrical</option><option>4WD upgrades</option><option>General performance workshop</option></select></label>
           </form>
           <div class="directory-placeholder" id="directoryPlaceholder">
@@ -496,25 +502,26 @@
   <footer><div class="brand"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></div><p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a></p><p>Planning aid. Not mechanical, engineering or legal advice.</p><p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="#contact">Contact</a></p></footer>
   <script src="vehicle-catalogue.js"></script>
   <script src="vehicle-generations.js"></script>
-  <script src="fitment.js?v=3"></script>
+  <script src="fitment.js?v=4"></script>
   <script src="analytics-config.js"></script>
   <script src="fitment-config.js"></script>
   <script src="affiliate-config.js?v=1"></script>
-  <script src="app.js?v=7"></script>
+  <script src="visual-garage.js"></script>
+  <script src="app.js?v=8"></script>
   <script src="part-card.js?v=2"></script>
   <script src="catalog-data.js?v=1"></script>
   <script src="catalog.js?v=2"></script>
   <script src="holley-customiser-config.js?v=1"></script>
   <script src="holley-customiser.js?v=1"></script>
   <script src="paywall-config.js?v=3"></script>
-  <script src="paywall.js?v=4"></script>
-  <script src="vehicle-entry.js?v=6"></script>
+  <script src="paywall.js?v=5"></script>
+  <script src="vehicle-entry.js?v=7"></script>
   <script src="motorweb-config.js?v=2"></script>
-  <script src="motorweb-lookup.js?v=5"></script>
+  <script src="motorweb-lookup.js?v=6"></script>
   <script src="motorbike.js?v=3"></script>
   <script src="catalog-page.js"></script>
   <script src="example-catalogue.js"></script>
-  <script src="site-v2.js?v=10"></script>
-  <script src="command-deck.js?v=2"></script>
+  <script src="site-v2.js?v=11"></script>
+  <script src="command-deck.js?v=3"></script>
 </body>
 </html>

@@ -1,15 +1,8 @@
 (() => {
   'use strict';
-  const YEAR_PAD = 25;
   const reserved = new Set(['__proto__', 'prototype', 'constructor']);
   const textOK = s => s.length > 0 && /^[\p{L}\p{N} .,'’()\/+_–—-]+$/u.test(s) && !reserved.has(s.toLowerCase());
 
-  function loose(s) {
-    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
-  }
-  function tokens(s) {
-    return String(s || '').toLowerCase().match(/[a-z]+|\d+(?:\.\d+)?/g) || [];
-  }
   function parseSpan(key) {
     const text = String(key);
     const nums = text.match(/\d{4}/g);
@@ -20,80 +13,37 @@
     if (end < start) { const swap = start; return { start: end, end: swap, open }; }
     return { start, end, open };
   }
-  function widened(span) {
-    return { start: span.start - YEAR_PAD, end: span.end + YEAR_PAD };
-  }
-  function originalDistance(year, span) {
-    if (year >= span.start && year <= span.end) return 0;
-    return year < span.start ? span.start - year : year - span.end;
-  }
-  function nameRank(query, model) {
-    const q = loose(query);
-    const m = loose(model);
-    if (!q || !m) return 9;
-    if (m === q) return 0;
-    if (m.startsWith(q + ' ') || m.startsWith(q) && (m.length === q.length || m[q.length] === ' ')) return 1;
-    if (m.endsWith(' ' + q) || m.includes(' ' + q + ' ')) return 2;
-    const qc = q.replace(/ /g, '');
-    const mc = m.replace(/ /g, '');
-    if (qc && mc.startsWith(qc) && (mc.length === qc.length || !/[a-z0-9]/.test(m[q.length] || ' '))) return 1;
-    return 9;
-  }
-  function engineScore(engineText, candidate) {
-    const wanted = tokens(engineText);
-    if (!wanted.length) return 0;
-    const hay = new Set(tokens(`${candidate.engine} ${candidate.model} ${candidate.yearKey}`));
-    let score = 0;
-    for (const token of wanted) if (hay.has(token)) score += token.length >= 2 ? 2 : 1;
-    return score;
-  }
-  function catalogueMatches(mk, mo, yearNum, engineText) {
-    const makeKey = Object.keys(vehicles).find(k => k.toLowerCase() === String(mk).trim().toLowerCase());
-    if (!makeKey) return [];
+  const norm = value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+  function catalogueMatches(mk, mo, yearNum, body, engineText, variant, provider) {
+    const makeKey = Object.keys(vehicles).find(k => norm(k) === norm(mk));
+    if (!makeKey || (provider && (!norm(engineText) || !norm(variant) || !norm(body)))) return [];
+    const modelName = Object.keys(vehicles[makeKey]).find(k => norm(k) === norm(mo));
+    if (!modelName) return [];
     const hits = [];
-    for (const modelName of Object.keys(vehicles[makeKey])) {
-      const rank = nameRank(mo, modelName);
-      if (rank === 9) continue;
-      const years = vehicles[makeKey][modelName];
-      for (const yearKey of Object.keys(years)) {
-        const span = parseSpan(yearKey);
-        if (!span) continue;
-        const wide = widened(span);
-        if (yearNum < wide.start || yearNum > wide.end) continue;
-        const rec = years[yearKey];
-        if (!rec) continue;
-        hits.push({
-          make: makeKey,
-          model: modelName,
-          yearKey,
-          engine: rec[0],
-          identityOnly: !!(rec[2] && rec[2].identityOnly),
-          rank,
-          distance: originalDistance(yearNum, span),
-          span
-        });
-      }
+    for (const [yearKey, rec] of Object.entries(vehicles[makeKey][modelName])) {
+      const span = parseSpan(yearKey);
+      if (!span || yearNum < span.start || yearNum > span.end || rec[2]?.identityOnly) continue;
+      const bodies = rec[2]?.bodyStyles || [];
+      if (body && bodies.length && !bodies.some(b => norm(b) === norm(body))) continue;
+      if (engineText && norm(engineText) !== norm(rec[0])) continue;
+      if (variant && norm(variant) !== norm(rec[2]?.variant || modelName)) continue;
+      hits.push({ make: makeKey, model: modelName, yearKey, engine: rec[0], span });
     }
-    const usable = hits;
-    usable.forEach(h => { h.engineScore = engineScore(engineText, h); });
-    const bestEngine = usable.reduce((n, h) => Math.max(n, h.engineScore), 0);
-    const pool = (String(engineText || '').trim() && bestEngine > 0) ? usable.filter(h => h.engineScore === bestEngine) : usable;
-    pool.sort((a, b) => a.distance - b.distance || b.engineScore - a.engineScore || a.rank - b.rank || a.model.localeCompare(b.model) || a.yearKey.localeCompare(b.yearKey));
-    return pool;
+    // Overlapping years and badges require explicit selection in the planner.
+    return hits.length === 1 ? hits : [];
   }
 
-  function applyMatch(chosen, alternatives, buildYear, body, engineText) {
-    const outside = buildYear < chosen.span.start || buildYear > chosen.span.end;
+  function applyMatch(chosen, buildYear, body) {
     window.__shopApplying = true;
     window.__shopMatch = {
       buildYear,
       range: chosen.yearKey,
-      outside,
       make: chosen.make,
       model: chosen.model,
       engine: chosen.engine,
       body: String(body || ''),
-      engineFamily: /\bea888\b/i.test(engineText || '') && /\bgen\s*3\b/i.test(engineText || '') && /\bis38\b/i.test(engineText || '') ? 'EA888 Gen 3 IS38' : ''
+      engineFamily: vehicles[chosen.make][chosen.model][chosen.yearKey][2]?.engineFamily || ''
     };
     const addOption = (el, value) => { if (![...el.options].some(o => o.value === value)) el.add(new Option(value, value)); };
     addOption(make, chosen.make);
@@ -103,24 +53,11 @@
     model.onchange();
     year.value = chosen.yearKey;
     year.onchange();
-    engine.innerHTML = '';
-    alternatives.forEach((alt, i) => {
-      alt.token = String(i);
-      const label = alt.model === chosen.model && alt.yearKey === chosen.yearKey
-        ? alt.engine
-        : `${alt.engine} · ${alt.model} · ${alt.yearKey}`;
-      engine.add(new Option(label, alt.token));
-    });
-    engine.value = String(Math.max(0, alternatives.indexOf(chosen)));
-    engine.disabled = false;
-    engine.onchange = () => {
-      const next = alternatives[Number(engine.value)];
-      if (next) applyMatch(next, alternatives, buildYear, body, engineText);
-    };
+    engine.value = chosen.engine;
     window.__shopApplying = false;
     selectedMods.clear();
     runVehicle();
-    return { matched: true, outside, buildYear, ...chosen };
+    return { matched: true, buildYear, ...chosen };
   }
 
   function identityFallback(mk, mo, yr, body) {
@@ -129,7 +66,8 @@
     if (!Object.hasOwn(vehicles, mk)) vehicles[mk] = Object.create(null);
     mo = Object.keys(vehicles[mk]).find(k => k.toLowerCase() === mo.toLowerCase()) || mo;
     if (!Object.hasOwn(vehicles[mk], mo)) vehicles[mk][mo] = Object.create(null);
-    const key = String(yr);
+    // Never borrow an existing single-year record when the engine or body conflicts.
+    const key = String(yr) + ' · unverified';
     if (!Object.hasOwn(vehicles[mk][mo], key)) {
       vehicles[mk][mo][key] = ['User-entered vehicle — engine and application not checked', null, { bodyStyles: [body], identityOnly: true, manual: true }];
     }
@@ -152,7 +90,6 @@
 
   function matchMessage(result) {
     if (!result.matched) return `${result.buildYear} ${result.make} ${result.model} selected. Product fitment is not yet checked.`;
-    if (result.outside) return `Your ${result.buildYear} is matched to factory years ${result.yearKey} ${result.make} ${result.model} (${result.engine}). Confirm exact year, trim and part number before ordering.`;
     return `${result.yearKey} ${result.make} ${result.model} selected. Factory years ${result.yearKey}. Confirm exact year, trim and part number before ordering.`;
   }
   window.shopMatchMessage = matchMessage;
@@ -165,8 +102,8 @@
     const engineText = detail.engine || '';
     if (!textOK(mk) || !textOK(mo)) return { ok: false, error: 'make' };
     if (!/^\d{4}$/.test(yr) || +yr < 1886 || +yr > new Date().getFullYear() + 1) return { ok: false, error: 'year' };
-    const matches = catalogueMatches(mk, mo, +yr, engineText);
-    if (matches.length) return { ok: true, ...applyMatch(matches[0], matches, +yr, body, engineText) };
+    const matches = catalogueMatches(mk, mo, +yr, body, engineText, detail.variant, detail.provider);
+    if (matches.length) return { ok: true, ...applyMatch(matches[0], +yr, body) };
     return { ok: true, ...identityFallback(mk, mo, yr, body) };
   };
 
@@ -193,6 +130,14 @@
   });
 
   if (typeof make !== 'undefined' && make) {
+    for (const field of [make,model,year,engine]) {
+      field.addEventListener('change', () => {
+        window.shopForgetReport?.();
+        window.__shopMatch = null;
+        selectedMods.clear();
+        document.getElementById('results').classList.add('hidden');
+      });
+    }
     const origMake = make.onchange;
     make.onchange = function () {
       if (!window.__shopApplying) window.__shopMatch = null;

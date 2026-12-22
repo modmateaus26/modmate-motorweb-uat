@@ -207,9 +207,11 @@ function spansOverlap(span,from,to){return !!span&&span.start<=to&&span.end>=fro
 function seriesBlob(){return `${model.value} ${year.value}`.toLowerCase()}
 function mentions(re){return re.test(seriesBlob())}
 function listedParts(){
+ const match=window.__shopMatch;
+ if(!match || !match.buildYear || match.range!==year.value || match.make!==make.value || match.model!==model.value) return [];
  const engine=(vehicles[make.value]&&vehicles[make.value][model.value]&&vehicles[make.value][model.value][year.value]||[''])[0]||'';
  const e=engine.toLowerCase();
- const span=yearSpan(year.value);
+ const span={start:match.buildYear,end:match.buildYear};
  const holden=make.value==='Holden'||make.value==='HSV';
  const commodore=holden&&/commodore|clubsport|maloo|gts|senator|grange|ute ss|crewman/.test(seriesBlob());
  const v8=/v8/.test(e);
@@ -252,14 +254,17 @@ function listedParts(){
  if(!parts.some(p=>p.cat==='transmission')){
   parts.push({s:'2',cat:'transmission',generic:true,n:'Manual gearbox conversion',d:'A manual gearbox swap, including clutch and shifter. Generic guide only — not a checked kit or part number for this car. Confirm fitment before ordering.',g:'Driver control',parts:'Quote required',fitted:'Quote required',q:'manual gearbox conversion kit'});
  }
- return parts;
+ return parts.map(part=>({...part,generic:true}));
 }
 function searchLinks(m){
  const car=m.genericSearch?'':`${year.value} ${make.value} ${model.value} `;
  const q=`${car}${m.q}`.trim();
  return {shop:`https://www.ebay.com.au/sch/i.html?_nkw=${encodeURIComponent(q)}`,installer:`https://www.google.com/maps/search/${encodeURIComponent(`${m.q} installer near me`)}`}
 }
-function factoryHp(){const d=vehicles[make.value]?.[model.value]?.[year.value];return d&&Number.isFinite(d[1])?Math.round(d[1]*1.34102):0}
+function factoryHp(){
+ const d=vehicles[make.value]?.[model.value]?.[year.value];
+ return d && !d[2]?.identityOnly && Number.isFinite(d[1]) ? d[1]*1.34102 : 0;
+}
 function hpGain(m){if(!factoryHp())return 'Exact engine required';const pct=m.g.match(/(\d+)–(\d+)%/);if(!pct)return 'No direct HP gain';const low=Math.round(factoryHp()*Number(pct[1])/100),high=Math.round(factoryHp()*Number(pct[2])/100);return low===0?`Up to +${high} hp`:`+${low}–${high} hp`}
 const stateRules={VIC:'Check VicRoads VSB 14. Exhaust, emissions, ride height, engine and power changes may require a VASS engineer.',NSW:'Check Transport for NSW VSI 6. Significant powertrain, emissions, suspension and brake changes may need certification.',QLD:'Check Queensland Code of Practice and LS modification codes. Some changes require an Approved Person certificate.',SA:'Check SA vehicle standards. Major engine, induction, exhaust and suspension changes may need approval before fitting.',WA:'Check WA Department of Transport modification guidance. Obtain approval for major performance or structural changes.',TAS:'Check Transport Tasmania modification requirements. Engineering approval may apply to significant changes.',ACT:'Check Access Canberra modified vehicle rules and the national modification code before major changes.',NT:'Check NT modified vehicle standards and arrange inspection or certification where required.'};
 const selectedMods=new Set();
@@ -273,24 +278,39 @@ window.shopAddConfiguredPart=function(part){
  const entry={s:'support',cat:'holley-custom',placeholder:true,generic:true,genericSearch:true,n:part.name,d:part.description,g:'Configuration',parts:'See supplier',fitted:'See supplier',q:part.query||'carburettor'};
  if(configuredParts.some(item=>item.n===entry.n))return {ok:false,reason:'already'};
  configuredParts.push(entry);saveConfigured();
- if(currentVehicle){if(!currentMods.some(item=>item.n===entry.n))currentMods.push(entry);selectedMods.add(entry.n);renderMods();renderBuild()}
- return {ok:true,inPlanner:!!currentVehicle};
+ if(currentVehicle && currentMods.length){if(!currentMods.some(item=>item.n===entry.n))currentMods.push(entry);selectedMods.add(entry.n);renderMods();renderBuild()}
+ return {ok:true,inPlanner:!!currentVehicle && currentMods.length>0};
 };
 window.shopRemoveConfiguredPart=function(name){
  configuredParts=configuredParts.filter(item=>item.n!==name);saveConfigured();selectedMods.delete(name);currentMods=currentMods.filter(item=>item.n!==name);
  if(currentVehicle){renderMods();renderBuild()}
 };
-function moneyNums(value){const nums=String(value||'').match(/\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?/g);if(!nums)return null;const parsed=nums.map(x=>Number(x.replace(/,/g,''))).filter(n=>Number.isFinite(n));if(!parsed.length)return null;return parsed.length===1?[parsed[0],parsed[0]]:[parsed[0],parsed[parsed.length-1]]}
+function moneyNums(value){const nums=String(value||'').match(/\d+(?:,\d{3})*(?:\.\d+)?/g);if(!nums)return null;const parsed=nums.map(x=>Number(x.replace(/,/g,''))).filter(n=>Number.isFinite(n));if(!parsed.length)return null;return parsed.length===1?[parsed[0],parsed[0]]:[parsed[0],parsed[parsed.length-1]]}
 function moneyMid(value){const nums=moneyNums(value);return nums?Math.round((nums[0]+nums[1])/2):0}
 function moneyHigh(value){const nums=moneyNums(value);return nums?nums[1]:0}
 function money(value){return new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0}).format(value)}
-function vehicleKey(){return `${year.value} ${make.value} ${model.value}`}
+function vehicleKey(){
+ const match=window.__shopMatch;
+ const period=match?.buildYear || year.value;
+ return `${period} ${make.value} ${model.value}`;
+}
+function buildSnapshot(){
+ return {make:make.value,model:model.value,year:year.value,buildYear:window.__shopMatch?.buildYear,
+         body:window.__shopMatch?.body,mods:currentMods.filter(m=>selectedMods.has(m.n)).map(m=>m.n)};
+}
+function estimate(mods,field){
+ const amounts=mods.map(m=>moneyNums(m[field]));
+ const known=amounts.filter(Boolean);
+ const total=known.reduce((sum,[low,high])=>sum+Math.round((low+high)/2),0);
+ if(known.length===amounts.length)return money(total);
+ return known.length?money(total)+' + quotes':'Quote required';
+}
 function vehicleAdvice(type){
  const family=make.value==='Audi'||make.value==='Volkswagen'?'VAG':make.value==='Holden'||make.value==='HSV'?'Holden/HSV':make.value==='Honda'?'Honda':make.value;
  const notes={VAG:'Prioritise a diagnostic scan, DSG/Haldex servicing where fitted, cooling and a tune written for the exact ECU and fuel.', 'Holden/HSV':'Start with engine and transmission health, then match intake, exhaust and calibration. V8 driveline and brake condition matter as torque rises.',Honda:'Naturally aspirated Hondas respond best to a matched intake, header, exhaust and tune; turbo models need temperature control before more boost.',Jeep:'Check cooling, transmission service history and driveline condition before adding torque, especially for towing.',Ford:'Confirm fuel system, cooling and transmission capacity before chasing larger gains.',Toyota:'Confirm the engine family and the chassis generation before choosing parts. Turbo cars need cooling and fuel checks before a larger tune.',Nissan:'Confirm whether the car is turbo, naturally aspirated or a diesel four-wheel drive. Cooling and drivetrain limits come before more torque.',Mazda:'Confirm the generation and whether the engine is a piston engine or a rotary. Rotaries need specialist service before performance parts.',Subaru:'Confirm the chassis generation and whether the car is turbo and all-wheel drive. Tyres, brakes and cooling come before a larger tune.',Mitsubishi:'Confirm whether the car is an Evolution or a diesel ute or four-wheel drive. Heat and drivetrain capacity come before more torque.'};
  return `<strong>${family}-specific starting point:</strong> ${notes[family]||`Use a specialist familiar with the ${vehicles[make.value][model.value][year.value][0]} powertrain and confirm its service history before tuning.`} <span>${type==='na'?'Expect smaller engine gains; tyres, gearing and response upgrades can offer better value.':'Heat management and conservative calibration should come before peak dyno numbers.'}</span>`
 }
-function visibleMods(){const budget=Number($('budget').value);return currentMods.filter(m=>(activeStage==='all'||m.s===activeStage)&&moneyHigh(m.fitted)<=budget)}
+function visibleMods(){const budget=Number($('budget').value);return currentMods.filter(m=>(activeStage==='all'||m.s===activeStage)&&(budget===999999 || (moneyNums(m.fitted) && moneyHigh(m.fitted)<budget)))}
 const premiumBrands={
  tune:[['APR','https://www.goapr.com/'],['Unitronic','https://www.getunitronic.com/'],['COBB Tuning','https://www.cobbtuning.com/'],['EcuTek','https://www.ecutek.com/'],['Haltech','https://www.haltech.com/'],['MoTeC','https://www.motec.com.au/'],['Hondata','https://www.hondata.com/']],
  intake:[['Eventuri','https://www.eventuri.net/'],['RacingLine','https://www.racingline.com/'],['Forge Motorsport','https://www.forgemotorsport.com/'],['aFe POWER','https://afepower.com/'],['K&N','https://www.knfilters.com/'],['HKS','https://www.hks-power.co.jp/en/']],
@@ -326,22 +346,57 @@ function renderMods(){
 }
 function gainEstimate(mods){const powerMods=mods.map(m=>({mod:m,pct:m.g.match(/(\d+)–(\d+)%/)})).filter(x=>x.pct).sort((a,b)=>Number(b.pct[2])-Number(a.pct[2]));if(!powerMods.length)return 'No direct power estimate';const [_,lo,hi]=powerMods[0].pct;const base=factoryHp();if(!base)return 'Confirm exact engine before estimating power';return `Up to ${lo}–${hi}% · +${Math.round(base*Number(lo)/100)}–${Math.round(base*Number(hi)/100)} hp*`}
 function renderBuild(){
- const mods=currentMods.filter(m=>selectedMods.has(m.n)),parts=mods.reduce((n,m)=>n+moneyMid(m.parts),0),fitted=mods.reduce((n,m)=>n+moneyMid(m.fitted),0);
- $('buildCount').textContent=mods.length;$('partsTotal').textContent=money(parts);$('fittedTotal').textContent=money(fitted);$('gainTotal').textContent=mods.length?gainEstimate(mods):'Start selecting';
+ const mods=currentMods.filter(m=>selectedMods.has(m.n));
+ window.updateVisualGarage(mods);
+ $('buildCount').textContent=mods.length;$('partsTotal').textContent=estimate(mods,"parts");$('fittedTotal').textContent=estimate(mods,"fitted");$('gainTotal').textContent=mods.length?gainEstimate(mods):'Start selecting';
  $('buildOrder').innerHTML=mods.length?mods.sort((a,b)=>{const rank=x=>x.s==='support'?0:Number(x.s);return rank(a)-rank(b)}).map((m,i)=>`<li><span>${i+1}</span><div><strong>${m.n}</strong><small>${m.s==='support'?'Foundation / supporting upgrade':`Stage ${m.s} upgrade`}</small></div></li>`).join(''):'<li>Add upgrades below to create a recommended install order.</li>';
  $('legalAlert').textContent=stateRules[$('state').value];
 }
-function getStore(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
+function getStore(key){
+ try{
+  const rows=JSON.parse(localStorage.getItem(key)||'[]');
+  return Array.isArray(rows)?rows.filter(row=>row && typeof row.vehicle==='string' &&
+   (key==='modmate-garage'?Array.isArray(row.mods):typeof row.text==='string' && typeof row.name==='string' && Number.isInteger(row.rating) && row.rating>=1 && row.rating<=5)):[];
+ }catch{return []}
+}
 function setStore(key,value){localStorage.setItem(key,JSON.stringify(value))}
-function renderGarage(){const builds=getStore('modmate-garage');$('garageList').innerHTML=builds.length?builds.map((b,i)=>`<div class="garage-item"><div><strong>${b.vehicle}</strong><small>${b.mods.length} upgrades · ${money(b.total)}</small></div><button type="button" data-load="${i}">Load</button><button class="remove" type="button" data-remove="${i}" aria-label="Remove saved build">×</button></div>`).join(''):'<div class="empty-state">No saved builds yet.</div>';document.querySelectorAll('[data-remove]').forEach(btn=>btn.onclick=()=>{const b=getStore('modmate-garage');b.splice(Number(btn.dataset.remove),1);setStore('modmate-garage',b);renderGarage()});document.querySelectorAll('[data-load]').forEach(btn=>loadSaved(getStore('modmate-garage')[Number(btn.dataset.load)]))}
-function loadSaved(saved){for(const [mo,years] of Object.entries(legacyHoldenRecords))for(const yr of Object.keys(years))if(saved.vehicle===`${yr} Holden ${mo}`)restoreLegacyVehicle('Holden',mo,yr);const match=Object.entries(vehicles).flatMap(([mk,models])=>Object.entries(models).flatMap(([mo,years])=>Object.keys(years).map(yr=>({mk,mo,yr,key:`${yr} ${mk} ${mo}`})))).find(x=>x.key===saved.vehicle);if(!match)return;make.value=match.mk;make.onchange();model.value=match.mo;model.onchange();year.value=match.yr;year.onchange();engine.value=vehicles[match.mk][match.mo][match.yr][0];selectedMods.clear();saved.mods.forEach(x=>selectedMods.add(x));currentVehicle='';$('vehicleForm').requestSubmit()}
+function renderGarage(){const builds=getStore('modmate-garage');$('garageList').innerHTML=builds.length?builds.map((b,i)=>`<div class="garage-item"><div><strong>${b.vehicle.replace(/[<>]/g,'')}</strong><small>${b.mods.length} upgrades · ${b.needsQuote?'Quote required':money(b.total)}</small></div><button type="button" data-load="${i}">Load</button><button class="remove" type="button" data-remove="${i}" aria-label="Remove saved build">×</button></div>`).join(''):'<div class="empty-state">No saved builds yet.</div>';$('garageList').querySelectorAll('[data-remove]').forEach(btn=>btn.onclick=()=>{const b=getStore('modmate-garage');b.splice(Number(btn.dataset.remove),1);setStore('modmate-garage',b);renderGarage()});$('garageList').querySelectorAll('[data-load]').forEach(btn=>btn.onclick=()=>loadSaved(getStore('modmate-garage')[Number(btn.dataset.load)]))}
+function loadSaved(saved){
+ if(!saved || !Array.isArray(saved.mods))return;
+ let {make:mk,model:mo,year:yr}=saved;
+ if(!mk){
+  // Older local builds stored only the display label.
+  for(const [name,years] of Object.entries(legacyHoldenRecords))
+   for(const period of Object.keys(years))
+    if(saved.vehicle===`${period} Holden ${name}`) restoreLegacyVehicle('Holden',name,period);
+  for(const [brand,models] of Object.entries(vehicles))
+   for(const [name,years] of Object.entries(models))
+    for(const period of Object.keys(years))
+     if(saved.vehicle===`${period} ${brand} ${name}`) [mk,mo,yr]=[brand,name,period];
+ }
+ const record=vehicles[mk]?.[mo]?.[yr];
+ if(!Array.isArray(record))return;
+ window.shopForgetReport?.();
+ make.value=mk;make.onchange();model.value=mo;model.onchange();year.value=yr;year.onchange();
+ engine.value=record[0];
+ if(saved.buildYear!=null){
+  const span=yearSpan(yr);
+  if(!span || !Number.isInteger(saved.buildYear) || saved.buildYear<span.start || saved.buildYear>span.end)return;
+  window.__shopMatch={make:mk,model:mo,range:yr,buildYear:saved.buildYear,body:saved.body||'',engine:record[0]};
+ }
+ selectedMods.clear();
+ saved.mods.forEach(x=>selectedMods.add(x));
+ runVehicle();
+}
 function renderReviews(){const reviews=getStore('modmate-reviews').filter(r=>r.vehicle===vehicleKey());$('reviewList').innerHTML=reviews.length?reviews.map(r=>`<blockquote><div>${'★'.repeat(r.rating)}<span>${'★'.repeat(5-r.rating)}</span></div><p>${r.text.replace(/[<>]/g,'')}</p><cite>${r.name.replace(/[<>]/g,'')} · ${r.vehicle}</cite></blockquote>`).join(''):'<div class="empty-state">No review saved for this vehicle yet.</div>'}
-function runVehicle(){const d=vehicles[make.value][model.value][year.value],type=profile(d[0]);currentType=type;currentVehicle=vehicleKey();$('vehicleName').textContent=currentVehicle;$('vehicleSpec').textContent=d[0]+(window.__shopMatch&&window.__shopMatch.range?` · Factory years ${window.__shopMatch.range}`+(window.__shopMatch.outside?` · matched from ${window.__shopMatch.buildYear}`:''):'');const potential=d[2]?.identityOnly?'Not estimated':type==='turbo'?'10–25%':type==='diesel'?'10–20%':'3–10%';$('baseline').innerHTML=`<div class="stat"><small>Factory output*</small><strong>${Number.isFinite(d[1])?d[1]+' kW / '+Math.round(d[1]*1.34102)+' hp':'Confirm exact engine / variant'}</strong></div><div class="stat"><small>Sensible first step</small><strong>${type==='na'?'Tyres + health check':'Health check + tune'}</strong></div><div class="stat"><small>Typical early potential</small><strong>${potential}</strong></div>`;$('vehicleAdvice').innerHTML=d[2]?.identityOnly?'This entry identifies a vehicle family. Confirm the exact engine, transmission, body and build date before choosing performance products.':vehicleAdvice(type);currentMods=(d[2]?.identityOnly?[]:modsFor(type)).concat(listedParts()).concat(configuredParts);configuredParts.forEach(part=>selectedMods.add(part.n));activeStage='all';renderMods();renderBuild();renderReviews();$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth'});document.querySelectorAll('.stage-tabs button').forEach((b,i)=>b.classList.toggle('active',i===0));if(typeof window.applyPaywall==='function')window.applyPaywall()}
+function runVehicle(){const d=vehicles[make.value][model.value][year.value],type=profile(d[0]);currentType=type;currentVehicle=vehicleKey();$('vehicleName').textContent=currentVehicle;$('vehicleSpec').textContent=d[0]+(window.__shopMatch&&window.__shopMatch.range?` · Factory years ${window.__shopMatch.range}`:'');const potential=d[2]?.identityOnly?'Not estimated':type==='turbo'?'10–25%':type==='diesel'?'10–20%':'3–10%';$('baseline').innerHTML=`<div class="stat"><small>Factory output*</small><strong>${Number.isFinite(d[1])?d[1]+' kW / '+Math.round(d[1]*1.34102)+' hp':'Confirm exact engine / variant'}</strong></div><div class="stat"><small>Sensible first step</small><strong>${type==='na'?'Tyres + health check':'Health check + tune'}</strong></div><div class="stat"><small>Typical early potential</small><strong>${potential}</strong></div>`;$('vehicleAdvice').innerHTML=d[2]?.identityOnly?'This entry identifies a vehicle family. Confirm the exact engine, transmission, body and build date before choosing performance products.':vehicleAdvice(type);currentMods=d[2]?.identityOnly?[]:modsFor(type).concat(listedParts(),configuredParts);
+ for(const name of selectedMods)if(!currentMods.some(m=>m.n===name))selectedMods.delete(name);
+ activeStage='all';renderMods();renderBuild();renderReviews();$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth'});document.querySelectorAll('.stage-tabs button').forEach((b,i)=>b.classList.toggle('active',i===0));if(typeof window.applyPaywall==='function')window.applyPaywall()}
 $('vehicleForm').onsubmit=e=>{e.preventDefault();if(currentVehicle&&currentVehicle!==vehicleKey())selectedMods.clear();runVehicle()};
 document.querySelectorAll('.stage-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.stage-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeStage=b.dataset.stage;renderMods()});
 $('budget').onchange=renderMods;$('state').onchange=renderBuild;
-$('saveBuild').onclick=()=>{if(!selectedMods.size)return alert('Add at least one upgrade first.');const mods=currentMods.filter(m=>selectedMods.has(m.n)),builds=getStore('modmate-garage');builds.unshift({vehicle:vehicleKey(),mods:[...selectedMods],total:mods.reduce((n,m)=>n+moneyMid(m.fitted),0)});setStore('modmate-garage',builds.slice(0,10));renderGarage();$('saveBuild').textContent='✓ Saved';setTimeout(()=>$('saveBuild').textContent='Save to garage',1500)};
-$('shareBuild').onclick=async()=>{if(!selectedMods.size)return alert('Add at least one upgrade first.');const data=btoa(unescape(encodeURIComponent(JSON.stringify({make:make.value,model:model.value,year:year.value,mods:[...selectedMods]}))));const url=`${location.origin}${location.pathname}?build=${encodeURIComponent(data)}`;try{await navigator.clipboard.writeText(url);$('shareBuild').textContent='✓ Link copied'}catch{prompt('Copy your build link:',url)}setTimeout(()=>$('shareBuild').textContent='Share build',1800)};
+$('saveBuild').onclick=()=>{if(!currentMods.some(m=>selectedMods.has(m.n)))return alert('Add at least one upgrade first.');const mods=currentMods.filter(m=>selectedMods.has(m.n)),builds=getStore('modmate-garage');builds.unshift({...buildSnapshot(),vehicle:vehicleKey(),needsQuote:mods.some(m=>!moneyNums(m.fitted)),total:mods.reduce((n,m)=>n+moneyMid(m.fitted),0)});setStore('modmate-garage',builds.slice(0,10));renderGarage();$('saveBuild').textContent='✓ Saved';setTimeout(()=>$('saveBuild').textContent='Save to garage',1500)};
+$('shareBuild').onclick=async()=>{if(!currentMods.some(m=>selectedMods.has(m.n)))return alert('Add at least one upgrade first.');const data=btoa(unescape(encodeURIComponent(JSON.stringify(buildSnapshot()))));const url=`${location.origin}${location.pathname}?build=${encodeURIComponent(data)}`;try{await navigator.clipboard.writeText(url);$('shareBuild').textContent='✓ Link copied'}catch{prompt('Copy your build link:',url)}setTimeout(()=>$('shareBuild').textContent='Share build',1800)};
 if($('workshopLocation')&&$('workshopSearch')){function updateWorkshopLink(){const place=$('workshopLocation').value.trim(),link=$('workshopSearch');if(!place){link.removeAttribute('href');link.setAttribute('aria-disabled','true');return}link.href=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${$('workshopType').value} near ${place}, Australia`)}`;link.removeAttribute('aria-disabled')}
 $('workshopLocation').addEventListener('input',updateWorkshopLink);
 $('workshopType').addEventListener('change',updateWorkshopLink);
@@ -352,4 +407,14 @@ $('changeCar').onclick=()=>{$('finder').scrollIntoView({behavior:'smooth'});make
 renderGarage();
 document.querySelectorAll('.choose-plan').forEach(btn=>btn.onclick=()=>{$('listingPlan').value=btn.dataset.plan;$('workshopApplication').scrollIntoView({behavior:'smooth',block:'center'});$('listingBusiness').focus()});
 $('workshopApplication').onsubmit=e=>{e.preventDefault();const values={plan:$('listingPlan').value,business:$('listingBusiness').value.trim(),contact:$('listingContact').value.trim(),email:$('listingEmail').value.trim(),phone:$('listingPhone').value.trim(),location:$('listingLocation').value.trim(),website:$('listingWebsite').value.trim()||'Not supplied',specialty:$('listingSpecialty').value,details:$('listingDetails').value.trim()};const subject=`ShopTheBuild workshop application — ${values.business}`;const body=`WORKSHOP LISTING APPLICATION\n\nPreferred plan: ${values.plan}\nWorkshop: ${values.business}\nContact: ${values.contact}\nEmail: ${values.email}\nPhone: ${values.phone}\nLocation: ${values.location}\nWebsite/social: ${values.website}\nSpecialty: ${values.specialty}\n\nVehicles and services:\n${values.details}\n\nI confirm these details are accurate and I am authorised to submit this workshop.`;const inbox='hello@shopthebuild.com.au';$('applicationStatus').textContent='Your email app will open with the completed application. Review it, then press Send.';window.location.href=`mailto:${inbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`};
-try{const shared=new URLSearchParams(location.search).get('build');if(shared){const b=JSON.parse(decodeURIComponent(escape(atob(shared))));restoreLegacyVehicle(b.make,b.model,b.year);make.value=b.make;make.onchange();model.value=b.model;model.onchange();year.value=b.year;year.onchange();engine.value=vehicles[b.make][b.model][b.year][0];b.mods.forEach(x=>selectedMods.add(x));runVehicle()}}catch{}
+// Restore shared builds after the catalogue and report controls have initialised.
+window.addEventListener('DOMContentLoaded',()=>{
+ try{
+  const shared=new URLSearchParams(location.search).get('build');
+  if(shared){
+   const b=JSON.parse(decodeURIComponent(escape(atob(shared))));
+   restoreLegacyVehicle(b.make,b.model,b.year);
+   loadSaved(b);
+  }
+ }catch{ /* Ignore incomplete shared plans. */ }
+});

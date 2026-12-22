@@ -16,4 +16,11 @@ assert.equal(f('Audi','S3','2017–2020',2017,{body:'Sportback',emissions:'gpf'}
 assert.equal(f('Audi','S3','2017–2020',2018,{}).performance.some(p=>p.category==='tune'),false);
 assert.equal(f('Audi','S3','2017–2020',2018,{engineFamily:'EA888 Gen 3 IS38'}).performance.some(p=>p.category==='tune'),true);
 assert.equal(f('Honda','Civic Type R FK8','2017–2021',2019).wheels.length,0);
+for (const y of [null, undefined]) {
+  const range=f('Audi','S3','2017–2020',y,{body:'Sedan'});
+  for (const list of ['wheels','kits','performance','exhausts']) assert.equal(range[list].length,0);
+}
+for (const bad of ['2018.0','2.018e3',[2018],2018.5]) assert.equal(f('Audi','S3','2017–2020',bad), null);
+assert.equal(f('Audi','S3','2017–2020',2018,{variant:'RS3'}),null);
+assert.equal(f('Audi','S3','2017–2020',2018,{body:'Ute'}).performance.length,0);
 console.log('Fitment year regression checks passed');

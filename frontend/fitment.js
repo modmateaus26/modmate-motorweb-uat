@@ -45,11 +45,15 @@ window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear, id
   const entry = FITMENT_CATALOG[[makeName, modelName, yearKey].join('|')];
   const span = fitmentSpan(yearKey);
   if (!entry || !span) return null;
+  if (buildYear != null && (!['string','number'].includes(typeof buildYear) || !/^[0-9]{4}$/.test(String(buildYear)))) return null;
+  const norm = v => String(v || '').trim().toLowerCase();
+  const supportedBody = !identity?.body || entry.variants.map(norm).includes(norm(identity.body));
+  if (identity?.variant && norm(identity.variant) !== norm(modelName)) return null;
   const year = buildYear == null ? null : Number(buildYear);
   if (year !== null && (!Number.isInteger(year) || year < span.start || year > span.end)) return null;
   const keep = list => (list || []).filter(item => {
+    if (!supportedBody) return false;
     {
-      const norm = v => String(v || '').trim().toLowerCase();
       const body = norm(identity?.body);
       if (Array.isArray(item.variants) && item.variants.length && !item.variants.map(norm).includes(body)) return false;
       if (Array.isArray(item.engineFamilies) && !item.engineFamilies.map(norm).includes(norm(identity?.engineFamily))) return false;
@@ -57,10 +61,8 @@ window.fitmentForVehicle = function (makeName, modelName, yearKey, buildYear, id
     if (item.emissions && String(identity?.emissions || '').toLowerCase() !== item.emissions) return false;
     if (!Array.isArray(item.years) || !item.years.length) return false;
     if (year !== null) return item.years.includes(year);
-    // Without an exact year, show only products covering the entire selected range.
-    if (span.end - span.start > 100) return false;
-    for (let y = span.start; y <= span.end; y++) if (!item.years.includes(y)) return false;
-    return true;
+    // Range-only plans cannot establish an exact product application.
+    return false;
   });
   return { ...entry, wheels: keep(entry.wheels), kits: keep(entry.kits), exhausts: keep(entry.exhausts), performance: keep(entry.performance) };
 };
