@@ -39,5 +39,24 @@ class CatalogueAdapterTests(unittest.TestCase):
         for field,value in (("engine","FA24"),("year",2016),("variant","Unknown"),("body","ute")):
             self.assertEqual(adapter.report_catalogue(dict(identity,**{field:value})),[])
 
+
+    def test_staging_airbox_fixture_is_narrow_and_opt_in(self):
+        for variant in ("GT", "GTS"):
+            identity=dict(make="Toyota",model="86",year=2015,engine="FA20D",body="coupe",variant=variant,source="staging pilot fixture")
+            part=dict(identity=identity,id="test",name="Fixture",manufacturer="Fixture",part_number="test",category="test",price_source="https://example.com",fitment_source="https://example.com",verified_at="2026-12-21",price_cents=100,currency="aud",fitment_verified=True,fitment_conditions=["Compatible factory airbox confirmed"],availability="in_stock")
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"catalogue.json"
+                with patch.object(adapter,"CATALOGUE",path):
+                    path.write_text(json.dumps(dict(status="approved_for_reports",parts=[part])))
+                    self.assertEqual(adapter.report_catalogue(identity),[])
+                    self.assertEqual(len(adapter.report_catalogue(identity,staging_factory_airbox_fixture=True)),1)
+                    for field,value in (("source","MotorWeb"),("year",2016),("engine","FA24"),("variant","Unknown")):
+                        self.assertEqual(adapter.report_catalogue(dict(identity,**{field:value}),staging_factory_airbox_fixture=True),[])
+                    for record in (dict(part,availability="backorder"),dict(part,fitment_verified=False),dict(part,fitment_conditions=["Other condition"])):
+                        path.write_text(json.dumps(dict(status="approved_for_reports",parts=[record])))
+                        self.assertEqual(adapter.report_catalogue(identity,staging_factory_airbox_fixture=True),[])
+                    path.write_text(json.dumps(dict(status="research_only",parts=[part])))
+                    self.assertEqual(adapter.report_catalogue(identity,staging_factory_airbox_fixture=True),[])
+
 if __name__ == "__main__":
     unittest.main()
