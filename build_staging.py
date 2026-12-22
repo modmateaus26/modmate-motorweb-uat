@@ -103,13 +103,13 @@ def verified_staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
         raise RuntimeError("Verified AI reports disabled")
     from report_catalogue_adapter import report_catalogue
     from ai_build_engine import generate_build
-    return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=resolve_pilot_vehicle,verified_catalogue=report_catalogue,generator=generate_build)
+    return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=resolve_pilot_vehicle,verified_catalogue=partial(report_catalogue,staging_factory_airbox_fixture=True),generator=generate_build)
 
 def staging_checkout_eligibility(vehicle):
     if os.environ.get("AI_BUILD_ENABLED", "").lower() != "true":
         return False
     from report_catalogue_adapter import report_catalogue
-    return bool(report_catalogue(resolve_pilot_vehicle(vehicle)))
+    return bool(report_catalogue(resolve_pilot_vehicle(vehicle),staging_factory_airbox_fixture=True))
 
 application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=verified_staging_report,checkout_eligibility=staging_checkout_eligibility,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
 
