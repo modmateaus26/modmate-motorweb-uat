@@ -1,6 +1,7 @@
 """Isolated Stripe test checkout staging service; never accepts live keys."""
 import os
 import json
+import urllib.error
 import urllib.parse
 import urllib.request
 from account_sessions import Sessions
@@ -115,7 +116,7 @@ def validate_once():
     from pilot_payments import PRICES
     with closing(connect(path)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS pilot_smoke (name TEXT PRIMARY KEY)")
-        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('one_time_v1',)).rowcount:
+        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('one_time_v2',)).rowcount:
             return
     with tempfile.TemporaryDirectory() as folder:
         sandbox = OneOff(folder+'/check.db',stripe_create,staging_checkout_eligibility)
@@ -137,6 +138,11 @@ def validate_once():
                         headers={'Authorization':'Bearer '+os.environ['STRIPE_TEST_SECRET_KEY']})
                     with urllib.request.urlopen(req,timeout=10) as response:
                         print('STB expired smoke',offer,json.load(response)['status']=='expired',flush=True)
+            except urllib.error.HTTPError as exc:
+                import re
+                error=json.loads(exc.read(8192)).get('error',{})
+                detail=re.sub(r'[^A-Za-z_ ]','',error.get('message','').split(':')[0])[:85]
+                print('STB price check error',offer,exc.code,error.get('code'),error.get('param'),detail,flush=True)
             except Exception as exc:
                 print('STB price check error',offer,type(exc).__name__,getattr(exc,'code',None),flush=True)
 
