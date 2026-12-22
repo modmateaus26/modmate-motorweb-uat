@@ -4,7 +4,7 @@ from http.cookies import SimpleCookie, CookieError
 from ai_build_policy import vehicle_key
 from build_checkout_service import start_checkout
 
-def build_routes(fallback, *, sessions, garage, orders, stripe_create, origin, report_service=None, payment_reconcile=None, sandbox=False):
+def build_routes(fallback, *, sessions, garage, orders, stripe_create, origin, report_service=None, payment_reconcile=None, sandbox=False, checkout_eligibility=None):
     def application(env,start):
         path=env.get("PATH_INFO","")
         if not path.startswith("/api/build/"):
@@ -67,7 +67,7 @@ def build_routes(fallback, *, sessions, garage, orders, stripe_create, origin, r
                 if not 0<n<=16384: raise ValueError()
                 body=json.loads(env["wsgi.input"].read(n))
                 v=body["vehicle"]
-                result=start_checkout(account=account,vehicle=vehicle_key(v["state"],v["plate"],v.get("vin","")),offer=body["offer"],orders=orders,stripe_create=stripe_create,site_origin=origin,sandbox=sandbox)
+                result=start_checkout(account=account,vehicle=vehicle_key(v["state"],v["plate"],v.get("vin","")),offer=body["offer"],orders=orders,stripe_create=stripe_create,site_origin=origin,sandbox=sandbox,eligibility=checkout_eligibility)
                 return reply("200 OK",result)
             except (ValueError,KeyError,TypeError):
                 return reply("400 Bad Request",{"error":"Invalid checkout request"})

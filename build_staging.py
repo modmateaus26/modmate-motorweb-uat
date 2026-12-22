@@ -105,7 +105,13 @@ def verified_staging_report(*,account,vehicle,mode,budget_cents,order_id=None):
     from ai_build_engine import generate_build
     return create_report(path=path,account=account,vehicle=vehicle,mode=mode,budget_cents=budget_cents,order_id=order_id,subscription_id=None,subscriptions=subscriptions,garage=garage,resolve_vehicle=resolve_pilot_vehicle,verified_catalogue=report_catalogue,generator=generate_build)
 
-application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=verified_staging_report,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
+def staging_checkout_eligibility(vehicle):
+    if os.environ.get("AI_BUILD_ENABLED", "").lower() != "true":
+        return False
+    from report_catalogue_adapter import report_catalogue
+    return bool(report_catalogue(resolve_pilot_vehicle(vehicle)))
+
+application=build_routes(fallback,sessions=sessions,garage=garage,orders=orders,stripe_create=stripe_create,origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,report_service=verified_staging_report,checkout_eligibility=staging_checkout_eligibility,payment_reconcile=partial(reconcile,path=path,orders=orders,subscriptions=subscriptions))
 
 
 def verify_test_prices():
@@ -237,7 +243,7 @@ def application(env,start):
         n=int(env.get("CONTENT_LENGTH") or 0)
         if not 0<n<=1024: raise ValueError()
         q=urllib.parse.parse_qs(env["wsgi.input"].read(n).decode())
-        result=start_checkout(account=account,vehicle=vehicle_key(q["state"][0],q["plate"][0]),offer=q["offer"][0],orders=orders,stripe_create=stripe_create,site_origin=_TEST_ORIGIN,sandbox=True)
+        result=start_checkout(account=account,vehicle=vehicle_key(q["state"][0],q["plate"][0]),offer=q["offer"][0],orders=orders,stripe_create=stripe_create,site_origin=_TEST_ORIGIN,sandbox=True,eligibility=staging_checkout_eligibility)
         url=result["checkout_url"]
         if urllib.parse.urlparse(url).scheme!="https" or urllib.parse.urlparse(url).hostname!="checkout.stripe.com": raise ValueError()
         return page("200 OK","<a rel='noreferrer' href='"+html.escape(url,quote=True)+"'>Continue to Stripe test checkout</a>")

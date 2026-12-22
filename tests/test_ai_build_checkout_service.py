@@ -30,7 +30,7 @@ class CheckoutServiceTests(unittest.TestCase):
         origin="https://shopthebuild-build-staging.onrender.com"
         for offer,amount in [("single",110),("monthly",500)]:
             with self.subTest(offer=offer):
-                start_checkout(**dict(self.args,offer=offer,site_origin=origin,sandbox=True))
+                start_checkout(**dict(self.args,offer=offer,site_origin=origin,sandbox=True,eligibility=lambda v: True))
                 params=self.stripe.call_args.kwargs
                 self.assertEqual(params["line_items"][0]["price_data"]["currency"],"aud")
                 self.assertEqual(params["line_items"][0]["price_data"]["unit_amount"],amount)
@@ -41,5 +41,21 @@ class CheckoutServiceTests(unittest.TestCase):
     def test_staging_rejects_production_return_origin(self):
         with self.assertRaises(ValueError):
             start_checkout(**dict(self.args,sandbox=True))
+        self.orders.create.assert_not_called()
+        self.stripe.assert_not_called()
+
+    def test_staging_no_catalogue_blocks_order_and_stripe(self):
+        origin="https://shopthebuild-build-staging.onrender.com"
+        for offer in ("single","monthly"):
+            for eligible in (None, Mock(return_value=False)):
+                with self.subTest(offer=offer, eligible=eligible):
+                    with self.assertRaises(ValueError):
+                        start_checkout(**dict(self.args,site_origin=origin,sandbox=True,offer=offer,eligibility=eligible))
+                    self.orders.create.assert_not_called()
+                    self.stripe.assert_not_called()
+
+    def test_staging_resolver_error_blocks_order_and_stripe(self):
+        with self.assertRaises(ValueError):
+            start_checkout(**dict(self.args,site_origin="https://shopthebuild-build-staging.onrender.com",sandbox=True,eligibility=Mock(side_effect=ValueError("Unknown vehicle"))))
         self.orders.create.assert_not_called()
         self.stripe.assert_not_called()

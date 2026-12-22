@@ -36,3 +36,15 @@ class BuildRoutesTests(unittest.TestCase):
     def test_cross_origin(self):
         self.assertEqual(self.call("checkout","POST",{},origin="https://example.com")[0],"403 Forbidden")
         self.stripe.assert_not_called()
+
+    def test_staging_checks_eligibility_before_payment(self):
+        origin="https://shopthebuild-build-staging.onrender.com"
+        gate=Mock(return_value=False)
+        self.app=build_routes(Mock(),sessions=self.sessions,garage=self.garage,orders=self.orders,stripe_create=self.stripe,origin=origin,sandbox=True,checkout_eligibility=gate)
+        body={"vehicle":{"state":"VIC","plate":"ABC123"},"offer":"single"}
+        self.assertEqual(self.call("checkout","POST",body,origin=origin)[0],"400 Bad Request")
+        self.orders.create.assert_not_called()
+        self.stripe.assert_not_called()
+        gate.return_value=True
+        self.assertEqual(self.call("checkout","POST",body,origin=origin)[0],"200 OK")
+        self.stripe.assert_called_once()
