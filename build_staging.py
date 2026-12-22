@@ -117,7 +117,7 @@ def audit_sandbox_orders():
     if not key.startswith(('sk_test_','rk_test_')) or not os.getenv('STRIPE_TEST_WEBHOOK_SECRET','').startswith('whsec_'):
         return
     with closing(connect(path)) as db, db:
-        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('pilot_fulfill_v2',)).rowcount:
+        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('pilot_readback_v1',)).rowcount:
             return
     try:
         target='we_1UpbxH3sSZJFVDmqFtNnlWjh'
@@ -156,71 +156,20 @@ def audit_sandbox_orders():
                 active=payments.active(account,vehicle_key('VIC',plate))
                 print('STB replay ledger',stage,offer,'paid',row[1]==intent,'used',row[0],
                       'reports since order',reports,'active',bool(active and active[1]==offer),flush=True)
-        inspect('before')
+        inspect('restart')
         if not rows:
             return
-        from pilot_site import fulfill_report
-        from ai_build_policy import build_request
-        from report_catalogue_adapter import report_catalogue
-        if os.environ.get('AI_BUILD_MODEL')!='gpt-4.1-mini':
-            raise ValueError('Budget guard')
         for event,plate,offer,account,created,sid,intent in rows:
-            v=vehicle_key('VIC',plate)
-            result=payments.verify(sid,account)
-            if result['plate']!=plate or result['offer']!=offer or not staging_checkout_eligibility(v):
-                raise PermissionError()
-            identity=resolve_pilot_vehicle(v)
-            parts=report_catalogue(identity, staging_factory_airbox_fixture=True)
-            if len(parts)!=1 or parts[0]['part_number']!='33-2300':
-                raise ValueError()
-            for goal in ([] if offer=='single' else ['best_value','street']):
-                with closing(connect(path)) as db:
-                    n=db.execute("""SELECT COUNT(*) FROM garage_builds WHERE account_id=? AND state='VIC'
-                        AND plate=? AND vin='' AND created_at>=?""",(account,plate,created)).fetchone()[0]
-                if n >= (1 if goal=='best_value' else 2):
-                    continue
-                if goal=='street':
-                    time.sleep(11)
-                active=payments.active(account,v)
-                if not active or active[1]!=offer or hashlib.sha256(active[0].encode()).hexdigest()!=expected[offer]:
-                    raise PermissionError()
-                request=build_request(goal,v,identity,50000)
-                if len(json.dumps([request['identity'],parts]))>4096:
-                    raise ValueError()
-                report=fulfill_report(payments,garage,generate_build,account,v,request,parts)
-                with closing(connect(path)) as db:
-                    saved=db.execute("""SELECT report FROM garage_builds WHERE account_id=? AND state='VIC'
-                        AND plate=? AND vin='' AND created_at>=?""",(account,plate,created)).fetchall()
-                print('STB replay persisted',offer,goal,any(json.loads(r[0])==report for r in saved),
-                      report['parts_total_cents'],flush=True)
-            payments.verify(sid,account)
-        inspect('fulfilled')
-        with tempfile.TemporaryDirectory() as tmp:
-            source='https://github.com/stripe/stripe-cli/releases/download/v1.57.0/stripe_1.57.0_linux_x86_64.tar.gz'
-            print('STB replay preparing CLI',flush=True)
-            with urllib.request.urlopen(source,timeout=35) as resp:
-                archive=resp.read(50000000)
-            if hashlib.sha256(archive).hexdigest()!='6928521fa1cdffa49948c4aafc56283642b0d8b822ce75db1023686dc6a22458':
-                raise ValueError('CLI digest mismatch')
-            binary=Path(tmp)/'stripe'
-            with tarfile.open(fileobj=io.BytesIO(archive),mode='r:gz') as bundle:
-                binary.write_bytes(bundle.extractfile('stripe').read())
-            binary.chmod(0o700)
-            for stage in ('postsave',):
-                for event,plate,offer,*_ in rows:
-                    result=subprocess.run([str(binary),'events','resend',event,'--webhook-endpoint='+target,'--confirm'],
-                        env={'HOME':tmp,'STRIPE_API_KEY':key},cwd=tmp,capture_output=True,timeout=25)
-                    try:
-                        res=json.loads(result.stdout)
-                    except Exception:
-                        res={}
-                    err=res.get('error',{})
-                    msg=str(err.get('message','')).lower()
-                    print('STB replay CLI',offer,result.returncode,'event match',res.get('id')==event,
-                        'error',err.get('type'),err.get('code'),'permission', 'permission' in msg,
-                        'preexisting','before' in msg,'output',len(result.stdout),len(result.stderr),flush=True)
-                time.sleep(6)
-                inspect(stage)
+            with closing(connect(path)) as db:
+                data=db.execute("""SELECT report FROM garage_builds WHERE account_id=? AND state='VIC'
+                  AND plate=? AND vin='' AND created_at>=?""",(account,plate,created)).fetchall()
+            expected_id='kn-33-2300-2015-'+plate[5:].lower()
+            reports=[json.loads(r[0]) for r in data]
+            correct=all([part['id'] for part in report['parts']]==[expected_id]
+                        and report['parts_total_cents']==10799 for report in reports)
+            history=[p for p in payments.history(account) if p['plate']==plate and p['offer']==offer and p['created']==created]
+            print('STB replay restart',offer,'history matches',len(history),'correct parts',correct,
+                  'builds',len(reports),flush=True)
     except Exception as exc:
         print('STB replay failure',type(exc).__name__,getattr(exc,'code',None),flush=True)
 
