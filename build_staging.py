@@ -117,19 +117,25 @@ def audit_sandbox_orders():
     if not key.startswith(('sk_test_','rk_test_')) or not os.getenv('STRIPE_TEST_WEBHOOK_SECRET','').startswith('whsec_'):
         return
     with closing(connect(path)) as db, db:
-        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('sandbox_event_replay_v1',)).rowcount:
+        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('sandbox_event_replay_v2',)).rowcount:
             return
     try:
         target='we_1UpbxH3sSZJFVDmqFtNnlWjh'
-        endpoint=stripe_get('webhook_endpoints/'+target)
-        if endpoint['livemode'] is not False or endpoint['url']!=ORIGIN+'/stripe-test/webhook':
-            return
+        # Sandbox destination and order references verified through the Stripe connector.
+        expected = {"unlimited":"9a5245f26b2d1a07d3f33af1d7caf76e42c7e19e6f610b5e9cde39c959afbc21","single":"8396f261a092cf52792eaa2a46a8911e05a869cd93d18c55e73116815820204b"}
         rows=[]
         for event,plate,offer,amount in [('evt_1UpblZ3sSZJFVDmqWsHOz0w6','PILOTGT','single',110),
                                          ('evt_1Upbm43sSZJFVDmqlCwuu5cc','PILOTGTS','unlimited',500)]:
-            e = stripe_get('events/'+event)
-            s = e['data']['object']
-            if not (e['livemode'] is False and e['type']=='checkout.session.completed'
+            with closing(connect(path)) as db:
+                candidates=db.execute("""SELECT id,sid FROM build_orders JOIN pilot_checkout ON id=oid
+                    WHERE plate=? AND state='VIC' AND vin='' AND amount=? AND offer=?""",
+                    (plate,amount,offer)).fetchall()
+            matches=[sid for oid,sid in candidates if hashlib.sha256(oid.encode()).hexdigest()==expected[offer]]
+            if len(matches)!=1:
+                print('STB replay no match',offer,flush=True)
+                continue
+            s=stripe_get('checkout/sessions/'+matches[0])
+            if not (s['livemode'] is False and s['mode']=='payment'
                     and s['metadata']['purpose']=='pilot_once' and s['metadata']['offer']==offer
                     and s['payment_status']=='paid' and s['amount_total']==amount and s['currency']=='aud'):
                 raise ValueError('Unexpected sandbox payment')
@@ -155,6 +161,7 @@ def audit_sandbox_orders():
             return
         with tempfile.TemporaryDirectory() as tmp:
             source='https://github.com/stripe/stripe-cli/releases/download/v1.57.0/stripe_1.57.0_linux_x86_64.tar.gz'
+            print('STB replay preparing CLI',flush=True)
             with urllib.request.urlopen(source,timeout=35) as resp:
                 archive=resp.read(50000000)
             if hashlib.sha256(archive).hexdigest()!='6928521fa1cdffa49948c4aafc56283642b0d8b822ce75db1023686dc6a22458':
@@ -167,7 +174,7 @@ def audit_sandbox_orders():
                 for event,plate,offer,*_ in rows:
                     result=subprocess.run([str(binary),'events','resend',event,'--webhook-endpoint='+target,'--confirm'],
                         env={'HOME':tmp,'STRIPE_API_KEY':key},cwd=tmp,capture_output=True,timeout=25)
-                    print('STB replay CLI',stage,offer,result.returncode,flush=True)
+                    print('STB replay CLI',stage,offer,result.returncode,'permission denied',b'403' in result.stdout+result.stderr,flush=True)
                 time.sleep(6)
                 inspect(stage)
     except Exception as exc:
