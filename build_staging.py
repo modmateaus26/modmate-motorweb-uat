@@ -117,7 +117,7 @@ def audit_sandbox_orders():
     if not key.startswith(('sk_test_','rk_test_')) or not os.getenv('STRIPE_TEST_WEBHOOK_SECRET','').startswith('whsec_'):
         return
     with closing(connect(path)) as db, db:
-        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('pilot_fulfill_v1',)).rowcount:
+        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('pilot_fulfill_v2',)).rowcount:
             return
     try:
         target='we_1UpbxH3sSZJFVDmqFtNnlWjh'
@@ -173,7 +173,7 @@ def audit_sandbox_orders():
             parts=report_catalogue(identity, staging_factory_airbox_fixture=True)
             if len(parts)!=1 or parts[0]['part_number']!='33-2300':
                 raise ValueError()
-            for goal in (['best_value'] if offer=='single' else ['best_value','street']):
+            for goal in ([] if offer=='single' else ['best_value','street']):
                 with closing(connect(path)) as db:
                     n=db.execute("""SELECT COUNT(*) FROM garage_builds WHERE account_id=? AND state='VIC'
                         AND plate=? AND vin='' AND created_at>=?""",(account,plate,created)).fetchone()[0]
@@ -195,6 +195,32 @@ def audit_sandbox_orders():
                       report['parts_total_cents'],flush=True)
             payments.verify(sid,account)
         inspect('fulfilled')
+        with tempfile.TemporaryDirectory() as tmp:
+            source='https://github.com/stripe/stripe-cli/releases/download/v1.57.0/stripe_1.57.0_linux_x86_64.tar.gz'
+            print('STB replay preparing CLI',flush=True)
+            with urllib.request.urlopen(source,timeout=35) as resp:
+                archive=resp.read(50000000)
+            if hashlib.sha256(archive).hexdigest()!='6928521fa1cdffa49948c4aafc56283642b0d8b822ce75db1023686dc6a22458':
+                raise ValueError('CLI digest mismatch')
+            binary=Path(tmp)/'stripe'
+            with tarfile.open(fileobj=io.BytesIO(archive),mode='r:gz') as bundle:
+                binary.write_bytes(bundle.extractfile('stripe').read())
+            binary.chmod(0o700)
+            for stage in ('postsave',):
+                for event,plate,offer,*_ in rows:
+                    result=subprocess.run([str(binary),'events','resend',event,'--webhook-endpoint='+target,'--confirm'],
+                        env={'HOME':tmp,'STRIPE_API_KEY':key},cwd=tmp,capture_output=True,timeout=25)
+                    try:
+                        res=json.loads(result.stdout)
+                    except Exception:
+                        res={}
+                    err=res.get('error',{})
+                    msg=str(err.get('message','')).lower()
+                    print('STB replay CLI',offer,result.returncode,'event match',res.get('id')==event,
+                        'error',err.get('type'),err.get('code'),'permission', 'permission' in msg,
+                        'preexisting','before' in msg,'output',len(result.stdout),len(result.stderr),flush=True)
+                time.sleep(6)
+                inspect(stage)
     except Exception as exc:
         print('STB replay failure',type(exc).__name__,getattr(exc,'code',None),flush=True)
 
