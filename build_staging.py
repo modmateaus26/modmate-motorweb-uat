@@ -377,3 +377,41 @@ def verify_real_pilot_once():
             print("STB real AI pilot "+variant+": FAIL "+type(exc).__name__,flush=True)
 
 verify_real_pilot_once()
+
+
+def check_pilot_gts():
+    import time
+    from report_catalogue_adapter import report_catalogue
+    if os.getenv("RENDER_SERVICE_NAME") != "shopthebuild-build-staging":
+        return
+    key = vehicle_key("VIC", "PILOTGTS")
+    ident = resolve_pilot_vehicle(key)
+    parts = report_catalogue(ident, staging_factory_airbox_fixture=True)
+    print("GTS-check gate", staging_checkout_eligibility(key), ident["variant"],
+          [p["id"] for p in parts], flush=True)
+    with closing(connect(path)) as db:
+        db.execute("SET TRANSACTION READ ONLY")
+        account, = db.execute("""
+            SELECT account FROM build_orders WHERE state='VIC' AND plate='PILOTGT'
+            AND consumed=1 AND encode(sha256(convert_to(id,'UTF8')),'hex')=?
+        """, ("cfb3539483ab0c8768b3b50277c131095c015018d17d182c23c985c9aa2531ce",)).fetchone()
+        orders_summary = db.execute("""
+            SELECT count(*),count(payment_id),count(payment_id) FILTER (WHERE consumed=0)
+            FROM build_orders WHERE account=? AND plate='PILOTGTS' AND state='VIC'
+            AND vin='' AND offer='single' AND amount=110
+        """, (account,)).fetchone()
+        builds = db.execute("""
+            SELECT created_at,report FROM garage_builds WHERE account_id=? AND plate='PILOTGTS' AND state='VIC' AND vin=''
+        """, (account,)).fetchall()
+    active = bool(subscriptions.find_active(account,key,int(time.time())))
+    print("GTS-check orders paid unused", *orders_summary, "subscription", active,
+          "garage", len(builds), flush=True)
+    for created, raw in builds:
+        report = json.loads(raw)
+        print("GTS-check saved", created, report.get("parts_total_cents"),
+              [p["id"] for p in report["parts"]]==["kn-33-2300-2015-gts"], flush=True)
+
+try:
+    check_pilot_gts()
+except Exception as exc:
+    print("GTS-check failed",type(exc).__name__,flush=True)
