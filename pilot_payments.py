@@ -84,7 +84,7 @@ class OneOff:
             if time.time()-created > 82800:
                 raise PermissionError('Review pending checkout before retry')
             metadata = {'order_id':oid, 'purpose':'pilot_once', 'offer':original}
-            session = self.create(mode='payment', payment_method_types=['card'],
+            session = self.create(mode='payment',
                 client_reference_id=oid, metadata=metadata, payment_intent_data={'metadata':metadata},
                 line_items=[{'quantity':1,'price_data':{'currency':'aud','unit_amount':PRICES[original],
                     'product_data':{'name':'ShopTheBuild · '+('Single Build' if original=='single' else 'Unlimited Builds for one registration')}}}],

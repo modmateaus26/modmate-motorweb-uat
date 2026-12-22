@@ -49,9 +49,9 @@ def storefront(sessions, garage, payments, resolver, generator):
                 event = verified_event(env['wsgi.input'].read(n),env.get('HTTP_STRIPE_SIGNATURE',''),secret)
                 if event.get('livemode') is not False:
                     raise PermissionError()
-                if event.get('type') == 'checkout.session.completed':
+                if event.get('type') in ('checkout.session.completed','checkout.session.async_payment_succeeded'):
                     session = event['data']['object']
-                    if session.get('metadata',{}).get('purpose') == 'pilot_once':
+                    if session.get('metadata',{}).get('purpose') == 'pilot_once' and session.get('payment_status') == 'paid':
                         payments.verify(session['id'])
                 return ok({'received':True})
             token = SimpleCookie(env.get('HTTP_COOKIE','')).get('__Host-stb_session')

@@ -116,7 +116,7 @@ def validate_once():
     from pilot_payments import PRICES
     with closing(connect(path)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS pilot_smoke (name TEXT PRIMARY KEY)")
-        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('one_time_v2',)).rowcount:
+        if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING", ('one_time_v3',)).rowcount:
             return
     with tempfile.TemporaryDirectory() as folder:
         sandbox = OneOff(folder+'/check.db',stripe_create,staging_checkout_eligibility)
