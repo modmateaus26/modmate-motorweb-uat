@@ -64,3 +64,19 @@ class EngineTests(unittest.TestCase):
         valid = generate_build(dict(self.request,mode='street'),pads,
                                transport=lambda body:self.response(['road']))
         self.assertEqual(valid['parts_total_cents'],1000)
+
+    def test_one_budget_correction_revalidates_without_trimming(self):
+        from unittest.mock import Mock
+        for ids in (['a'], ['a','b'], ['c']):
+            transport = Mock(side_effect=[self.response(['a','b']), self.response(ids)])
+            if ids == ['a']:
+                report = generate_build(self.request,self.parts,transport=transport)
+                self.assertEqual(report['parts_total_cents'],6000)
+            else:
+                with self.assertRaises(ValueError):
+                    generate_build(self.request,self.parts,transport=transport)
+            self.assertEqual(transport.call_count,2)
+        rejected = Mock(return_value=self.response(['c']))
+        with self.assertRaises(ValueError):
+            generate_build(self.request,self.parts,transport=rejected)
+        rejected.assert_called_once()

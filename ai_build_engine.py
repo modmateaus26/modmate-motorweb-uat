@@ -2,7 +2,7 @@
 import json
 import os
 import urllib.request
-from ai_build_advisor import advisor_input, validate_selection
+from ai_build_advisor import OverBudget, advisor_input, validate_selection
 
 def generate_build(request, verified_parts, *, transport=None):
     payload = advisor_input(request, verified_parts)
@@ -36,6 +36,16 @@ def generate_build(request, verified_parts, *, transport=None):
         "response_format":{"type":"json_schema","json_schema":{"name":"build_selection","strict":True,
         "schema":{"type":"object","properties":{"selected_ids":{"type":"array","items":{"type":"string"}}},
         "required":["selected_ids"],"additionalProperties":False}}}}
-    result = transport(body)
-    selection = json.loads(result["choices"][0]["message"]["content"])
-    return validate_selection(payload, selection["selected_ids"])
+    def select(messages):
+        result = transport(dict(body, messages=messages))
+        selection = json.loads(result["choices"][0]["message"]["content"])
+        return validate_selection(payload, selection["selected_ids"])
+
+    try:
+        return select(body["messages"])
+    except OverBudget:
+        # One correction only. Never silently trim a package or save an overrun.
+        return select(body["messages"] + [{
+            "role":"user",
+            "content":"The previous selection exceeded the parts budget. Select one independently useful item within budget, or no items if supporting parts are required."
+        }])

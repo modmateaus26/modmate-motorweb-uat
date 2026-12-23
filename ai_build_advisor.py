@@ -1,6 +1,10 @@
 """Server-side build recommendation guardrails; no network or payment side effects."""
 from ai_build_policy import BUILD_MODES
 
+class OverBudget(ValueError):
+    """A known, non-duplicate selection that exceeds the requested parts spend."""
+
+
 def advisor_input(request, verified_parts):
     """Only pass server-verified fitment records, never browser-supplied parts."""
     if request["mode"] not in BUILD_MODES:
@@ -41,6 +45,6 @@ def validate_selection(payload, selected_ids):
         raise ValueError("Conflicting alternatives")
     total = sum(p["price_cents"] for p in chosen)
     if total > payload["budget_cents"]:
-        raise ValueError("Parts exceed budget")
+        raise OverBudget("Parts exceed budget")
     return {"parts":chosen,"parts_total_cents":total,"currency":"aud",
             "notice":"Parts estimate only; installation, tuning and supporting modifications may cost extra. Confirm combined fitment and road legality before purchase."}

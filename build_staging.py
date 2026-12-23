@@ -118,7 +118,7 @@ def measure_complex():
         return
     with closing(connect(path)) as db, db:
         if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING",
-                          ('complex_3_v3',)).rowcount:
+                          ('complex_3_v4',)).rowcount:
             return
     v=vehicle_key('VIC','PILOTGTS')
     identity=resolve_pilot_vehicle(v)
