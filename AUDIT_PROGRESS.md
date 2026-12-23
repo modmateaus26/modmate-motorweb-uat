@@ -1,5 +1,49 @@
 # ShopTheBuild Australia | Staging audit
 
+## 23 December 2026 | Hold production
+
+This section supersedes the earlier release status below. The baseline was application bee9a93 and documentation 1d02618. Work stayed on staging-checkout-eligibility-fix. No production deploy, live Stripe write, subscription migration or supplier branch update.
+
+### Vehicle, legal and customer review
+
+- [K&N 33-2300](https://www.knfilters.com/33-2300-replacement-air-filter) describes pre-oiled media. [Transport Victoria VSI 8](https://transport.vic.gov.au/road-and-active-transport/registration-and-licensing/registration/standard-and-non-standard-vehicle-information/vehicle-standards-information/guide-to-modification-for-motor-vehicles) lists dry non-oiled EFI filters with sensors retained and no other intake modifications. A separate replacement component provision depends on no performance or emissions effect. Neither establishes road approval here. This is not a determination that every installation is unlawful. The pilot warns before purchase and on new and older report reads without changing original stored reports. No power gain, reliability improvement or street approval was demonstrated.
+- The [Australian RAV](https://rav.infrastructure.gov.au/) links to [VIN search](https://www.rover.infrastructure.gov.au/RAVPublicSearch/). Matching an approval does not establish current hardware. No authorised VIN-specific factory record or provider mapping established a new engine, transmission or drive configuration. No customer VIN was submitted. Both Victorian Toyotas remain synthetic. Verify service history, seals, sensor positions, installed intake, emissions and noise before considering road fitment.
+- The static candidate previously paired a single report with A$5. It now checks previous purchases only. The old server API and actual public deployment are unchanged. Pilot and static notices explain pricing, recovery, processor roles, privacy requests, refunds and Australian Consumer Law remedies. Support delivery, tax treatment, actual retention, overseas processing, dispute workflow and legal review remain open. See [release gates](PRODUCTION_RELEASE_CHECKLIST.md).
+
+### Complex AI selection and cost
+
+Four temporary staging versions used the configured GPT-4.1 mini alias, default tier, synthetic parts and no customer accounts. A database marker limited each version to one run. Each request was capped at 4096 serialised bytes and 256 output tokens. Each case used an A$950 parts ceiling. Entries are measured input/output tokens, including rejected responses.
+
+| Temporary commit | Street | Safe power | Track | Result |
+| --- | --- | --- | --- | --- |
+| 796983a | 423/11 | 424/17 | 423/17 | Street passed. Two validation errors, exact causes unrecorded. |
+| b44f4d6 | 490/11 | 491/17 | 490/15 | Safe power exceeded budget. Track included road pads without track evidence. |
+| eb7884b | 431/17 | 432/13 | 439/11 | Mode restrictions applied. Street exceeded budget. |
+| fa4a987 | 431/15 + 460/7 | 432/9 | 439/13 | All passed. Street needed one correction. |
+
+The model now receives clearer constraints. Server checks exclude items outside supplied approved modes and reject competing alternatives in a declared group. A budget overrun alone may trigger one fresh selection of one independent item or none. The same checks apply again. Incompatible or unknown IDs do not trigger this retry. Never silently drop supporting parts. Model choice cannot establish independence. These optional fields require populated, reviewed records and enforcement across every real catalogue adapter before expansion.
+
+The last street choice was road pads (A$200), safe power chose road pads and fluid (A$245), and track chose fluid, cooling inspection, alignment and oil service (A$350). The track list omits tyre and brake condition checks. None establishes hardware dimensions, thermal capacity, fluid specification, service intervals, road approval or actual power gain. No real builds or purchases used these fixtures. A single run per goal does not establish general reliability.
+
+Across 13 calls, 5,805 input and 173 output tokens at the prior [model rates](https://developers.openai.com/api/docs/models/gpt-4.1-mini) of US$0.40 and US$1.60 per million cost US$0.0025988. Using the earlier US$0.6483 per A$1 gives A$0.004009 incremental and A$0.006437 across all 20 calls including the seven below. This estimate excludes settlement, taxes and discounts. Reconcile against invoices before budgeting for unlimited users. No temporary measurement code remains in 03295fe.
+
+### Regression and operations
+
+- Local SQLite backup and restore passed integrity checking. The revoked session stayed invalid. The returning test account saw two purchases, a consumed single, active unlimited and one matching report. The second signed-in test account saw neither purchases nor reports and had no generation entitlement. Mocked payment tests cover replay, delayed confirmation, incorrect amounts and missed redirects.
+- Firefox restored an enabled purchase button on signed-out reload. Buttons now disable state restoration and reset on an anonymous session. Run tests/frontend_stage.py with PILOT_BROWSER set to chromium, firefox or webkit for intercepted local checkout, revocation and fresh-profile tests at 320, 390 and 1440 pixels. The non-Chromium fixtures use a local checkout document for the return navigation. These are synthetic sessions.
+- Before redeployment the hosted login route returned 302 to Auth0, anonymous Garage returned 401 and already signed-out logout returned 303. None proves authenticated logout, callback, account switching or signed-in cross-browser access.
+- Render history confirmed bee9a93 and 26f1d83 on the recorded deployments. Prefer bee9a93 as the pre-review staging fallback for service failures, keeping new checkout paused because that version lacks the new disclosures. Do not deploy intermediate measurement commits as fallbacks. Production rollback and a managed PostgreSQL restore were not executed. The external DB allowlist blocked the read-only connector. No network access was broadened. Render reports free staging database expiry on 18 January 2027.
+- Clean staging deployment dep-dcln9tjl550s73ba3mkg at 03295fe passed all four catalogue checks. Hosted signed-out navigation, pricing, workshop search and layout checks passed at 320, 390, 768 and 1440 pixels in Chromium, Firefox and WebKit. The Firefox run used a trusted Cloud CA profile and viewport sizing. Three 390px navigation load-event samples per engine had medians of 938 ms Chromium, 793 ms Firefox and 485 ms WebKit, range 430–2022 ms overall. These are lab observations, not a mobile network benchmark, field Core Web Vitals or capacity test.
+- Final regression passed 142 tests under tests and 15 at root, Node fitment, all tracked JavaScript syntax checks, the static browser audit at all four widths, and all three local pilot browser runs. Local tests cover 32 synthetic candidates across five build modes, duplicate and invalid IDs, alternatives, mode restrictions, a bounded budget correction and refusal of an invalid replacement.
+
+### Payments and authentication
+
+The Stripe sandbox had one enabled destination at the expected staging URL for checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.expired. The most recent completed purchase predated destination creation. The connected Stripe operation search surfaced no event resend operation and the earlier CLI rejection remains unresolved.
+
+A new unpaid A$1.10 sandbox session expired at 07:33:13 UTC on 23 December 2026. Stripe reported expired, unpaid and zero pending webhooks. The first 16 hex characters of SHA-256 of the provider event ID, `b92b299315d7f60b`, matched the Render application receipt after signature and test-mode validation. This branch returns 200 for expiry without issuing access. The filtered Render request log did not independently show the HTTP status. This proves genuine signed expiry delivery only. Verify a real paid event, automatic retries, manual repeated delivery, one ledger entry, no reinstated single and unchanged unlimited access before release.
+
+Shared browser automation failed during startup and no authenticated handoff was confirmed. The two-account hosted Auth0 checks, real logout, browser change, callback and post-login account separation remain open. No credentials were copied into the repository. Do not infer paid access from the anonymous redirect tests.
+
 ## Release candidate from f0bb0bb
 
 **Production decision — hold.** [Production release gates and rollback](PRODUCTION_RELEASE_CHECKLIST.md) lists the required evidence and steps. This entry supersedes older test counts, model estimates and release status below. Only the staging branch and existing staging service were used.
