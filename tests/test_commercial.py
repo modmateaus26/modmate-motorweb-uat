@@ -166,6 +166,18 @@ class Payments(unittest.TestCase):
         self.s.sessions.revoke(token)
         self.assertIsNone(self.s.sessions.account(token))
 
+    def test_closed_account_page(self):
+        with patch.dict(os.environ,BUILD_SALES_OPEN='false'):
+            for has_records in [True,False]:
+                if not has_records:
+                    self.s.inventory = {}
+                html = b''.join(self.s(dict(PATH_INFO='/builds',REQUEST_METHOD='GET'),lambda *_: None))
+                self.assertIn(b'currently closed',html)
+                self.assertIn(b'id="recover"',html)
+                self.assertNotIn(b'value="single"',html)
+                self.assertNotIn(b'value="unlimited"',html)
+                self.assertEqual(b'id="build"' in html,has_records)
+
     def test_closed_gate(self):
         with patch.dict(os.environ,BUILD_SALES_OPEN='false'):
             with self.assertRaises(PermissionError):

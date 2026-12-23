@@ -24,7 +24,7 @@ async function call(payload) {
     render([]);
     byId('account').hidden = byId('logout').hidden = true;
     byId('login').hidden = false;
-    throw Error('Sign in to see your purchases and check your vehicle.');
+    throw Error('Sign in to see your account and saved builds.');
   }
   const result = await response.json();
   if (!response.ok) throw Error(result.error);
@@ -57,13 +57,13 @@ async function run(data) {
   }
 }
 byId('recover').onclick = () => run({action:'recover'});
-byId('build').onsubmit = e => {
+byId('build')?.addEventListener('submit', e => {
   e.preventDefault();
   const fields = Object.fromEntries(new FormData(e.target));
   const offer = e.submitter.value;
   run({...fields,budget:Math.round(Number(fields.budget)*100),offer,
     action:offer === 'generate' ? 'generate' : 'checkout'});
-};
+});
 window.addEventListener('pageshow',e => { if (e.persisted) location.reload(); });
 const returned = new URLSearchParams(location.search).has('return');
 history.replaceState(null,'','/builds');

@@ -11,6 +11,7 @@
 <section id="account" hidden>
 <button id="recover">Recover purchases</button>
 <div id="reports"></div>
+<!-- planner -->
 <h2>Plan a build</h2>
 <p>We check your registration against reviewed vehicle and part records before checkout. Each report covers one independently reviewed part. Parts, fitting and engineering cost extra.</p>
 <form id="build">
@@ -22,10 +23,14 @@
 </div>
 <p>Already paid? Generate using your existing access. If interrupted, recover purchases first. Allow ten seconds between requests.</p>
 <button class="primary" value="generate">Generate with existing access</button>
+<!-- purchase -->
 <h3>New purchases</h3><p>One-off AUD payment for this account, registration and state. No expiry, subscriptions or automatic renewals. A different vehicle needs its own purchase.</p>
 <button value="single">One report · A$1.10</button>
 <button value="unlimited">Unlimited builds · A$5</button>
-</form></section>
+<!-- end purchase -->
+</form>
+<!-- end planner -->
+</section>
 <footer><p>Check installation, road legality and insurance before fitting. Estimates exclude labour. Reports do not certify modifications.</p>
 <p>Auth0 handles sign-in. MotorWeb checks vehicle details. Stripe processes payments. OpenAI receives specifications and parts options without your registration or VIN. Account, purchase and report records support recovery.</p>
 <p>For missing access, privacy requests or refunds contact <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a>. Australian Consumer Law rights apply. Never email card details.</p>

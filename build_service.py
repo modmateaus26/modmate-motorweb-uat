@@ -105,7 +105,14 @@ class Store:
                 name,mime = {'/builds':('builds.html','text/html; charset=utf-8'),
                              '/builds.js':('builds.js','text/javascript'),
                              '/builds.css':('builds.css','text/css')}[path]
-                return reply('200 OK',Path(__file__).with_name(name).read_bytes(),mime)
+                body = Path(__file__).with_name(name).read_bytes()
+                if path == '/builds' and os.getenv('BUILD_SALES_OPEN') != 'true':
+                    block = b'purchase' if self.inventory.get('factory') and self.inventory.get('parts') else b'planner'
+                    start_tag = b'<!-- ' + block + b' -->'
+                    end_tag = b'<!-- end ' + block + b' -->'
+                    before, _, tail = body.partition(start_tag)
+                    body = before + b'<p>New AI build purchases are currently closed.</p>' + tail.partition(end_tag)[2]
+                return reply('200 OK',body,mime)
             token = SimpleCookie(env.get('HTTP_COOKIE','')).get('__Host-stb_session')
             owner = self.sessions.account(token.value) if token else None
             if not owner:
