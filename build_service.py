@@ -96,7 +96,7 @@ class Store:
     def __call__(self, env, start):
         def reply(status, body, mime='application/json'):
             start(status,[('Content-Type',mime),('Cache-Control','no-store'),
-                          ('Referrer-Policy','no-referrer'),('X-Content-Type-Options','nosniff'),
+                          ('Referrer-Policy','same-origin'),('X-Content-Type-Options','nosniff'),
                           ('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")])
             return [body if isinstance(body,bytes) else json.dumps(body).encode()]
         path = env['PATH_INFO']
