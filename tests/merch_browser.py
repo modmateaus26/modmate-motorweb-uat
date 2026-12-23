@@ -46,6 +46,17 @@ with sync_playwright() as pw:
             assert button.get_attribute('aria-pressed')=='true'
             assert style.lower() in p.locator('#pants h3').inner_text().lower()
             p.locator('#pants img').evaluate('img=>img.decode()')
+        assert p.locator('.preview-size').count()==10
+        for size in p.locator('.preview-size').all():
+            assert size.locator('optgroup').count()==2
+            size.select_option(index=1)
+            size.select_option(index=size.locator('option').count()-1)
+        for colour in p.locator('.preview-colour').all():
+            assert colour.locator('option').count()==10
+            colour.select_option('navy')
+        assert p.locator('#cap .preview-size option').count()==3
+        assert p.locator('.merch-price').count()==10
+        assert all('A$' in text for text in p.locator('.merch-price').all_text_contents())
         assert p.locator('.merch-buy:enabled').count()==0
         assert p.locator('#merchCart').is_hidden()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
