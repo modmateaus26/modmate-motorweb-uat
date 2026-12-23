@@ -125,6 +125,10 @@ def configure(lookup):
     path = os.environ['BUILD_DATABASE_URL']
     if not path.startswith(('postgresql://','postgres://')):
         raise RuntimeError('Dedicated production PostgreSQL required')
+    import psycopg
+    from build_readiness import check
+    if check(path, psycopg.connect) != 'ready':
+        raise RuntimeError('Application database permissions or TLS not verified')
     if os.environ.get('BUILD_SALES_OPEN')=='true':
         if not (os.getenv('AI_BUILD_ENABLED')=='true' and os.getenv('OPENAI_API_KEY')
                 and os.getenv('AI_BUILD_MODEL') and os.getenv('STRIPE_WEBHOOK_SECRET')

@@ -5,11 +5,11 @@ import threading
 
 def check(url, connect):
     with connect(url, sslmode='verify-full', sslrootcert=str(Path(__file__).with_name('build-db-ca.pem')),
-                 connect_timeout=5, options='-c statement_timeout=3000') as db:
+                 connect_timeout=5, options='-c statement_timeout=3000 -c search_path=stb_builds') as db:
         db.execute('SET TRANSACTION READ ONLY')
         role, encrypted, allowed = db.execute("""
-            SELECT current_user, ssl, has_schema_privilege(current_user, 'public', 'USAGE')
-                AND has_schema_privilege(current_user, 'public', 'CREATE')
+            SELECT current_user, ssl, current_schema() = 'stb_builds'
+                AND has_schema_privilege(current_user, current_schema(), 'CREATE')
             FROM pg_stat_ssl WHERE pid=pg_backend_pid()
         """).fetchone()
         if not encrypted or role != 'stb_builds':

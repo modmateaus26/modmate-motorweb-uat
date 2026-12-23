@@ -1,11 +1,16 @@
 """Database adapter for the build storage modules; SQLite remains available for local tests."""
 import sqlite3
-from urllib.parse import urlsplit
+import os
+from pathlib import Path
 
 def connect(path):
     if path.startswith(("postgres://", "postgresql://")):
         import psycopg
-        return PostgresConnection(psycopg.connect(path, connect_timeout=10))
+        tls = {}
+        if path == os.getenv("BUILD_DATABASE_URL"):
+            tls = dict(sslmode="verify-full", options="-c search_path=stb_builds",
+                       sslrootcert=str(Path(__file__).with_name("build-db-ca.pem")))
+        return PostgresConnection(psycopg.connect(path, connect_timeout=10, **tls))
     return sqlite3.connect(path)
 
 class PostgresConnection:
