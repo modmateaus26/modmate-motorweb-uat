@@ -165,9 +165,31 @@
     );
 
     if (product.preview) {
-      front.src = product.images[state.colour].front;
-      front.alt = product.name + ' in washed graphite with SHOPTHEBUILD waistband, design concept';
+      const styles = [
+        ['Jeans', product.name, product.images.graphite.front, product.summary],
+        ['Trackies', 'Ash marle trackies', 'merch/pants-trackies.webp', 'Relaxed fleece with elastic cuffs, a plain waistband and a single thigh logo.'],
+        ['Cargos', 'Olive utility cargos', 'merch/pants-cargos.webp', 'Wide legs, bellows pockets and one SHOPTHEBUILD wordmark across the waistband.'],
+        ['Leggings', 'High-rise black leggings', 'merch/pants-leggings.webp', 'Contoured seams and one SHOPTHEBUILD wordmark across the high waistband.']
+      ];
+      const choices = el('div', 'pants-choices');
+      const title = body.querySelector('h3');
+      title.setAttribute('aria-live', 'polite');
+      const description = body.lastElementChild;
       body.querySelector('.merch-price').textContent = 'Concept preview';
+      for (const [label, name, src, summary] of styles) {
+        const button = el('button', '', label);
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          for (const item of choices.children) item.setAttribute('aria-pressed', String(item === button));
+          front.src = src;
+          front.alt = name + ', design concept';
+          title.textContent = name;
+          description.textContent = summary;
+        });
+        choices.append(button);
+      }
+      choices.firstElementChild.click();
+      body.prepend(choices);
       article.append(photo, body);
       return article;
     }
