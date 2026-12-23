@@ -39,7 +39,7 @@ def wrap_auth(app,sessions,path,origin):
                 with closing(connect(path)) as db, db:
                     db.execute("DELETE FROM oidc_pending WHERE expires<=?",(int(time.time()),))
                     db.execute("INSERT INTO oidc_pending VALUES (?,?,?,?)",(digest(state),nonce,verifier,int(time.time())+600))
-                url,_=oauth().create_authorization_url(issuer+"authorize",state=state,nonce=nonce,code_verifier=verifier)
+                url,_=oauth().create_authorization_url(issuer+"authorize",state=state,nonce=nonce,code_verifier=verifier,prompt="login")
                 return reply(start,"302 Found","Redirecting",[("Location",url),("Set-Cookie",cookie("__Host-stb_oidc",state,600))])
             q=parse_qs(env.get("QUERY_STRING",""))
             state=q["state"][0]
