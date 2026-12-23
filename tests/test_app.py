@@ -9,9 +9,11 @@ import time
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 from unittest.mock import patch
 
 import app
+import merch
 
 TRACKED = (
     'MOTORWEB_BASE_URL',
@@ -27,6 +29,7 @@ TRACKED = (
     'STRIPE_WEBHOOK_SECRET',
     'STRIPE_PRICE_AUD',
     'FREE_LOOKUP_DAILY_LIMIT',
+    'MERCH_ENABLED',
 )
 SAMPLE_XML = b'''<?xml version="1.0"?>
 <auto-description>
@@ -621,6 +624,123 @@ class PaywallTests(unittest.TestCase):
             status, _, limited = call('/api/motorweb/lookup', 'plate=DDD444&jurisdiction=NSW', extra={'REMOTE_ADDR': '203.0.113.10'})
         self.assertEqual(status, '429 Too Many Requests')
         self.assertEqual(json.loads(limited)['error'], 'Free lookup limit reached for today.')
+
+
+class MerchTests(unittest.TestCase):
+    setUp = AppTests.setUp
+    tearDown = AppTests.tearDown
+
+    def _post(self, payload, origin='https://www.shopthebuild.com.au'):
+        return post_raw(merch.PATH, json.dumps(payload).encode(), origin=origin)
+
+    def test_merch_is_off_by_default_and_ignores_the_report_paywall(self):
+        self.assertFalse(merch.merch_enabled())
+        os.environ['PAYWALL_ENABLED'] = 'true'
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        with patch('app.urllib.request.urlopen') as urlopen:
+            status, _, body = self._post({'items': [{
+                'sku': 'jumper', 'colour': 'navy', 'size': 'M', 'quantity': 1,
+            }]})
+        self.assertEqual(status, '404 Not Found')
+        self.assertEqual(json.loads(body)['error'], 'merch disabled')
+        urlopen.assert_not_called()
+
+    def test_checkout_uses_inline_prices_size_colour_and_au_shipping_only(self):
+        import merch as merch_module
+        os.environ['MERCH_ENABLED'] = 'true'
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        payload = {
+            'items': [
+                {'sku': 'jumper', 'colour': 'navy', 'size': 'XXL', 'quantity': 1},
+                {'sku': 'tee', 'colour': 'sand', 'size': 'M', 'quantity': 2},
+                {'sku': 'cap', 'colour': 'volt-lime', 'size': 'adjustable', 'quantity': 1},
+                {'sku': 'stickers', 'colour': 'black', 'option': '5-pack', 'quantity': 1},
+                {'sku': 'stickers', 'colour': 'white', 'option': 'single', 'quantity': 1},
+            ],
+            'successUrl': 'https://www.shopthebuild.com.au/merch.html?merch=success',
+            'cancelUrl': 'https://www.shopthebuild.com.au/merch.html?merch=cancelled',
+        }
+        stripe_body = {'id': 'cs_test_merch', 'url': 'https://checkout.stripe.com/c/pay/cs_test_merch'}
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(stripe_body)) as urlopen:
+            status, _, body = self._post(payload)
+        self.assertEqual(status, '200 OK')
+        self.assertEqual(json.loads(body)['url'], stripe_body['url'])
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://api.stripe.com/v1/checkout/sessions')
+        posted = urllib.parse.unquote_plus(request.data.decode())
+        self.assertIn('unit_amount]=6400', posted)
+        self.assertIn('unit_amount]=4000', posted)
+        self.assertIn('unit_amount]=3000', posted)
+        self.assertIn('unit_amount]=1200&', posted)
+        self.assertIn('unit_amount]=400&', posted)
+        self.assertIn('currency]=aud', posted)
+        self.assertIn('Navy, size XXL', posted)
+        self.assertIn('Sand, size M', posted)
+        self.assertIn('Volt Lime, one size, adjustable', posted)
+        self.assertIn('Black, 5-pack', posted)
+        self.assertIn('Shipping is extra and paid by the buyer.', posted)
+        self.assertIn('shipping_address_collection[allowed_countries][0]=AU', posted)
+        self.assertNotIn('allowed_countries][1]', posted)
+        self.assertNotIn('report_id', posted)
+        self.assertIn('metadata[kind]=merch', posted)
+        self.assertNotIn('sk_test_example', posted)
+        self.assertEqual(merch_module.JUMPER_CENTS, 6400)
+        self.assertEqual(merch_module.TEE_CENTS, 4000)
+        self.assertEqual(merch_module.CAP_CENTS, 3000)
+        self.assertEqual(merch_module.STICKER_SINGLE_CENTS, 400)
+        self.assertEqual(merch_module.STICKER_PACK_CENTS, 1200)
+
+    def test_size_and_colour_are_required_and_graphite_is_not_a_colour(self):
+        os.environ['MERCH_ENABLED'] = 'true'
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        missing, _, body = self._post({'items': [{'sku': 'tee', 'colour': 'navy'}],
+            'successUrl': 'https://www.shopthebuild.com.au/merch.html',
+            'cancelUrl': 'https://www.shopthebuild.com.au/merch.html'})
+        self.assertEqual(missing, '400 Bad Request')
+        self.assertEqual(json.loads(body)['error'], 'Choose a size.')
+        graphite, _, body = self._post({'items': [{'sku': 'jumper', 'colour': 'graphite', 'size': 'M'}],
+            'successUrl': 'https://www.shopthebuild.com.au/merch.html',
+            'cancelUrl': 'https://www.shopthebuild.com.au/merch.html'})
+        self.assertEqual(graphite, '400 Bad Request')
+        self.assertEqual(json.loads(body)['error'], 'Choose a colour.')
+        stripe_body = {'id': 'cs_test_cap', 'url': 'https://checkout.stripe.com/c/pay/cs_test_cap'}
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(stripe_body)) as urlopen:
+            cap, _, body = self._post({
+                'items': [{'sku': 'cap', 'colour': 'baby-blue'}],
+                'successUrl': 'https://www.shopthebuild.com.au/merch.html',
+                'cancelUrl': 'https://www.shopthebuild.com.au/merch.html',
+            })
+        self.assertEqual(cap, '200 OK')
+        posted = urllib.parse.unquote_plus(urlopen.call_args.args[0].data.decode())
+        self.assertIn('Baby Blue, one size, adjustable', posted)
+        self.assertIn('unit_amount]=3000', posted)
+
+    def test_merch_payment_does_not_unlock_a_report(self):
+        os.environ['PAYWALL_ENABLED'] = 'true'
+        os.environ['STRIPE_WEBHOOK_SECRET'] = 'whsec_test_example'
+        os.environ['MOTORWEB_P12_BASE64'] = 'YQ=='
+        os.environ['MOTORWEB_P12_PASSWORD'] = 'pw'
+        os.environ['PLATE_ALLOWLIST_ENABLED'] = 'false'
+        with patch('app.client_context', return_value=ssl.create_default_context()), \
+                patch('app.urllib.request.urlopen', return_value=FakeResponse(SAMPLE_XML)):
+            _, _, body = call('/api/motorweb/lookup', 'vin=6G1FF4EP0FL101726')
+        report_id = json.loads(body)['reportId']
+        raw = json.dumps({
+            'type': 'checkout.session.completed',
+            'data': {'object': {
+                'id': 'cs_test_merchpay',
+                'payment_status': 'paid',
+                'metadata': {'kind': 'merch', 'report_id': report_id},
+                'client_reference_id': report_id,
+            }},
+        }).encode()
+        timestamp = int(time.time())
+        signature = hmac.new(b'whsec_test_example', f'{timestamp}.'.encode() + raw, hashlib.sha256).hexdigest()
+        status, _, _ = post_raw('/api/stripe/webhook', raw, signature=f't={timestamp},v1={signature}')
+        self.assertEqual(status, '200 OK')
+        status, _, locked = call('/api/report-unlock', 'reportId=' + report_id)
+        self.assertEqual(status, '200 OK')
+        self.assertFalse(json.loads(locked)['unlocked'])
 
 
 if __name__ == '__main__':

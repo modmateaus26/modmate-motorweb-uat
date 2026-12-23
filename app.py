@@ -27,6 +27,8 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization.pkcs12 import load_key_and_certificates
 
+import merch
+
 ALLOWED_ORIGINS = {
     'https://modmate-australia.jaymonengineering.chatgpt.site',
     'https://shopthebuild-frontend.onrender.com',
@@ -637,7 +639,7 @@ def application(environ, start_response):
         if storage_probe is not None:
             result['build_database_ready_at_start'] = storage_probe['status']=='ready'
         return reply('200 OK', result)
-    if path in {CHECKOUT_PATH, UNLOCK_PATH} and method == 'OPTIONS':
+    if path in {CHECKOUT_PATH, UNLOCK_PATH, merch.PATH} and method == 'OPTIONS':
         return reply('204 No Content', {}, (
             ('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'),
             ('Access-Control-Allow-Headers', 'Content-Type'),
@@ -645,6 +647,8 @@ def application(environ, start_response):
         ))
     if path == CHECKOUT_PATH:
         return create_checkout_response(environ, reply)
+    if path == merch.PATH:
+        return create_merch_checkout_response(environ, reply)
     if path == WEBHOOK_PATH:
         return stripe_webhook_response(environ, reply)
     if path == UNLOCK_PATH:
@@ -746,6 +750,8 @@ def record_checkout_completed(session):
     if not isinstance(session, dict) or session.get('payment_status') != 'paid':
         return False
     meta = session.get('metadata') if isinstance(session.get('metadata'), dict) else {}
+    if str(meta.get('kind') or '') == 'merch':
+        return False
     report_id = str(meta.get('report_id') or session.get('client_reference_id') or '').strip()
     session_id = _clean_session_id(session.get('id'))
     if not REPORT_ID_RE.fullmatch(report_id):
@@ -761,6 +767,37 @@ def record_checkout_completed(session):
     if session_pays_for_report(retrieved, report_id):
         return remember_verified_payment(report_id, session_id)
     return False
+
+
+def create_merch_checkout_response(environ, reply):
+    if not merch.merch_enabled():
+        return reply('404 Not Found', {'error': 'merch disabled'})
+    if environ.get('REQUEST_METHOD') != 'POST':
+        return reply('405 Method Not Allowed', {})
+    raw = read_body(environ)
+    if raw is None:
+        return reply('400 Bad Request', {'error': 'Invalid request body.'})
+    try:
+        body = json.loads(raw.decode() or '{}')
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return reply('400 Bad Request', {'error': 'Invalid request body.'})
+    if not isinstance(body, dict):
+        return reply('400 Bad Request', {'error': 'Invalid request body.'})
+    try:
+        lines = merch.normalise_items(body.get('items'))
+    except ValueError as exc:
+        return reply('400 Bad Request', {'error': str(exc)})
+    success_url = str(body.get('successUrl') or '')
+    cancel_url = str(body.get('cancelUrl') or '')
+    if not allowed_return_url(success_url) or not allowed_return_url(cancel_url):
+        return reply('400 Bad Request', {'error': 'Return URL is not allowed.'})
+    if not (os.environ.get('STRIPE_SECRET_KEY') or '').strip():
+        return reply('503 Service Unavailable', {'error': 'stripe not configured'})
+    try:
+        session = merch.create_session(lines, success_url, cancel_url)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        return reply('502 Bad Gateway', {'error': 'Stripe could not start checkout.'})
+    return reply('200 OK', {'sessionId': session.get('id', ''), 'url': session['url']})
 
 
 def unlock_response(environ, reply):
