@@ -118,7 +118,7 @@ def measure_complex():
         return
     with closing(connect(path)) as db, db:
         if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING",
-                          ('complex_3_v1',)).rowcount:
+                          ('complex_3_v2',)).rowcount:
             return
     v=vehicle_key('VIC','PILOTGTS')
     identity=resolve_pilot_vehicle(v)
@@ -145,7 +145,8 @@ def measure_complex():
             report=generate_build(build_request(goal,v,identity,95000),parts,transport=measured)
             print('STB complex selected',goal,[p['id'] for p in report['parts']],report['parts_total_cents'],flush=True)
         except Exception as error:
-            print('STB complex failed',goal,type(error).__name__,getattr(error,'code',None),flush=True)
+            reason = str(error) if str(error) in ('Parts exceed budget','Duplicate parts','Unverified part','Invalid selection') else type(error).__name__
+            print('STB complex failed',goal,reason,flush=True)
 
 import threading
 threading.Thread(target=measure_complex,daemon=True).start()

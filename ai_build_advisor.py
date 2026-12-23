@@ -17,7 +17,12 @@ def advisor_input(request, verified_parts):
         parts.append({k:p[k] for k in ("id","name","price_cents","category","estimated_kw","manufacturer","part_number","price_source","purchase_url","fitment_source","verified_at") if k in p})
     return {"mode":request["mode"], "identity":request["identity"],
             "budget_cents":request["budget_cents"], "parts":parts,
-            "instructions":"Select only listed part IDs. Street builds require road compliance and emissions checks. Track builds require event eligibility and thermal margin. Safe power prioritises reliability; maximum power requires supporting modifications; best value prioritises benefit per dollar. Never invent fitment, prices or power gains. Flag legal, emissions, tuning and installation requirements. Do not add individual power gains as guaranteed combined gains."}
+            "instructions":("Select only listed part IDs, each at most once. "
+                            "Add price_cents for all selected items. The sum must be at most budget_cents. "
+                            "Prefer fewer parts if uncertain. Never combine alternatives for the same position. "
+                            "Exclude track-only parts and unconfirmed road fitment for non-track goals. "
+                            "For track use prioritise braking, cooling and safety before power. "
+                            "Street builds require road compliance and emissions checks. Track builds require event eligibility and thermal margin. Safe power prioritises reliability; maximum power requires supporting modifications; best value prioritises benefit per dollar. Never invent fitment, prices or power gains. Flag legal, emissions, tuning and installation requirements. Do not add individual power gains as guaranteed combined gains.")}
 
 def validate_selection(payload, selected_ids):
     if not isinstance(selected_ids,list) or any(not isinstance(i,str) for i in selected_ids):
