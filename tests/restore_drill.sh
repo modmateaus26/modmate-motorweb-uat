@@ -53,3 +53,42 @@ PY
 probe synthetic
 docker exec "$name" pg_dump -U postgres -Fc synthetic | docker exec -i "$name" pg_restore --exit-on-error -U postgres -d restored
 probe restored
+
+# Exercise the real container entry point against the restored database.
+export BUILD_DATABASE_URL="postgresql://postgres:$POSTGRES_PASSWORD@$name/restored"
+web="$name-web"
+cleanup_web() {
+  docker stop -t 2 "$web" >/dev/null || true
+  cleanup
+}
+trap cleanup_web EXIT
+docker run --rm -d --name "$web" --network "$name" -e BUILD_DATABASE_URL \
+  -e BUILD_ACCOUNTS_ENABLED=true -e BUILD_SALES_OPEN=false \
+  -e AUTH0_DOMAIN=example.auth0.com -e AUTH0_CLIENT_ID=fixture \
+  -e AUTH0_CLIENT_SECRET=fixture "$image" >/dev/null
+docker exec -i "$web" python - <<'PY'
+import requests,time
+from urllib.parse import urlsplit,parse_qs
+base='http://127.0.0.1:8080'
+for _ in range(30):
+    try:
+        if requests.get(base+'/health',timeout=2).ok:
+            break
+    except requests.ConnectionError:
+        pass
+    time.sleep(1)
+else:
+    raise RuntimeError('API failed readiness')
+for route in ('/builds','/builds.css','/builds.js'):
+    r=requests.get(base+route,timeout=3)
+    assert r.status_code==200 and r.headers.get('Cache-Control')=='no-store',route
+assert requests.get(base+'/api/builds',timeout=3).status_code==401
+assert requests.post(base+'/api/create-checkout-session',json={},timeout=3).status_code==410
+r=requests.get(base+'/login',allow_redirects=False,timeout=3)
+assert r.status_code==302
+url=urlsplit(r.headers['Location'])
+params=parse_qs(url.query)
+assert url.hostname=='example.auth0.com' and params['code_challenge_method']==['S256']
+assert params['redirect_uri']==['https://api.shopthebuild.com.au/callback']
+print('Restored API started, account assets and login redirect passed, sales closed')
+PY
