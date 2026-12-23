@@ -6,6 +6,7 @@
   const root = document.getElementById('merchShop');
   if (!root || !Array.isArray(window.MERCH_PRODUCTS)) return;
 
+  const previewCents = {cap: 3900, jumper: 8900, tee: 4900};
   const enabled = window.MERCH_ENABLED === true;
   const colours = new Map((window.MERCH_COLOURS || []).map((colour) => [colour.id, colour]));
   const note = window.MERCH_SHIPPING_NOTE || 'Shipping is extra and paid by the buyer.';
@@ -131,6 +132,41 @@
 
   if (cartButton) cartButton.addEventListener('click', buy);
 
+  function previewOptions(name, cap = false, showColours = true) {
+    const group = el('fieldset', 'preview-options');
+    group.append(el('legend', '', name + ' · Proposed options'));
+    if (showColours) {
+      const label = el('label', '', 'Colour ');
+      const select = el('select', 'preview-colour');
+      const sample = el('span', 'colour-sample');
+      select.append(new Option('Choose colour', ''));
+      for (const colour of colours.values()) select.append(new Option(colour.name, colour.id));
+      select.onchange = () => { sample.style.background = colours.get(select.value)?.swatch || 'transparent'; };
+      label.append(sample, select);
+      group.append(label);
+    }
+    const label = el('label', '', cap ? 'Adjustable fit' : 'Size');
+    const sizes = el('select', 'preview-size');
+    sizes.append(new Option('Choose size', ''));
+    for (const range of ['Teen', 'Adult']) {
+      const section = el('optgroup');
+      section.label = range;
+      const values = cap ? ['adjustable'] : range === 'Teen'
+        ? ['10','12','14','16','18']
+        : ['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL'];
+      for (const size of values) section.append(new Option(range + ' ' + size));
+      sizes.append(section);
+    }
+    label.append(sizes);
+    group.append(label);
+    if (showColours) group.append(el('small', '', 'Swatch only. Artwork stays as shown.'));
+    return group;
+  }
+
+  for (const article of document.querySelectorAll('.hoodie-range article')) {
+    article.append(previewOptions(article.querySelector('h3').textContent.split(' · ')[0]));
+  }
+
   function card(product) {
     const state = {
       colour: product.colours[0],
@@ -165,9 +201,38 @@
     );
 
     if (product.preview) {
-      front.src = product.images[state.colour].front;
-      front.alt = product.name + ' in washed graphite with SHOPTHEBUILD waistband, design concept';
+      const styles = [
+        [11900, 'Jeans', product.name, product.images.graphite.front, product.summary],
+        [7900, 'Cuffed trackies', 'Ash marle cuffed trackies', 'merch/pants-trackies.webp', 'Relaxed fleece with elastic cuffs, a plain waistband and a single thigh logo.'],
+        [7900, 'Straight-leg trackies', 'Ash marle straight-leg trackies', 'merch/pants-straight.webp', 'Relaxed fleece with open hems, fine side piping, a plain waistband and a single thigh logo.'],
+        [10900, 'Cargos', 'Olive utility cargos', 'merch/pants-cargos.webp', 'Wide legs, bellows pockets and one SHOPTHEBUILD wordmark across the waistband.'],
+        [6900, 'Leggings', 'High-rise black leggings', 'merch/pants-leggings.webp', 'Contoured seams and one SHOPTHEBUILD wordmark across the high waistband.']
+      ];
+      const choices = el('div', 'pants-choices');
+      const title = body.querySelector('h3');
+      title.setAttribute('aria-live', 'polite');
+      const description = body.lastElementChild;
       body.querySelector('.merch-price').textContent = 'Concept preview';
+      const options = el('div', 'fit-options');
+      body.append(options);
+      for (const [cents, label, name, src, summary] of styles) {
+        const controls = previewOptions(label);
+        const button = el('button', '', label);
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          for (const item of choices.children) item.setAttribute('aria-pressed', String(item === button));
+          options.replaceChildren(controls);
+          front.src = src;
+          front.alt = name + ', design concept';
+          title.textContent = name;
+          body.querySelector('.merch-price').textContent = aud(cents) + ' · Concept preview';
+          description.textContent = summary;
+        });
+        choices.append(button);
+      }
+      const straight = new URLSearchParams(location.search).get('style') === 'straight';
+      (straight ? choices.children[2] : choices.firstElementChild).click();
+      body.prepend(choices);
       article.append(photo, body);
       return article;
     }
@@ -257,7 +322,7 @@
     buy.type = 'button';
     const status = el('p', 'merch-status');
     status.setAttribute('role', 'status');
-    const fit = el('p', 'merch-fit', product.adjustable ? 'One size, adjustable. ' + note : note);
+    const fit = el('p', 'merch-fit', product.adjustable && enabled ? 'One size, adjustable. ' + note : note);
 
     product.colours.forEach((id) => {
       const colour = colours.get(id) || {id: id, name: id, swatch: '#2B2D31'};
@@ -296,7 +361,7 @@
         ? (state.option ? priceOf(product, state.option) : Math.min(...product.options.map((item) => item.priceCents)))
         : product.priceCents;
       const price = body.querySelector('.merch-price');
-      price.textContent = (product.options && !state.option ? 'From ' : '') + aud(cents);
+      price.textContent = !enabled && previewCents[product.id] ? aud(previewCents[product.id]) : (product.options && !state.option ? 'From ' : '') + aud(cents);
       const canAdd = enabled && ready();
       if (!enabled) buy.textContent = 'Coming soon';
       else if (!ready()) buy.textContent = product.sizes ? 'Choose a size' : 'Choose an option';
@@ -328,7 +393,8 @@
     });
 
     body.append(colourField);
-    if (sizeField) body.append(sizeField);
+    if (!enabled) body.append(previewOptions(product.category, product.adjustable, false));
+    else if (sizeField) body.append(sizeField);
     if (optionField) body.append(optionField);
     if (enabled) body.append(qtyLabel);
     if (back) body.append(views);

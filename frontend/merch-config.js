@@ -81,7 +81,7 @@ window.MERCH_PRODUCTS = [
     id: 'cap',
     category: 'Hats',
     name: 'Build Spec cap',
-    summary: 'Structured cap with the Build Spec emblem on the front. One size, adjustable.',
+    summary: 'Structured cap with the Build Spec emblem on the front. Adjustable back.',
     priceCents: 3000,
     adjustable: true,
     frame: 'square',
@@ -100,7 +100,7 @@ window.MERCH_PRODUCTS = [
   },
   {
     id: 'pants', category: 'Pants', name: 'Build Spec wide-leg jeans', preview: true,
-    summary: 'Washed graphite denim with a loose fit, curved knee panels, contrast piping and one centred SHOPTHEBUILD wordmark across the waistband. Sizing and price to be confirmed.',
+    summary: 'Washed graphite denim with a loose fit, curved knee panels, contrast piping and one centred SHOPTHEBUILD wordmark across the waistband.',
     colours: ['graphite'],
     images: {graphite: {front: 'merch/pants-graphite.webp?v=3'}}
   }
