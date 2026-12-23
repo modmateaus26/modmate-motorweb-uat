@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-AU"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My builds | ShopTheBuild Australia</title>
+<link rel="stylesheet" href="/builds.css"><script src="/builds.js" defer></script></head>
+<body><main>
+<header><a href="https://www.shopthebuild.com.au/">ShopTheBuild <small>AU</small></a>
+<a id="login" href="/login">Sign in</a><form id="logout" hidden method="post" action="/logout"><button>Sign out</button></form></header>
+<h1>My builds</h1>
+<p id="status" role="status">Checking your account…</p>
+<section id="account" hidden>
+<button id="recover">Recover purchases</button>
+<div id="reports"></div>
+<h2>Plan a build</h2>
+<p>We check your registration against reviewed vehicle and part records before checkout. Each report covers one independently reviewed part. Parts, fitting and engineering cost extra.</p>
+<form id="build">
+<div class="grid">
+<label>Registration<input name="plate" required maxlength="10" pattern="[A-Za-z0-9]{1,10}" autocomplete="off"></label>
+<label>State or territory<select name="state" required><option value="">Select</option><option>ACT</option><option>NSW</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option></select></label>
+<label>Build goal<select name="mode"><option value="street">Street</option><option value="best_value">Best value</option><option value="safe_power">Reliability</option><option value="track">Track</option></select></label>
+<label>Parts budget (AUD)<input name="budget" type="number" min="1" max="1000000" step=".01" required></label>
+</div>
+<p>Already paid? Generate using your existing access. If interrupted, recover purchases first. Allow ten seconds between requests.</p>
+<button class="primary" value="generate">Generate with existing access</button>
+<h3>New purchases</h3><p>One-off AUD payment for this account, registration and state. No expiry, subscriptions or automatic renewals. A different vehicle needs its own purchase.</p>
+<button value="single">One report · A$1.10</button>
+<button value="unlimited">Unlimited builds · A$5</button>
+</form></section>
+<footer><p>Check installation, road legality and insurance before fitting. Estimates exclude labour. Reports do not certify modifications.</p>
+<p>Auth0 handles sign-in. MotorWeb checks vehicle details. Stripe processes payments. OpenAI receives specifications and parts options without your registration or VIN. Account, purchase and report records support recovery.</p>
+<p>For missing access, privacy requests or refunds contact <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a>. Australian Consumer Law rights apply. Never email card details.</p>
+<a href="https://www.shopthebuild.com.au/terms.html">Terms</a> · <a href="https://www.shopthebuild.com.au/privacy.html">Privacy</a></footer>
+</main></body></html>

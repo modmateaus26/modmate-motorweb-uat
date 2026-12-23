@@ -1,0 +1,203 @@
+"""Synthetic commercial journey. Never call providers or send real registration data."""
+import copy
+import io
+import json
+import os
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+from build_service import Store
+from commercial import Stripe, ORIGIN, PURPOSE, OFFERS
+from ai_build_policy import vehicle_key
+
+ROW = dict(vin='A'*17,make='Example',model='Sample',variant='Series',year='2019',
+           drivetrain='RWD', **{'engine-code':'ABC123','transmission-code':'MT6','body-style':'coupe'})
+PART = dict(id='part1',name='Example pads',manufacturer='Example',part_number='PAD1',category='brakes',
+            currency='aud',price_cents=15000,price_source='https://example.org/price',
+            fitment_verified=True,fitment_source='https://example.org/fit',verified_at='2026-12-23',
+            identity=dict(make='Example',model='Sample',year=2019,engine='ABC123',body='coupe',
+                          variant='Series',drivetrain='RWD',transmission='MT6'),
+            approved_modes=['street'],approved_states=['VIC'],road_evidence='synthetic',
+            stock_verified=True,independently_approved=True,fitment_conditions=[],review_until=2100000000)
+BODY = dict(state='VIC',plate='FIX123',offer='single',mode='street',budget=20000,action='checkout')
+
+
+class FakeStripe:
+    def __init__(self):
+        self.data = {}
+
+    def create(self, oid, offer):
+        sid = 'cs_live_'+oid
+        cents,price = OFFERS[offer]
+        item = dict(quantity=1,price=dict(currency='aud',unit_amount=cents,id=price,livemode=True,type='one_time'))
+        self.data[sid] = dict(id=sid,livemode=True,mode='payment',status='open',payment_status='unpaid',
+            url='https://checkout.stripe.com/'+sid,metadata=dict(purpose=PURPOSE,order=oid),
+            amount_total=cents,currency='aud',payment_intent='pi_'+oid,client_reference_id=oid,
+            line_items=dict(data=[item],has_more=False))
+        return self.data[sid]
+
+    def retrieve(self,sid):
+        return self.data[sid]
+
+
+def fixture(path):
+    return Store(path, FakeStripe(),lambda reg:dict(ROW),
+                 dict(factory=[dict(ROW,market='AU',document_id='example')],parts=[copy.deepcopy(PART)]),
+                 lambda request,parts:dict(parts=parts,parts_total_cents=15000,notice='Example only'))
+
+
+@patch.dict(os.environ,BUILD_SALES_OPEN='true')
+class Payments(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.s = fixture(d.name+'/test.db')
+        self.p = self.s.ledger.provider
+
+    def buy(self, offer='single'):
+        sid = self.s.action('owner',dict(BODY,offer=offer))['url'].split('/')[-1]
+        session = self.p.data[sid]
+        session.update(status='complete',payment_status='paid')
+        return dict(type='checkout.session.completed',livemode=True,data=dict(object=session))
+
+    def test_checkout_prices_and_idempotency(self):
+        for name,amount in [('single',110),('unlimited',500)]:
+            client = Stripe()
+            client.request=Mock()
+            client.create('order',name)
+            route,form,key = client.request.call_args.args
+            self.assertEqual(route,'checkout/sessions')
+            self.assertEqual(key,'build-once-order')
+            self.assertEqual(form['mode'],'payment')
+            self.assertEqual(OFFERS[name],(amount,form['line_items[0][price]']))
+            self.assertNotIn('subscription',str(form))
+            self.assertNotIn('FIX123',str(form))
+
+    def test_purchase_isolation_consumption_and_replay(self):
+        event=self.buy()
+        self.assertTrue(self.s.webhook(event))
+        self.assertTrue(self.s.webhook(event))
+        self.assertEqual(self.s.ledger.history('other'),[])
+        generate=dict(BODY,action='generate')
+        with self.assertRaises(PermissionError):
+            self.s.action('other',generate)
+        with self.assertRaises(PermissionError):
+            self.s.action('owner',dict(generate,plate='NEW123'))
+        self.s.action('owner',generate)
+        self.s.webhook(event)
+        with self.assertRaises(PermissionError):
+            self.s.action('owner',generate)
+        self.assertEqual(len(self.s.ledger.history('owner')),1)
+        self.assertEqual(self.s.ledger.history('owner')[0]['access'],'used')
+
+    def test_missed_return_restores_unlimited(self):
+        self.buy('unlimited')
+        self.assertEqual(self.s.action('owner',dict(action='recover'))['history'][0]['access'],'paid')
+        for _ in range(2):
+            self.s.action('owner',dict(BODY,action='generate'))
+        self.assertEqual(len(self.s.ledger.history('owner')),2)
+        self.assertEqual(self.s.action('owner',BODY)['offer'],'unlimited')
+        self.assertEqual(len(self.p.data),1)
+        with self.assertRaises(PermissionError):
+            self.s.ledger.checkout('owner',vehicle_key('VIC','FIX123','B'*17),'single')
+
+    def test_failed_report_preserves_credit(self):
+        self.s.webhook(self.buy())
+        self.s.generate=Mock(side_effect=TimeoutError())
+        with self.assertRaises(TimeoutError):
+            self.s.action('owner',dict(BODY,action='generate'))
+        self.assertEqual(self.s.ledger.history('owner')[0]['access'],'paid')
+
+    def test_provider_mismatches_and_delayed_success(self):
+        event=self.buy()
+        original=event['data']['object']
+        sid=original['id']
+        for change in [dict(livemode=False),dict(amount_total=500),dict(currency='usd'),
+                       dict(mode='subscription'),dict(subscription='sub'),dict(client_reference_id='other')]:
+            self.p.data[sid]=dict(original,**change)
+            with self.assertRaises(PermissionError):
+                self.s.webhook(event)
+        self.p.data[sid]=copy.deepcopy(original)
+        self.p.data[sid]['line_items']['data'][0]['quantity']=2
+        with self.assertRaises(PermissionError):
+            self.s.webhook(event)
+        self.p.data[sid]=dict(original,payment_status='unpaid')
+        with self.assertRaises(RuntimeError):
+            self.s.webhook(event)
+        self.assertEqual(self.s.ledger.history('owner'),[])
+        self.p.data[sid]=original
+        event['type']='checkout.session.async_payment_succeeded'
+        self.s.webhook(event)
+        self.assertEqual(len(self.s.ledger.history('owner')),1)
+
+    def test_no_checkout_on_missing_or_conflicting_evidence(self):
+        for field,value in [('approved_states',[]),('stock_verified',False),('review_until',1),
+                            ('fitment_conditions',['Factory airbox']),('road_evidence',''),
+                            ('independently_approved',False),('approved_modes',['track'])]:
+            self.s.inventory['parts']=[dict(PART,**{field:value})]
+            with self.assertRaises(PermissionError):
+                self.s.action('owner',BODY)
+        self.s.inventory['parts']=[PART]
+        self.s.lookup=lambda reg:dict(ROW,drivetrain='AWD')
+        with self.assertRaises(PermissionError):
+            self.s.action('owner',BODY)
+        self.assertFalse(self.p.data)
+
+    def test_session_revocation_and_legacy_events(self):
+        self.assertFalse(self.s.webhook({'type':'checkout.session.completed','data':{'object':{}}}))
+        self.assertTrue(self.s.throttle('owner'))
+        self.assertFalse(self.s.throttle('owner'))
+        token=self.s.sessions.issue('owner')
+        self.assertEqual(self.s.sessions.account(token),'owner')
+        self.s.sessions.revoke(token)
+        self.assertIsNone(self.s.sessions.account(token))
+
+    def test_closed_gate(self):
+        with patch.dict(os.environ,BUILD_SALES_OPEN='false'):
+            with self.assertRaises(PermissionError):
+                self.s.action('owner',BODY)
+        self.assertFalse(self.p.data)
+
+    def test_signed_delivery_and_duplicate_callback_after_restart(self):
+        import hashlib, hmac, time, app
+        event = self.buy()
+        raw = json.dumps(event).encode()
+        now = str(int(time.time()))
+        sig = hmac.new(b'fixture',now.encode()+b'.'+raw,hashlib.sha256).hexdigest()
+        def post(payload):
+            response=[]
+            env = dict(PATH_INFO=app.WEBHOOK_PATH,REQUEST_METHOD='POST',
+                       HTTP_STRIPE_SIGNATURE='t='+now+',v1='+sig,CONTENT_LENGTH=len(payload),
+                       **{'wsgi.input':io.BytesIO(payload)})
+            app.application(env,lambda code,headers:response.append(int(code[:3])))
+            return response[0]
+        with patch.dict(os.environ,STRIPE_WEBHOOK_SECRET='fixture'),patch.object(app,'build_store',self.s):
+            self.assertEqual(post(raw+b' '),400)
+            self.assertEqual(post(raw),200)
+            app.build_store=fixture(self.s.ledger.path)
+            self.assertEqual(post(raw),200)
+            self.assertEqual(len(app.build_store.ledger.history('owner')),1)
+
+    def test_logout_revokes_existing_access(self):
+        from customer_auth import wrap_auth
+        with patch.dict(os.environ,AUTH0_DOMAIN='example.auth0.com',AUTH0_CLIENT_ID='example',
+                        AUTH0_CLIENT_SECRET='fixture'):
+            service=wrap_auth(self.s,self.s.sessions,self.s.ledger.path,ORIGIN)
+        token=self.s.sessions.issue('owner')
+        env=dict(PATH_INFO='/logout',REQUEST_METHOD='POST',HTTP_ORIGIN=ORIGIN,
+                 HTTP_COOKIE='__Host-stb_session='+token)
+        result=[]
+        service(env,lambda status,headers:result.append(status))
+        self.assertEqual(result,['303 See Other'])
+        self.assertIsNone(self.s.sessions.account(token))
+
+    def test_no_pilot_or_uat_lookups(self):
+        import app
+        with patch.object(app,'motorweb_active',return_value=True), \
+                patch.object(app,'plate_allowlist_enabled',return_value=False), \
+                patch.dict(os.environ,BUILD_PROVIDER_FIELDS_CONFIRMED='true',MOTORWEB_BASE_URL=app.DEFAULT_BASE_URL), \
+                patch.object(app,'read_vehicles') as lookup:
+            self.assertIsNone(app.build_vehicle(vehicle_key('VIC','FIX123')))
+            os.environ['MOTORWEB_BASE_URL']=app.DEFAULT_BASE_URL.replace('robot.uat.','robot.')
+            self.assertIsNone(app.build_vehicle(vehicle_key('VIC','PILOTGT')))
+            lookup.assert_not_called()

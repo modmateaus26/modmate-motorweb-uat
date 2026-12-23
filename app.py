@@ -571,6 +571,10 @@ def client_context(encoded, password):
 
 @lru_cache(maxsize=16)
 def lookup(endpoint, query):
+    return read_vehicles(endpoint,query,('make','model','year','variant','vehicle-description','body-style'))
+
+
+def read_vehicles(endpoint,query,fields):
     pair = credentials()
     if pair is None:
         raise ValueError('invalid motorweb certificate')
@@ -583,8 +587,7 @@ def lookup(endpoint, query):
     root = ET.fromstring(data)
     if root.tag != 'auto-description':
         raise ValueError('Unexpected response')
-    return [{name: v.findtext(name, '') for name in
-        ('make', 'model', 'year', 'variant', 'vehicle-description', 'body-style')}
+    return [{name: v.findtext(name, '') for name in fields}
         for v in root.findall('vehicle')]
 
 
@@ -609,7 +612,28 @@ def build_query(params):
     return None
 
 
+def build_vehicle(reg):
+    if (not motorweb_active() or plate_allowlist_enabled()
+            or motorweb_base_url() != 'https://robot.motorweb.com.au/b2b/autodescription/generate/xml/1.1'
+            or reg.plate in {'PILOTGT','PILOTGTS'} or (reg.state,reg.plate) in TEST_VEHICLES
+            or os.getenv('BUILD_PROVIDER_FIELDS_CONFIRMED') != 'true'):
+        return None
+    fields = ('make','model','year','variant','body-style','engine-code','transmission-code','drivetrain','vin')
+    rows = read_vehicles(motorweb_base_url(),(('plate',reg.plate),('jurisdiction',reg.state)),fields)
+    if len(rows)==1 and rows[0].get('vin') not in TEST_VEHICLES.values():
+        return rows[0]
+
+
+build_store = build_app = None
+if os.getenv('BUILD_ACCOUNTS_ENABLED')=='true':
+    from build_service import configure
+    build_store,build_app = configure(build_vehicle)
+
+
 def application(environ, start_response):
+    if build_app and environ.get('PATH_INFO') in {
+            '/builds','/builds.js','/builds.css','/login','/logout','/callback','/api/builds'}:
+        return build_app(environ,start_response)
     request_origin = environ.get('HTTP_ORIGIN', '')
     allow_origin = request_origin if request_origin in ALLOWED_ORIGINS else DEFAULT_ORIGIN
     headers = [
@@ -635,6 +659,8 @@ def application(environ, start_response):
             ('Access-Control-Max-Age', '600'),
         ))
     if path == CHECKOUT_PATH:
+        if build_app or os.getenv('LEGACY_CHECKOUT_CLOSED')=='true':
+            return reply('410 Gone', {'error':'New legacy purchases are closed. Existing purchases remain available.'})
         return create_checkout_response(environ, reply)
     if path == WEBHOOK_PATH:
         return stripe_webhook_response(environ, reply)
@@ -727,6 +753,12 @@ def stripe_webhook_response(environ, reply):
         event = json.loads(raw.decode())
     except (UnicodeDecodeError, json.JSONDecodeError):
         return reply('400 Bad Request', {'error': 'Invalid webhook body.'})
+    if build_store:
+        try:
+            if build_store.webhook(event):
+                return reply('200 OK', {'received':True})
+        except Exception:
+            return reply('503 Service Unavailable', {'error':'Retry payment reconciliation.'})
     if event.get('type') == 'checkout.session.completed':
         record_checkout_completed((event.get('data') or {}).get('object') or {})
     return reply('200 OK', {'received': True})
