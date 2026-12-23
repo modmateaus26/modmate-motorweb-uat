@@ -1,18 +1,8 @@
-/* $5 AUD build report.
-   production-au (PR #6) shapes:
-   - GET  /api/report-unlock?reportId= → {reportId, unlocked}
-     POST to that path is 405. It does not start checkout.
-   - POST /api/create-checkout-session
-       body {reportId, sessionId, proof, successUrl, cancelUrl}
-       → {reportId, sessionId, url} or {reportId, unlocked: true, proof}
-     successUrl includes {CHECKOUT_SESSION_ID}. Stripe replaces it.
-     GET /api/report-unlock may also send sessionId and proof so a paid
-     report can be confirmed again after the API restarts.
-   While PAYWALL_ENABLED is false, the button only opens the explainer. */
+/* Existing reports only. New purchases require the account-based checkout. */
 (() => {
   const api = String(window.PAYWALL_API_BASE || 'https://api.shopthebuild.com.au').replace(/\/$/, '');
-  const soonLabel = 'Full build report ($5), coming soon';
-  const liveLabel = `Unlock full build report — ${window.PAYWALL_PRICE_LABEL || '$5'}`;
+  const soonLabel = 'View report details';
+  const liveLabel = 'Check existing access';
   const explainer = document.getElementById('reportExplainer');
   const status = document.getElementById('paywallStatus');
 
@@ -58,6 +48,15 @@
 
   function forgetReport() {
     window.shopReportId = '';
+    window.shopReportConfirmStarted = false;
+    const url = new URL(location.href);
+    if (url.searchParams.has('report')) {
+      url.searchParams.delete('report');
+      url.searchParams.delete('session_id');
+      history.replaceState(history.state, '', url);
+    }
+    hooks().forEach(el => { el.textContent = liveLabel; });
+    setStatus('');
     try { sessionStorage.removeItem(REPORT_KEY); } catch (error) {}
   }
 
@@ -107,8 +106,9 @@
     const response = await fetch(`${api}/api/report-unlock?${params}`, {credentials: 'omit'});
     if (!response.ok) return false;
     const data = await response.json();
-    if (data.unlocked) saveUnlock(reportId, data.sessionId || sessionId, data.proof || saved.proof);
-    return !!data.unlocked;
+    if (reportId !== window.shopReportId || data.unlocked !== true) return false;
+    saveUnlock(reportId, data.sessionId || sessionId, data.proof || saved.proof);
+    return true;
   }
 
   function markUnlocked() {
@@ -132,7 +132,7 @@
   function showNotUnlocked() {
     document.body.classList.add('report-locked');
     showExplainer();
-    setStatus('This report is not unlocked yet. Use the A$5 button to unlock the full build report.');
+    setStatus('Access could not be confirmed. If you already paid, contact hello@shopthebuild.com.au before trying again.');
   }
 
   window.shopConfirmPaidReport = function (reportId) {
@@ -142,17 +142,19 @@
     const fromCheckout = !!sessionFromPage();
     if (!fromCheckout) {
       isUnlocked(id).then((unlocked) => {
+        if (id !== window.shopReportId) return;
         if (unlocked) {
           markUnlocked();
           setStatus('Report unlocked.');
           return;
         }
         showNotUnlocked();
-      }).catch(() => showNotUnlocked());
+      }).catch(() => { if (id === window.shopReportId) showNotUnlocked(); });
       return;
     }
     setStatus('Confirming the payment…');
     pollUnlock(id).then((unlocked) => {
+      if (id !== window.shopReportId) return;
       if (unlocked) {
         markUnlocked();
         setStatus('Report unlocked.');
@@ -170,66 +172,35 @@
       if (panel) panel.hidden = true;
       return;
     }
+    // Wait for confirmation before displaying a paid report.
+    document.body.classList.add('report-locked');
     let unlocked = false;
     try {
       unlocked = await isUnlocked(reportId);
     } catch (error) {
       unlocked = false;
     }
+    if (reportId !== window.shopReportId) return;
     document.body.classList.toggle('report-locked', !unlocked);
     if (panel) panel.hidden = unlocked;
     if (unlocked) markUnlocked();
+    else hooks().forEach(el => { el.textContent = liveLabel; });
   };
 
-  async function startCheckout(button) {
+  async function checkAccess(button) {
     const reportId = restoreReportId();
+    showExplainer();
     if (!reportId) {
-      showExplainer();
-      setStatus('Look up the car first. The A$5 checkout is tied to that lookup.');
+      setStatus('Look up the car first to check an existing purchase.');
       return;
     }
-    rememberReport(reportId);
     button.disabled = true;
-    setStatus('Opening Stripe Checkout…');
-    const saved = storedUnlock(reportId);
     try {
-      const response = await fetch(`${api}/api/create-checkout-session`, {
-        method: 'POST',
-        credentials: 'omit',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          reportId,
-          sessionId: sessionFromPage() || saved.sessionId || '',
-          proof: saved.proof || '',
-          successUrl: `${location.origin}${location.pathname}?report=${encodeURIComponent(reportId)}&session_id={CHECKOUT_SESSION_ID}`,
-          cancelUrl: location.href.split('#')[0]
-        })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (data.unlocked) {
-        saveUnlock(reportId, data.sessionId || saved.sessionId, data.proof || saved.proof);
-        markUnlocked();
-        setStatus('This report is already unlocked.');
-        button.disabled = false;
-        return;
-      }
-      if (data.url) {
-        rememberReport(reportId);
-        location.assign(data.url);
-        return;
-      }
-      showExplainer();
-      if (response.status === 404) {
-        setStatus('This report is not unlocked yet. Look up the car again, then use the A$5 button.');
-      } else {
-        setStatus(response.ok
-          ? 'Checkout did not return a payment link. Nothing has been charged.'
-          : 'Checkout could not start. Nothing has been charged.');
-      }
-      button.disabled = false;
-    } catch (error) {
-      showExplainer();
-      setStatus('Checkout could not be reached. Nothing has been charged.');
+      await window.applyPaywall();
+      if (reportId !== window.shopReportId) return;
+      if (document.body.classList.contains('report-locked')) showNotUnlocked();
+      else setStatus('Report unlocked.');
+    } finally {
       button.disabled = false;
     }
   }
@@ -237,7 +208,7 @@
   hooks().forEach((el) => {
     el.addEventListener('click', (event) => {
       event.preventDefault();
-      startCheckout(el);
+      checkAccess(el);
     });
   });
 

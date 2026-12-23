@@ -1,0 +1,42 @@
+"""Exercise all customer pages offline. Do not submit or pay."""
+from pathlib import Path
+import shutil
+from urllib.parse import urlsplit,parse_qs
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parents[1]/'frontend'
+pages=[p.relative_to(root) for p in root.rglob('*.html') if 'admin' not in p.parts]
+base='https://www.shopthebuild.com.au/'
+def serve(route):
+    u=urlsplit(route.request.url)
+    if u.path=='/api/report-unlock':
+        return route.fulfill(json={'unlocked':parse_qs(u.query).get('reportId')==['saved']})
+    if not route.request.url.startswith(base) or route.request.method!='GET':
+        return route.abort()
+    p=(root/u.path.lstrip('/')).resolve()
+    if p.is_relative_to(root) and p.is_file():
+        return route.fulfill(path=p)
+    return route.abort()
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    for width in [320,390,768,1440]:
+        page=b.new_page(viewport={'width':width,'height':820})
+        page.route('**/*',serve)
+        page.set_default_timeout(8000)
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        for path in pages:
+            page.goto(base+str(path))
+            assert page.title() and not errors,(path,errors)
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,path)
+            if str(path)=='index.html':
+                assert page.locator('a[href="https://api.shopthebuild.com.au/builds"]').count()>=1
+                text=page.locator('body').text_content()
+                assert 'A$1.10' in text and 'A$5 once for unlimited' in text
+                page.evaluate("async()=>{shopRememberReport('saved');await applyPaywall()}")
+                assert 'unlocked' in page.locator('[data-report-hook]').first.text_content()
+                page.evaluate('shopForgetReport()')
+        page.close()
+        print(width,len(pages),'passed',flush=True)
+    b.close()
