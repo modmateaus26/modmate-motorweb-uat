@@ -1,6 +1,6 @@
 # ShopTheBuild Australia commercial release
 
-23 December 2026. Launch approved by the owner. **Infrastructure deployed. Commercial launch blocked.** Production serves https://www.shopthebuild.com.au/ from frontend-site ae2e444 and https://api.shopthebuild.com.au/ from production-au 9877d36. Both branches deploy automatically. Do not promote the synthetic pilot or replace the DigitalOcean app spec with the repository template. The template lacks active settings.
+23 December 2026. Launch approved by the owner. **Infrastructure deployed. Commercial launch blocked.** Production serves https://www.shopthebuild.com.au/ from frontend-site ae2e444 and https://api.shopthebuild.com.au/ from production-au ec286a2. Both branches deploy automatically. Do not promote the synthetic pilot or replace the DigitalOcean app spec with the repository template. The template lacks active settings.
 
 ## Database status on 23 December 2026
 
@@ -42,3 +42,5 @@ Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook 
 - [x] Auth0 accepted the updated client ID and displayed the hosted form. Signed-out account reads returned 401 and sales remained closed.
 - [x] Owner screenshot shows a completed hosted sign-in to My builds with purchases closed.
 - [ ] Verify logout, re-login, second browser and independent customer isolation. Confirm OpenAI access separately.
+
+- [x] Production logout form fix ec286a2. Empty-session form submission returned 303 to /builds. Authenticated production recheck pending.

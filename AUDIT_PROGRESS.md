@@ -35,3 +35,7 @@ DigitalOcean deployment created 23 December 2026 at 18:19 UTC reached ACTIVE. te
 ## First production sign-in
 
 Owner screenshot confirms the signed-in My builds page with purchases closed. An independent signed-out request returned HTTP 401. No paid report or account isolation was tested by this sign-in.
+
+## Production logout correction ec286a2
+
+Reproduced the rejected form POST in Chromium. Same-origin referrer policy restored the expected Origin while retaining server checks. Local session revocation and reload passed in Chromium, Firefox and WebKit. All 42 unit tests and 12 browser regression cases passed. Production smoke test in a fresh signed-out browser returned 303 to the signed-out account page. Owner logout and re-login still need confirmation.
