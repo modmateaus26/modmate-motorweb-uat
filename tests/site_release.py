@@ -31,9 +31,9 @@ with sync_playwright() as pw:
             assert page.title() and not errors,(path,errors)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,path)
             if str(path)=='index.html':
-                assert page.locator('a[href="https://api.shopthebuild.com.au/builds"]').count()>=1
+                assert page.locator('a[href="https://api.shopthebuild.com.au/builds"]').count()==0
                 text=page.locator('body').text_content()
-                assert 'A$1.10' in text and 'A$5 once for unlimited' in text
+                assert 'AI builds are coming soon' in text and 'A$1.10' in text and 'A$5 once for unlimited' in text
                 page.evaluate("async()=>{shopRememberReport('saved');await applyPaywall()}")
                 assert 'unlocked' in page.locator('[data-report-hook]').first.text_content()
                 page.evaluate('shopForgetReport()')
