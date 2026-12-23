@@ -166,7 +166,7 @@
 
     if (product.preview) {
       front.src = product.images[state.colour].front;
-      front.alt = product.name + ' in Forest Green, design concept';
+      front.alt = product.name + ' in washed graphite with SHOPTHEBUILD waistband, design concept';
       body.querySelector('.merch-price').textContent = 'Concept preview';
       article.append(photo, body);
       return article;
