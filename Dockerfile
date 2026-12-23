@@ -10,7 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
     && useradd --create-home --uid 10001 appuser
 
-COPY app.py .
+COPY --chown=appuser:appuser app.py build_readiness.py build-db-ca.pem .
 
 USER appuser
 

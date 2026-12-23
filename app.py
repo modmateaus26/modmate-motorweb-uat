@@ -611,6 +611,12 @@ def build_query(params):
     return None
 
 
+storage_probe = None
+if os.environ.get('BUILD_DATABASE_URL'):
+    from build_readiness import start
+    storage_probe = start(os.environ['BUILD_DATABASE_URL'])
+
+
 def application(environ, start_response):
     request_origin = environ.get('HTTP_ORIGIN', '')
     allow_origin = request_origin if request_origin in ALLOWED_ORIGINS else DEFAULT_ORIGIN
@@ -629,7 +635,10 @@ def application(environ, start_response):
     method = environ.get('REQUEST_METHOD') or 'GET'
     if path == '/health':
         state = 'active' if motorweb_active() else 'inactive'
-        return reply('200 OK', {'status': 'running', 'motorweb': state})
+        result = {'status': 'running', 'motorweb': state}
+        if storage_probe is not None:
+            result['build_database_ready_at_start'] = storage_probe['status']=='ready'
+        return reply('200 OK', result)
     if path in {CHECKOUT_PATH, UNLOCK_PATH, merch.PATH} and method == 'OPTIONS':
         return reply('204 No Content', {}, (
             ('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'),
