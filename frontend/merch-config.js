@@ -100,8 +100,8 @@ window.MERCH_PRODUCTS = [
   },
   {
     id: 'pants', category: 'Pants', name: 'Build Spec wide-leg jeans', preview: true,
-    summary: 'Washed graphite denim with a loose fit, curved knee panels, contrast piping and SHOPTHEBUILD lettering around the waistband. Sizing and price to be confirmed.',
+    summary: 'Washed graphite denim with a loose fit, curved knee panels, contrast piping and one centred SHOPTHEBUILD wordmark across the waistband. Sizing and price to be confirmed.',
     colours: ['graphite'],
-    images: {graphite: {front: 'merch/pants-graphite.webp'}}
+    images: {graphite: {front: 'merch/pants-graphite.webp?v=3'}}
   }
 ];
