@@ -87,7 +87,10 @@ el('plate').onchange = () => {
 };
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 async function boot() {
-  if (!(await api('session')).account) return;
+  if (!(await api('session')).account) {
+    el('single').disabled = el('unlimited').disabled = true;
+    return;
+  }
   el('auth').hidden = true;
   el('logout').hidden = false;
   const q = new URLSearchParams(location.search);

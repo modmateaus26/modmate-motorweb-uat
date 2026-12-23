@@ -67,6 +67,43 @@ class Purchases(unittest.TestCase):
         self.demo = Demo(folder.name+'/test.db')
         self.v = vehicle_key('VIC','PILOTGTS')
 
+    def test_restore_preserves_reports_and_purchase_boundaries(self):
+        import sqlite3
+        from contextlib import closing
+        d = self.demo
+        for plate, offer in [('PILOTGT','single'), ('PILOTGTS','unlimited')]:
+            v = vehicle_key('VIC',plate)
+            sid = d.store.checkout('pilot',v,offer)['checkout_url'].split('/')[-1]
+            d.data['checkout/sessions/'+sid].update(status='complete',payment_status='paid')
+            d.store.verify(sid,'pilot')
+        data = json.dumps(dict(vehicle=dict(state='VIC',plate='PILOTGT'),
+                               mode='street',budget_cents=20000)).encode()
+        result = d.request('/api/build/report',data)
+        self.assertEqual(result[0],200)
+        self.assertIn('dry-filter',json.loads(result[2])['notice'])
+        d.sessions.revoke(d.token)
+        restored = d.path+'.restored'
+        with closing(sqlite3.connect(d.path)) as source, closing(sqlite3.connect(restored)) as db:
+            source.backup(db)
+            self.assertEqual(db.execute('PRAGMA integrity_check').fetchone(),('ok',))
+        copy = Demo(restored)
+        self.assertFalse(copy.sessions.account(d.token))
+        self.assertFalse(copy.store.active('pilot',vehicle_key('VIC','PILOTGT')))
+        self.assertEqual(copy.store.active('pilot',self.v)[1],'unlimited')
+        def history():
+            response = copy.request('/api/build/garage',method='GET')
+            self.assertEqual(response[0],200)
+            return json.loads(response[2])
+        saved = history()
+        self.assertEqual(len(saved['purchases']),2)
+        self.assertEqual(len(saved['builds']),1)
+        self.assertEqual(saved['builds'][0]['report'],json.loads(result[2]))
+        copy.token = copy.sessions.issue('second')
+        self.assertEqual(history(),dict(builds=[],purchases=[]))
+        self.assertFalse(copy.store.active('second',self.v))
+        self.assertEqual(copy.request('/api/build/report',data.replace(b'PILOTGT',b'PILOTGTS'))[0],403)
+        self.assertEqual(copy.created,[])
+
     def test_recovery_and_duplicates(self):
         d = self.demo
         checkout = lambda: d.store.checkout('pilot',self.v,'unlimited')
@@ -187,6 +224,8 @@ class ReturnRecovery(unittest.TestCase):
                 sig = hmac.new(b'whsec_fixture',ts.encode()+b'.'+raw,hashlib.sha256).hexdigest()
                 return d.request('/stripe-test/webhook',raw,'t='+ts+',v1='+sig)[0]
 
+            self.assertEqual(send('checkout.session.expired'),200)
+            self.assertFalse(d.store.history('pilot'))
             self.assertEqual(send('checkout.session.completed'),200)
             self.assertFalse(d.store.active('pilot',v))
             session.update(payment_status='paid')

@@ -1,4 +1,5 @@
 """Same-origin, test-only storefront. No live Stripe or public website fallback."""
+import hashlib
 import json
 import os
 from http.cookies import SimpleCookie
@@ -17,6 +18,16 @@ ASSETS = {'/':'pilot.html','/pilot.js':'pilot.js','/visual-garage.js':'visual-ga
 HEADERS = [('Cache-Control','no-store'),('Referrer-Policy','no-referrer'),
            ('X-Content-Type-Options','nosniff'),('X-Robots-Tag','noindex'),
            ('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")]
+
+
+def display_report(report):
+    # Keep the original purchase record intact, including pre-review reports.
+    if any(part.get('part_number') == '33-2300' for part in report.get('parts', [])):
+        warning = ('Simulation only. K&N 33-2300 is oiled and outside Victoria’s VSI 8 '
+                   'dry-filter provision. Road compliance is unverified. Do not fit for '
+                   'road use without authority or engineer confirmation. ')
+        return dict(report, notice=warning + report.get('notice', ''))
+    return report
 
 
 def storefront(sessions, garage, payments, resolver, generator):
@@ -55,6 +66,10 @@ def storefront(sessions, garage, payments, resolver, generator):
                     if session.get('metadata',{}).get('purpose') == 'pilot_once' and session.get('payment_status') == 'paid':
                         payments.verify(session['id'])
                         print('STB verified test webhook', flush=True)
+                if event.get('type') in ('checkout.session.completed', 'checkout.session.async_payment_succeeded',
+                                         'checkout.session.expired'):
+                    fingerprint = hashlib.sha256(str(event.get('id', '')).encode()).hexdigest()[:16]
+                    print('STB signed sandbox receipt', event['type'], fingerprint, flush=True)
                 return ok({'received':True})
             token = SimpleCookie(env.get('HTTP_COOKIE','')).get('__Host-stb_session')
             account = sessions.account(token.value) if token else None
@@ -66,7 +81,7 @@ def storefront(sessions, garage, payments, resolver, generator):
                 start('303 See Other',HEADERS+[('Location','/')])
                 return [b'']
             if method == 'GET' and url == '/api/build/garage':
-                builds = [dict(plate=row['plate'], report=row['report']) for row in garage.list(account)
+                builds = [dict(plate=row['plate'], report=display_report(row['report'])) for row in garage.list(account)
                           if row['state']=='VIC' and row['plate'] in ('PILOTGT','PILOTGTS') and not row['vin']]
                 return ok(dict(builds=builds, purchases=payments.history(account)))
             if method != 'POST' or env.get('HTTP_ORIGIN') != ORIGIN:
@@ -99,7 +114,7 @@ def storefront(sessions, garage, payments, resolver, generator):
                 return ok(payments.checkout(account,v,body['offer']))
             if url == '/api/build/report':
                 try:
-                    return ok(fulfill_report(payments, garage, generator, account, v, request, parts))
+                    return ok(display_report(fulfill_report(payments, garage, generator, account, v, request, parts)))
                 except ReportBusy:
                     return reply('429 Too Many Requests',{'error':'Wait ten seconds between reports.'})
             raise PermissionError()

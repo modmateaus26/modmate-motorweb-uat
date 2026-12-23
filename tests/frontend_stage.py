@@ -22,19 +22,29 @@ def exercise(browser,width,tmp):
         if u.hostname == 'checkout.stripe.com':
             sid = u.path[1:]
             demo.data['checkout/sessions/'+sid].update(status='complete',payment_status='paid')
-            return route.fulfill(status=303,headers={'Location':ORIGIN+'/?session_id='+sid})
+            # WebKit cannot fulfil a redirect. Navigate from a synthetic checkout
+            # document so the return request also goes through the local handler.
+            assert sid.isascii() and sid.replace('_','').isalnum()
+            return route.fulfill(content_type='text/html',
+                body=f'<script>location.replace("{ORIGIN}/?session_id={sid}")</script>')
         if not req.url.startswith(ORIGIN+'/'):
             return route.abort()
         code,headers,body = demo.request(u.path,req.post_data_buffer or b'',method=req.method)
         route.fulfill(status=code,headers=headers,body=body)
 
-    context = browser.new_context(offline=True,service_workers='block',viewport=dict(width=width,height=844))
+    context = browser.new_context(offline=browser.browser_type.name == 'chromium',service_workers='block',viewport=dict(width=width,height=844))
     context.route('**/*',handle)
     page = context.new_page()
     page.on('pageerror',lambda error: errors.append(str(error)))
-    page.set_default_timeout(6000)
+    page.set_default_timeout(15000)
     page.goto(ORIGIN)
     loc = page.locator
+    policy = loc('details').filter(has_text='Purchase terms, refunds and privacy')
+    policy.locator('summary').click()
+    for text in ('Australian Consumer Law','Stripe','OpenAI','Auth0','No subscription'):
+        assert text in policy.inner_text()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    policy.locator('summary').click()
     loc('#spokes').select_option('10')
     assert loc('.rim').count()==20
     loc('#visualGarage header button').click()
@@ -49,11 +59,13 @@ def exercise(browser,width,tmp):
             loc('#plate').select_option(plate)
             loc('#vehicle').filter(has_text='86 GTS').wait_for()
         loc('#'+offer).click()
+        page.wait_for_url('**/?session_id=*', wait_until='commit')
         loc('#generate').wait_for()
         assert loc('#plate').input_value()==plate
         loc('#generate').click()
         loc('#message').filter(has_text='Report saved').wait_for()
         assert '107.99' in loc('#reports').inner_text()
+        assert 'dry-filter' in loc('#reports').inner_text()
         if offer=='single':
             assert loc('#offers').is_visible()
         else:
@@ -72,10 +84,10 @@ def exercise(browser,width,tmp):
 
     # New app objects, new session and a clean browser profile, same persistent ledger.
     demo = Demo(tmp+'/pilot.db')
-    other = browser.new_context(offline=True,service_workers='block',viewport=dict(width=width,height=844))
+    other = browser.new_context(offline=browser.browser_type.name == 'chromium',service_workers='block',viewport=dict(width=width,height=844))
     other.route('**/*',handle)
     page = other.new_page()
-    page.set_default_timeout(6000)
+    page.set_default_timeout(15000)
     page.goto(ORIGIN)
     loc = page.locator
     loc('#reports article').nth(2).wait_for()
@@ -91,8 +103,10 @@ if __name__=='__main__':
     with patch.dict(os.environ, AI_BUILD_ENABLED='true'), patch('pilot_payments.time') as clock, sync_playwright() as pw:
         import itertools
         clock.time.side_effect = itertools.count(1800000000, 11)
-        browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
-        for width in (390,1440):
+        name = os.environ.get('PILOT_BROWSER','chromium')
+        engine = {'chromium':pw.chromium,'firefox':pw.firefox,'webkit':pw.webkit}[name]
+        browser = engine.launch(executable_path=shutil.which('chromium') if name=='chromium' else None)
+        for width in (320,390,1440):
             with tempfile.TemporaryDirectory() as tmp:
                 exercise(browser,width,tmp)
         browser.close()

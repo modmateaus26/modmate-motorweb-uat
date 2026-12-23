@@ -33,3 +33,18 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(payload["mode"],"best_value")
             return self.response(["a"])
         generate_build(self.request,self.parts,transport=transport)
+
+    def test_multi_part_budget_and_unverified_candidates_across_goals(self):
+        from ai_build_policy import BUILD_MODES
+        parts = [dict(id=str(i),price_cents=1000+i,fitment_verified=i<24)
+                 for i in range(32)]
+        ids = [str(i) for i in range(12)]
+        limit = sum(p['price_cents'] for p in parts[:12])
+        for mode in BUILD_MODES:
+            with self.subTest(mode=mode):
+                request = dict(self.request,mode=mode,budget_cents=limit)
+                result = generate_build(request,parts,transport=lambda body:self.response(ids))
+                self.assertEqual(result['parts_total_cents'],limit)
+                for invalid in (ids+['12'],ids+['0'],['24']):
+                    with self.assertRaises(ValueError):
+                        generate_build(request,parts,transport=lambda body:self.response(invalid))

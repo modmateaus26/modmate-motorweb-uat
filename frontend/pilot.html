@@ -23,10 +23,15 @@ button{cursor:pointer;font-weight:650}button:hover,button.primary{background:#bc
 <main><section><h2>Choose a registration</h2>
 <label>Victorian pilot<select id="plate"><option value="PILOTGT">PILOTGT · VIC · GT</option><option value="PILOTGTS">PILOTGTS · VIC · GTS</option></select></label>
 <p id="vehicle">Sign in to check eligibility and recover purchases.</p>
-<div class="row"><label>Build goal<select id="mode"><option value="best_value">Best value</option><option value="street">Street</option><option value="track">Track</option><option value="maximum_power">Maximum safe performance</option></select></label>
+<div class="row"><label>Build goal<select id="mode"><option value="best_value">Best value</option><option value="street">Street</option><option value="track">Track</option><option value="maximum_power">Maximum power (simulation)</option></select></label>
 <label>Parts budget (AUD)<input type="number" min="1" step=".01" value="500" id="budget"></label></div>
+<p><strong>Simulation only.</strong> K&amp;N 33-2300 is oiled. Victoria’s VSI 8 dry-filter provision does not cover it. Road compliance is unverified for every goal. Do not fit it for road use without confirmation from the registration authority or an approved engineer.</p>
+<details><summary>Purchase terms, refunds and privacy</summary>
+<p>This sandbox takes no real payment. Each offer is a one-off purchase on your account for one registration and state. No subscription, automatic renewal or expiry applies. Parts, labour and engineering are separate. Sign back into the original account to recover access.</p>
+<p>For a missing report, duplicate charge or refund request, email hello@shopthebuild.com.au with your order reference and a description. Never send card details or passwords. Australian Consumer Law rights apply, including refunds where required.</p>
+<p>Auth0 handles sign-in. We use cookies for login and sessions and store your account identifier, selected pilot vehicle, purchases and reports for recovery. Stripe processes checkout. OpenAI receives vehicle specifications, build goal, parts budget and catalogue options. Providers may process data overseas. Contact the same address for access, correction, deletion or privacy complaints. Use test details only.</p></details>
 <div id="offers"><p>Single Build gives one AI report. Unlimited Builds covers one registration with no expiry or renewal. Other vehicles require a separate purchase. Allow two seconds between checkout attempts and ten seconds between reports.</p>
-<div class="row"><button id="single" disabled>Single · A$1.10 once</button><button id="unlimited" disabled>Unlimited · A$5.00 once</button></div></div>
+<div class="row"><button id="single" autocomplete="off" disabled>Single · A$1.10 once</button><button id="unlimited" autocomplete="off" disabled>Unlimited · A$5.00 once</button></div></div>
 <button class="primary" id="generate" hidden>Generate report · no extra charge</button>
 <output id="message" role="status"></output>
 <details><summary>What if my vehicle is missing?</summary><p>Use the full VIN and build plate to confirm year, variant, engine and drivetrain with your manufacturer. This pilot cannot verify real vehicles. Never post identifiers publicly.</p></details>
