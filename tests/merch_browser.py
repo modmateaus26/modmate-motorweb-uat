@@ -36,6 +36,14 @@ with sync_playwright() as pw:
         assert 'wide-leg jeans' in p.locator('#pants').inner_text()
         assert "SHOPTHEBUILD" in p.locator("#pants").inner_text()
         assert p.locator('#pants img').get_attribute('src')=='merch/pants-graphite.webp?v=3'
+        p.locator('#hoodie-designs img').evaluate('img=>img.decode()')
+        assert p.locator('#hoodie-designs article').count()==3
+        for style in ('Trackies','Cargos','Leggings','Jeans'):
+            button=p.locator('#pants').get_by_role('button',name=style)
+            button.click()
+            assert button.get_attribute('aria-pressed')=='true'
+            assert style.lower() in p.locator('#pants h3').inner_text().lower()
+            p.locator('#pants img').evaluate('img=>img.decode()')
         assert p.locator('.merch-buy:enabled').count()==0
         assert p.locator('#merchCart').is_hidden()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
