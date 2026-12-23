@@ -51,3 +51,7 @@ See [commercial audit](COMMERCIAL_AUDIT.md) for production AI check results, reg
 ## Commercial candidate follow-up
 
 46 Python tests passed including interrupted payment recovery, exact combination selection, invalid review rejection, account access and server pricing. Twelve offline browser journeys and three logout checks passed across Chromium, Firefox and WebKit. Customer site 3e73780 passed 18 pages at four widths. Isolated PostgreSQL 17 restore, restored account assets and login redirect passed with sales closed using updated source over cached dependencies. Authlib emits a deprecation warning for authlib.jose ahead of version 2. The dependency is pinned below 2 pending migration. See COMMERCIAL_AUDIT.md for remaining hosted and inventory checks.
+
+### Sandbox redelivery confirmed on 23 December 2026 UTC
+
+Stripe Workbench showed HTTP 200 for the automatic PILOTGT single checkout at 23:18:54 and manual resends at 23:22:29 and 23:22:34. Render logged the same signed checkout.session.completed fingerprint a0ff902da4ee99e4 at all three times. The initial checkout displayed one report available. All 10 pilot payment tests passed locally. The staging database blocks external read-only queries, so the post-replay credit count remains unverified. Leave network restrictions intact. This exercise did not simulate automatic retry after failure or test production.

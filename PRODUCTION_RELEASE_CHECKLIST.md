@@ -57,3 +57,6 @@ Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook 
 - [x] Rehearse isolated PostgreSQL 17 restore and restored application startup.
 - [ ] Verify reviewed real combinations and costs with the production model before opening sales.
 - [ ] Confirm current managed backup, hosted payment recovery and two-account isolation. Complete other outstanding audit gates before deployment.
+
+- [x] Sandbox pilot automatic delivery and two manual resends returned HTTP 200 for the same signed completion event.
+- [ ] Verify the hosted credit count after replay, automatic retry after failure and separate commercial ledger behaviour.
