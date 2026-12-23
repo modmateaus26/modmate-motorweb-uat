@@ -7,3 +7,11 @@ See [production checklist](PRODUCTION_RELEASE_CHECKLIST.md) for open gates. The 
 - All 40 API tests passed including simulated database trusted-source changes. No new paid AI requests or payments.
 - Public frontend e6ead3c and customer candidate 1f7a341 include preview-only apparel. The sleeve-print hoodies have proposed fabric specifications pending samples. Trackies use only a thigh emblem. Jeans, leggings and cargos each have a single waistband wordmark. No fulfilment or stock is assumed.
 - Sales remain blocked pending provider credentials, production fitment evidence, hosted access isolation, payment recovery, customer reconciliation and the remaining operational and legal checks.
+
+## AI commercial release follow-up
+
+Public frontend ae2e444 now advertises only the approved future offers. The legacy browser purchase action was retired while proof restoration remains. Merchandise requires separate sample approval. No API cutover or subscription changes.
+
+The production account route returned 404. Production configuration lacked Auth0, AI model access, confirmed MotorWeb fields and reviewed inventory. No usable documentation or fitment data was found in the connected searches. Managed database access rules remained empty. The latest listed backup preceded schema migration. No hosted recovery or payment redelivery evidence was obtained.
+
+API tests passed 41/41. The simulated account journey passed at four widths in Chromium, Firefox and WebKit. WebKit used local shared libraries and the Playwright dependency precheck was bypassed after checking the missing graphics library loads. The isolated PostgreSQL restore and application smoke test passed using the updated sources on the cached release image. Live provider costs were not incurred or measured.

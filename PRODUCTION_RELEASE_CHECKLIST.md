@@ -1,6 +1,6 @@
 # ShopTheBuild Australia commercial release
 
-23 December 2026. Launch approved by the owner. **Infrastructure deployed. Commercial launch blocked.** Production serves https://www.shopthebuild.com.au/ from frontend-site e6ead3c and https://api.shopthebuild.com.au/ from production-au d3be942. Both branches deploy automatically. Do not promote the synthetic pilot or replace the DigitalOcean app spec with the repository template. The template lacks active settings.
+23 December 2026. Launch approved by the owner. **Infrastructure deployed. Commercial launch blocked.** Production serves https://www.shopthebuild.com.au/ from frontend-site ae2e444 and https://api.shopthebuild.com.au/ from production-au d3be942. Both branches deploy automatically. Do not promote the synthetic pilot or replace the DigitalOcean app spec with the repository template. The template lacks active settings.
 
 ## Database status on 23 December 2026
 
@@ -12,10 +12,10 @@
 
 ## Verified
 
-- [x] Production base 126d816 received only the database readiness changes f523761 and d3be942. Public health reported MotorWeb active. All 17 non-admin HTML routes on the public frontend matched f61bf5c and returned HTTP 200. Its legacy A$5 single-report wording conflicts with the new commercial offers.
+- [x] Production base 126d816 received only the database readiness changes f523761 and d3be942. Public health reported MotorWeb active. All 17 non-admin HTML routes on the public frontend matched f61bf5c and returned HTTP 200. The old wording was subsequently removed in ae2e444.
 - [x] In live Stripe, created and retrieved two active one-time AUD prices. Lookup keys stb_au_single_once_v1 and stb_au_unlimited_once_v1 correspond to 110 cents and 500 cents. No subscription, payment link, charge, expiry or renewal. Existing Stripe products and purchases were not modified. The existing live endpoint receives checkout.session.completed at /api/stripe/webhook. Access to real production Checkout, account reconciliation and redelivery has not been proved by price reads.
-- [x] Commercial API code 8b590ac on release/verified-builds. Customer frontend 5e5c6d7 on release/customer-site. The API keeps the legacy unlock and webhook paths. The new application uses different tables for paid orders and stored reports, and does not infer ownership of old purchases. The two versions have separate recovery interfaces.
-- [x] 37 Python tests, 12 account browser cases in Chromium, Firefox and WebKit, and 17 customer pages at 320, 390, 768 and 1440 pixels in Chromium passed locally. Browser tests simulate identity, vehicle, AI and Stripe providers. The commercial release initially limits a report to one independently approved part. No multi-part compatibility is inferred.
+- [x] Commercial API code b32e402 on release/verified-builds. Customer frontend ae2e444 on release/customer-site. The API keeps the legacy unlock and webhook paths. The new application uses different tables for paid orders and stored reports, and does not infer ownership of old purchases. The two versions have separate recovery interfaces.
+- [x] 41 Python tests, 12 account browser cases in Chromium, Firefox and WebKit, and 18 customer pages at 320, 390, 768 and 1440 pixels in Chromium passed locally. Browser tests simulate identity, vehicle, AI and Stripe providers. The commercial release initially limits a report to one independently approved part. No multi-part compatibility is inferred.
 - [x] Docker build and non-root imports passed. A Cloud CA bundle was mounted for the dependency download only after the ordinary build failed TLS verification. Authlib warns that its JOSE interface is deprecated. The dependency is pinned below major version 2. Plan migration before upgrading.
 - [x] Isolated PostgreSQL 17 dump and restore passed with synthetic purchases, saved reports, account separation, single-use consumption and repeat unlimited generation. Run bash tests/restore_drill.sh IMAGE with the built API image and postgres:17-alpine available locally. The drill also started the API container against the restored database with sales closed. Account assets, anonymous denial, closure of legacy checkout and the Auth0 redirect with PKCE passed. No provider login was performed. The script has no connection to customer databases.
 
@@ -31,3 +31,10 @@
 ## Rollback
 
 Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook processing. Keep LEGACY_CHECKOUT_CLOSED=true. Stop new sales for any wrong charge, account leakage, lost credit, unsafe fitment, database failure or provider mismatch. Before any new commercial payments, the recorded earlier website and API versions are fallback references, subject to the legacy price conflict. After receiving commercial payments, rolling back to the earlier API alone would remove their handler. Retain the compatible reconciliation service and ledger, preserve all proof secrets, and reconcile each Stripe order before reopening. Do not replay a consumed credit or erase newer payments.
+
+## Current public handover
+
+- [x] Public frontend ae2e444. Checked the deployed homepage, merchandise, legacy proof handler, privacy and terms against the release files. AI checkout links are withheld while /builds returns 404. No new legacy checkout is initiated by this frontend. The old production API is still in place. Do not assume its direct checkout endpoint has been disabled.
+- [x] Stripe live one-time AUD prices matched both identifiers and amounts. The enabled endpoint subscribes to checkout.session.completed. The live account returned no PaymentIntents in the latest check. No payment or webhook resend was initiated.
+- [x] Recovery now checks three pending orders per request and continues on the next request. Seven simulated orders tested. Isolated PostgreSQL restore and startup passed again. The managed backup listed predates schema setup.
+- [ ] Once the dependencies above are verified, restore the account links on the homepage and update the availability text in terms, privacy and site tests together. Keep merchandise closed pending owner sample approval. Reconcile any legacy payment proofs before restarting the original service.
