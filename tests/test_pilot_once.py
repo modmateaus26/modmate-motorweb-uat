@@ -67,6 +67,12 @@ class Purchases(unittest.TestCase):
         self.demo = Demo(folder.name+'/test.db')
         self.v = vehicle_key('VIC','PILOTGTS')
 
+    def test_logout_form_preserves_same_origin(self):
+        status, headers, page = self.demo.request("/", method="GET")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Referrer-Policy"], "same-origin")
+        self.assertIn(b'method="post" action="/logout"', page)
+
     def test_restore_preserves_reports_and_purchase_boundaries(self):
         import sqlite3
         from contextlib import closing

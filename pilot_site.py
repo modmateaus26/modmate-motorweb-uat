@@ -15,7 +15,7 @@ from stripe_build_webhook import verified_event
 ROOT = Path(__file__).parent / 'frontend'
 ASSETS = {'/':'pilot.html','/pilot.js':'pilot.js','/visual-garage.js':'visual-garage.js',
           '/workshops.json':'workshops.json','/brand-lockup.svg':'brand-lockup.svg'}
-HEADERS = [('Cache-Control','no-store'),('Referrer-Policy','no-referrer'),
+HEADERS = [('Cache-Control','no-store'),('Referrer-Policy','same-origin'),
            ('X-Content-Type-Options','nosniff'),('X-Robots-Tag','noindex'),
            ('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")]
 
