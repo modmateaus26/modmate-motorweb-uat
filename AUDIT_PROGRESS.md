@@ -15,3 +15,7 @@ Public frontend ae2e444 now advertises only the approved future offers. The lega
 The production account route returned 404. Production configuration lacked Auth0, AI model access, confirmed MotorWeb fields and reviewed inventory. No usable documentation or fitment data was found in the connected searches. Managed database access rules remained empty. The latest listed backup preceded schema migration. No hosted recovery or payment redelivery evidence was obtained.
 
 API tests passed 41/41. The simulated account journey passed at four widths in Chromium, Firefox and WebKit. WebKit used local shared libraries and the Playwright dependency precheck was bypassed after checking the missing graphics library loads. The isolated PostgreSQL restore and application smoke test passed using the updated sources on the cached release image. Live provider costs were not incurred or measured.
+
+## Database access update
+
+DigitalOcean returned one trusted source matching the production app ID. The API remained running. Its database flag reflects startup only, so a fresh connection check remains pending. This supersedes the empty access list reported above.
