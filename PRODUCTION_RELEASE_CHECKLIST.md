@@ -49,3 +49,11 @@ Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook 
 
 - [x] Production key returned a valid synthetic selection. Normal command restored.
 - [ ] Resolve the remaining [commercial audit gates](COMMERCIAL_AUDIT.md) before publishing purchase links.
+
+## Candidate checks after the commercial audit
+
+- [x] Show order reference, item prices and budget, and clarify account storage and support instructions on release branches.
+- [x] Confirm failed recovery batches retry and rejected combinations retain access in offline tests.
+- [x] Rehearse isolated PostgreSQL 17 restore and restored application startup.
+- [ ] Verify reviewed real combinations and costs with the production model before opening sales.
+- [ ] Confirm current managed backup, hosted payment recovery and two-account isolation. Complete other outstanding audit gates before deployment.

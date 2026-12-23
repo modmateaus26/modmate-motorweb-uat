@@ -8,11 +8,25 @@ function render(history) {
     const offer = item.offer === 'single' ? (item.access === 'used' ? 'Single used' : 'Single available') : 'Unlimited';
     const report = item.report;
     card.textContent = [item.state,item.plate,offer].join(' · ');
-    if (report) {
+    function line(text) {
       const p = document.createElement('p');
-      p.textContent = report.parts.map(x => x.name+' '+x.part_number).join(', ')+
-        ' · A$'+(report.parts_total_cents/100).toFixed(2)+' in parts. '+report.notice;
+      p.textContent = text;
       card.append(p);
+    }
+    if (item.reference) line('Order reference · '+item.reference);
+    if (report) {
+      const money = cents => 'A$'+(cents/100).toFixed(2);
+      const v = report.identity;
+      if (v) line([v.year,v.make,v.model,v.variant,v.body,v.engine,v.drivetrain,v.transmission].filter(Boolean).join(' '));
+      if (report.goal) line('Goal · '+report.goal.replaceAll('_',' '));
+      for (const part of report.parts) {
+        line([part.manufacturer,part.name,part.part_number].filter(Boolean).join(' ')+
+          (Number.isInteger(part.price_cents) ? ' · '+money(part.price_cents) : ''));
+      }
+      line('Parts total · '+money(report.parts_total_cents)+
+        (report.budget_cents ? ' of '+money(report.budget_cents)+' budget' : ''));
+      if (report.installation_notes) line(report.installation_notes);
+      line(report.notice);
     }
     byId('reports').append(card);
   }

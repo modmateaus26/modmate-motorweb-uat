@@ -56,6 +56,8 @@ def check(browser,width):
             fill()
             loc('button[value=generate]').click()
             loc('#status').filter(has_text='Report saved').wait_for()
+            assert 'Order reference' in loc('#reports').inner_text()
+            assert 'Parts total · A$150.00 of A$400.00' in loc('#reports').inner_text()
             assert 'PAD1' in loc('#reports').inner_text()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert len(store.ledger.provider.data)==2 and not errors,errors

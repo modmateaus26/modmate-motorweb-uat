@@ -176,13 +176,13 @@ class Ledger:
 
     def history(self, owner):
         with closing(connect(self.path)) as db:
-            rows = db.execute("""SELECT o.state,o.plate,o.offer,o.phase,r.body FROM commercial_orders o
+            rows = db.execute("""SELECT o.id,o.state,o.plate,o.offer,o.phase,r.body FROM commercial_orders o
                 LEFT JOIN commercial_reports r ON o.id=r.oid WHERE o.owner=? AND o.phase IN ('paid','used')
                 ORDER BY o.created DESC,r.created DESC""",(owner,)).fetchall()
-        return [dict(state=s,plate=p,offer=k,access=a,report=json.loads(b) if b else None)
-                for s,p,k,a,b in rows]
+        return [dict(reference=oid,state=s,plate=p,offer=k,access=a,report=json.loads(b) if b else None)
+                for oid,s,p,k,a,b in rows]
 
-    def generate(self, owner, v, make_report):
+    def generate(self, owner, v, make_report, approved=()):
         scope = (owner,v.state,v.plate,hashlib.sha256(v.vin.encode()).hexdigest())
         with closing(connect(self.path)) as db:
             row = db.execute("""SELECT id,offer FROM commercial_orders WHERE owner=? AND state=?
@@ -191,8 +191,9 @@ class Ledger:
             raise PermissionError()
         oid,offer = row
         report = make_report()
-        if len(report.get('parts',[])) != 1:
-            raise ValueError('Only independently verified single-part reports are supported')
+        ids = tuple(sorted(p['id'] for p in report['parts']))
+        if not ids or (len(ids) > 1 and ids not in approved):
+            raise ValueError('Unreviewed combination')
         with closing(connect(self.path)) as db, db:
             if offer=='single' and not db.execute("""UPDATE commercial_orders SET phase='used'
                     WHERE id=? AND owner=? AND phase='paid'""",(oid,owner)).rowcount:
@@ -200,3 +201,36 @@ class Ledger:
             db.execute('INSERT INTO commercial_reports VALUES (?,?,?,?)',
                        (uuid.uuid4().hex,oid,json.dumps(report),int(time.time())))
         return report
+
+
+def reviewed_sets(reviews, parts, identity, state, mode, budget):
+    """Require a current review of the exact combination in this jurisdiction."""
+    available = {p['id']: p for p in parts}
+    approved = {}
+    for review in reviews:
+        if not isinstance(review, dict):
+            continue
+        ids = review.get('ids')
+        if (review.get('identity') != identity or review.get('state') != state
+                or review.get('mode') != mode or review.get('approved') is not True
+                or type(review.get('review_until')) is not int or review['review_until'] <= time.time()
+                or not isinstance(ids, list) or not 2 <= len(ids) <= 8
+                or not all(isinstance(i, str) and i in available for i in ids)
+                or len(set(ids)) != len(ids)
+                or not all(isinstance(review.get(k), str) and review[k].strip()
+                           for k in ('compatibility_evidence', 'road_evidence', 'reliability_evidence',
+                                     'installation_notes'))):
+            continue
+        chosen = [available[i] for i in ids]
+        # A reused catalogue ID must never inherit a prior product's approval.
+        if review.get('products') != {p['id']: [p['manufacturer'], p['part_number']] for p in chosen}:
+            continue
+        groups = [p['alternative_group'] for p in chosen if p.get('alternative_group')]
+        if (len(groups) != len(set(groups)) or sum(p['price_cents'] for p in chosen) > budget
+                or len({(p['manufacturer'], p['part_number']) for p in chosen}) != len(ids)):
+            continue
+        key = tuple(sorted(ids))
+        if key in approved:
+            raise ValueError('Duplicate combination review')
+        approved[key] = review['installation_notes']
+    return approved

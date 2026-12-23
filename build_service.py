@@ -8,6 +8,8 @@ import time
 
 from account_sessions import Sessions
 from ai_build_engine import generate_build
+from ai_build_advisor import advisor_input, validate_selection
+from commercial import reviewed_sets
 from ai_build_policy import vehicle_key, build_request
 from build_database import connect
 from commercial import Ledger, Stripe, eligible, ORIGIN, PURPOSE
@@ -52,14 +54,17 @@ class Store:
                 WHERE owner=? AND phase='pending' AND sid IS NOT NULL
                 AND id>COALESCE((SELECT last_id FROM recovery_cursor WHERE owner=?),'')
                 ORDER BY id LIMIT 4""", (owner,owner)).fetchall()
+        # Advance only after Stripe has answered for the entire batch.
+        # Release the DB connection while waiting on the network.
+        for oid, in pending[:3]:
+            self.ledger.reconcile(oid,owner)
+        with closing(connect(self.ledger.path)) as db, db:
             if len(pending)>3:
                 db.execute("""INSERT INTO recovery_cursor(owner,last_id) VALUES (?,?)
                     ON CONFLICT(owner) DO UPDATE SET last_id=excluded.last_id""",
                     (owner,pending[2][0]))
             else:
                 db.execute("DELETE FROM recovery_cursor WHERE owner=?", (owner,))
-        for oid, in pending[:3]:
-            self.ledger.reconcile(oid,owner)
         return len(pending)>3
 
     def action(self, owner, data):
@@ -84,14 +89,25 @@ class Store:
         request = build_request(mode,v,identity,budget)
         if action=='checkout':
             return self.ledger.checkout(owner,v,data['offer'])
-        # Only one independently approved part per initial report.
+        reviews = self.inventory.get('combinations', [])
+        approved = reviewed_sets(reviews, parts, identity, v.state, mode, budget)
+        request['approved_sets'] = list(approved)
+        payload = advisor_input(request, parts)
         def produce():
-            result = self.generate(request,parts)
-            if len(result['parts'])!=1 or result['parts'][0]['id'] not in {p['id'] for p in parts}:
+            selection = self.generate(request, parts)
+            ids = [p['id'] for p in selection['parts']]
+            result = validate_selection(payload, ids)
+            current = reviewed_sets(reviews, parts, identity, v.state, mode, budget)
+            if not ids or any(p['review_until'] <= time.time() for p in parts if p['id'] in ids):
                 raise ValueError()
-            result.update(identity=identity,goal=mode)
+            if len(ids) > 1:
+                key = tuple(sorted(ids))
+                if key not in current:
+                    raise ValueError()
+                result['installation_notes'] = current[key]
+            result.update(identity=identity,goal=mode,budget_cents=budget)
             return result
-        return self.ledger.generate(owner,v,produce)
+        return self.ledger.generate(owner,v,produce,approved)
 
     def __call__(self, env, start):
         def reply(status, body, mime='application/json'):

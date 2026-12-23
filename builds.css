@@ -15,3 +15,4 @@ button{cursor:pointer;font-weight:650;margin:.2rem .15rem .2rem 0}
 button:hover,.primary{color:#111;background:#b4f670}
 button:disabled{opacity:.6}
 footer{margin-top:3rem;border-top:1px solid #41494e;color:#c0caca;font-size:.92rem}
+#reports article{overflow-wrap:anywhere}

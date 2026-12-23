@@ -60,6 +60,60 @@ class Payments(unittest.TestCase):
         session.update(status='complete',payment_status='paid')
         return dict(type='checkout.session.completed',livemode=True,data=dict(object=session))
 
+    def prepare_set(self):
+        self.s.inventory['parts'].append(dict(PART,id='part2',part_number='C2',price_cents=5000,
+                                              name='Example cooling',category='cooling'))
+        review = dict(products={'part1':['Example','PAD1'],'part2':['Example','C2']},
+                      ids=['part1','part2'], identity=PART['identity'], state='VIC', mode='street',
+                      approved=True, review_until=2100000000, compatibility_evidence='test review',
+                      road_evidence='test review', reliability_evidence='test review',
+                      installation_notes='Test installation only')
+        self.s.inventory['combinations']=[review]
+        self.s.webhook(self.buy())
+        return review
+
+    def test_reviewed_set_adapter_and_history(self):
+        from ai_build_engine import generate_build
+        self.prepare_set()
+        def transport(body):
+            prompt = body['messages'][1]['content']
+            self.assertNotIn('FIX123',prompt)
+            self.assertNotIn(ROW['vin'],prompt)
+            self.assertNotIn('test review',prompt)
+            self.assertEqual(json.loads(prompt)['approved_sets'],[['part1','part2']])
+            return {'choices':[{'message':{'content':'{"selected_ids":["part2","part1"]}'}}]}
+        self.s.generate=lambda request,parts:generate_build(request,parts,transport=transport)
+        before = self.s.ledger.history('owner')[0]['reference']
+        self.s.action('owner',dict(BODY,action='generate'))
+        entry = self.s.ledger.history('owner')[0]
+        self.assertEqual(entry['reference'],before)
+        self.assertEqual(entry['report']['parts_total_cents'],20000)
+        self.assertEqual(entry['report']['installation_notes'],'Test installation only')
+        self.assertEqual(entry['access'],'used')
+        self.assertEqual(self.s.ledger.history('other'),[])
+
+    def test_rejected_combinations_keep_credit(self):
+        review=self.prepare_set()
+        for change in [dict(state='NSW'),dict(mode='track'),dict(approved=False),dict(review_until=1),
+                       dict(identity={}),dict(products={}),dict(ids=['part1','part2','part3']),dict(road_evidence=''),
+                       dict(compatibility_evidence=''),dict(reliability_evidence=''),dict(installation_notes='')]:
+            with self.subTest(change=change), patch.dict(review,change), self.assertRaises(ValueError):
+                self.s.action('owner',dict(BODY,action='generate'))
+        for part in self.s.inventory['parts']:
+            part['alternative_group']='same'
+        with self.assertRaises(ValueError):
+            self.s.action('owner',dict(BODY,action='generate'))
+        self.assertEqual(self.s.ledger.history('owner')[0]['access'],'paid')
+
+    def test_reprice_and_reject_over_budget(self):
+        self.prepare_set()
+        self.s.generate=lambda request,parts:dict(parts=[dict(p,price_cents=1) for p in parts],
+                                                  parts_total_cents=2)
+        with self.assertRaises(ValueError):
+            self.s.action('owner',dict(BODY,action='generate',budget=19999))
+        self.s.action('owner',dict(BODY,action='generate'))
+        self.assertEqual(self.s.ledger.history('owner')[0]['report']['parts_total_cents'],20000)
+
     def test_checkout_prices_and_idempotency(self):
         for name,amount in [('single',110),('unlimited',500)]:
             client = Stripe()
@@ -89,6 +143,17 @@ class Payments(unittest.TestCase):
             self.s.action('owner',generate)
         self.assertEqual(len(self.s.ledger.history('owner')),1)
         self.assertEqual(self.s.ledger.history('owner')[0]['access'],'used')
+
+    def test_recovery_retries_interrupted_batch(self):
+        for i in range(5):
+            self.s.action('owner',dict(BODY,plate='CAR'+str(i)))
+        with patch.object(self.p,'retrieve',side_effect=TimeoutError()) as failed:
+            with self.assertRaises(TimeoutError):
+                self.s.action('owner',dict(action='recover'))
+        with patch.object(self.p,'retrieve',wraps=self.p.retrieve) as retry:
+            self.assertTrue(self.s.action('owner',dict(action='recover'))['more_pending'])
+            self.assertEqual(failed.call_args,retry.call_args_list[0])
+            self.assertEqual(retry.call_count,3)
 
     def test_recovery_reaches_older_orders_without_rechecking_first_batch(self):
         for i in range(7):

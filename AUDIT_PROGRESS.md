@@ -47,3 +47,7 @@ Owner confirmed production sign-out, re-login and Recover purchases without erro
 ## Commercial audit follow-up
 
 See [commercial audit](COMMERCIAL_AUDIT.md) for production AI check results, regression evidence and remaining launch gates. Verified normal startup after temporary command removal. Sales and merchandise remain closed.
+
+## Commercial candidate follow-up
+
+46 Python tests passed including interrupted payment recovery, exact combination selection, invalid review rejection, account access and server pricing. Twelve offline browser journeys and three logout checks passed across Chromium, Firefox and WebKit. Customer site 3e73780 passed 18 pages at four widths. Isolated PostgreSQL 17 restore, restored account assets and login redirect passed with sales closed using updated source over cached dependencies. Authlib emits a deprecation warning for authlib.jose ahead of version 2. The dependency is pinned below 2 pending migration. See COMMERCIAL_AUDIT.md for remaining hosted and inventory checks.

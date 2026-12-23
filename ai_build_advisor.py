@@ -22,7 +22,7 @@ def advisor_input(request, verified_parts):
         if not p.get("id"):
             continue
         parts.append({k:p[k] for k in ("id","name","price_cents","category","estimated_kw","manufacturer","part_number","price_source","purchase_url","alternative_group","fitment_source","verified_at") if k in p})
-    return {"mode":request["mode"], "identity":request["identity"],
+    return {"approved_sets":request.get("approved_sets", []), "mode":request["mode"], "identity":request["identity"],
             "budget_cents":request["budget_cents"], "parts":parts,
             "instructions":("Select only listed part IDs, each at most once. "
                             "Add price_cents for all selected items. The sum must be at most budget_cents. "

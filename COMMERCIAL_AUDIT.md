@@ -31,3 +31,18 @@
 1. Send the separate MotorWeb documentation request to your contracted account contact. Share the field guide and synthetic examples privately, omitting credentials and real customer records.
 2. Open [staging](https://shopthebuild-build-staging.onrender.com/) in a private window, use a dedicated new test account and select PILOTGT. Choose Single. Proceed only if Stripe clearly identifies test mode or sandbox. Use test card 4242 4242 4242 4242, a future expiry and any three-digit test CVC. Never use a real card. Stop if no sandbox checkout appears.
 3. Record the completion time. In Stripe select the ShopTheBuild sandbox, then Workbench, Webhooks and the staging destination ending in /stripe-test/webhook. Locate the new checkout.session.completed delivery and note its HTTP response. Use Resend twice if offered. Share only the event ID and result, never credentials. A fresh successful event is evidence for the pilot only.
+
+## Release candidate follow-up
+
+These changes are on release branches only. The production findings above remain applicable until promotion.
+
+- Customer site 3e73780 explains current Auth0 use and separates local free planner data from account reports. Customers without an order number can provide the payment date and amount.
+- My Builds shows the order reference, vehicle details, goal, individual prices, total and budget. Historical reports with fewer fields remain readable. Order references are for support only. Account ownership remains required.
+- Recovery advances the batch cursor after all provider calls succeed. A timeout leaves the interrupted batch available for retry.
+- The candidate accepts a single approved part or one exact, independently reviewed combination. The server recalculates costs and ignores generated prices, descriptions and instructions. Only synthetic combinations were tested with a simulated model and payment provider. No actual products have been approved.
+
+### Private inventory review
+
+Keep combination records in the server inventory under combinations. Each record requires approved set to true, a future review_until in Unix seconds, an exact identity matching the factory-confirmed vehicle including transmission and drivetrain, state, mode, 2–8 unique catalogue IDs in ids and a products mapping from each ID to [manufacturer, part_number]. The eight-part limit is a candidate safeguard pending real catalogue review. Provide compatibility_evidence, reliability_evidence, road_evidence and customer-safe installation_notes. Use document references in evidence fields. Do not put customer identifiers in catalogue content. Reviewers must check the actual evidence, installation dependencies, availability, state requirements and applicable approvals. Software checks field presence and consistency only. Each part must also pass standalone approval. A changed manufacturer or part number requires a fresh combination review. Never treat test fixtures as inventory.
+
+Before promotion, test an actual reviewed set and an unsupported vehicle in staging, verify the rendered report, repeat hosted payment and access checks, confirm the managed backup and review existing launch gates. No live generation, billing or production settings were changed in this follow-up.
