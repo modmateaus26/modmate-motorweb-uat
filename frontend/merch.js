@@ -167,7 +167,8 @@
     if (product.preview) {
       const styles = [
         ['Jeans', product.name, product.images.graphite.front, product.summary],
-        ['Trackies', 'Ash marle trackies', 'merch/pants-trackies.webp', 'Relaxed fleece with elastic cuffs, a plain waistband and a single thigh logo.'],
+        ['Cuffed trackies', 'Ash marle cuffed trackies', 'merch/pants-trackies.webp', 'Relaxed fleece with elastic cuffs, a plain waistband and a single thigh logo.'],
+        ['Straight-leg trackies', 'Ash marle straight-leg trackies', 'merch/pants-straight.webp', 'Relaxed fleece with open hems, fine side piping, a plain waistband and a single thigh logo.'],
         ['Cargos', 'Olive utility cargos', 'merch/pants-cargos.webp', 'Wide legs, bellows pockets and one SHOPTHEBUILD wordmark across the waistband.'],
         ['Leggings', 'High-rise black leggings', 'merch/pants-leggings.webp', 'Contoured seams and one SHOPTHEBUILD wordmark across the high waistband.']
       ];
@@ -188,7 +189,8 @@
         });
         choices.append(button);
       }
-      choices.firstElementChild.click();
+      const straight = new URLSearchParams(location.search).get('style') === 'straight';
+      (straight ? choices.children[2] : choices.firstElementChild).click();
       body.prepend(choices);
       article.append(photo, body);
       return article;

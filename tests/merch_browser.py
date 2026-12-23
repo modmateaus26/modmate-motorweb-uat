@@ -38,7 +38,9 @@ with sync_playwright() as pw:
         assert p.locator('#pants img').get_attribute('src')=='merch/pants-graphite.webp?v=3'
         p.locator('#hoodie-designs img').evaluate('img=>img.decode()')
         assert p.locator('#hoodie-designs article').count()==3
-        for style in ('Trackies','Cargos','Leggings','Jeans'):
+        p.locator('#tee-designs img').evaluate('img=>img.decode()')
+        assert p.locator('#tee-designs article').count()==3
+        for style in ('Cuffed trackies','Straight-leg trackies','Cargos','Leggings','Jeans'):
             button=p.locator('#pants').get_by_role('button',name=style)
             button.click()
             assert button.get_attribute('aria-pressed')=='true'
