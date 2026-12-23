@@ -20,6 +20,8 @@ class Store:
         self.sessions = Sessions(path)
         self.inventory, self.lookup, self.generate = inventory, lookup, generate
         with closing(connect(path)) as db, db:
+            db.execute("""CREATE TABLE IF NOT EXISTS recovery_cursor
+                       (owner TEXT PRIMARY KEY, last_id TEXT NOT NULL)""")
             db.execute("""CREATE TABLE IF NOT EXISTS commercial_limits
                        (owner TEXT PRIMARY KEY, available BIGINT NOT NULL)""")
 
@@ -44,18 +46,27 @@ class Store:
                 WHERE commercial_limits.available<=?""",(owner,now+10,now)).rowcount == 1
 
     def recover(self, owner):
-        with closing(connect(self.ledger.path)) as db:
-            pending = db.execute("""SELECT id FROM commercial_orders WHERE owner=?
-                AND phase='pending' AND sid IS NOT NULL ORDER BY created DESC LIMIT 3""",
-                (owner,)).fetchall()
-        for oid, in pending:
+        # Bound Stripe calls and resume the next batch even across worker restarts.
+        with closing(connect(self.ledger.path)) as db, db:
+            pending = db.execute("""SELECT id FROM commercial_orders
+                WHERE owner=? AND phase='pending' AND sid IS NOT NULL
+                AND id>COALESCE((SELECT last_id FROM recovery_cursor WHERE owner=?),'')
+                ORDER BY id LIMIT 4""", (owner,owner)).fetchall()
+            if len(pending)>3:
+                db.execute("""INSERT INTO recovery_cursor(owner,last_id) VALUES (?,?)
+                    ON CONFLICT(owner) DO UPDATE SET last_id=excluded.last_id""",
+                    (owner,pending[2][0]))
+            else:
+                db.execute("DELETE FROM recovery_cursor WHERE owner=?", (owner,))
+        for oid, in pending[:3]:
             self.ledger.reconcile(oid,owner)
+        return len(pending)>3
 
     def action(self, owner, data):
         action = data['action']
         if action=='recover':
-            self.recover(owner)
-            return {'history':self.ledger.history(owner)}
+            more = self.recover(owner)
+            return {'history':self.ledger.history(owner), 'more_pending':more}
         if action not in ('checkout','generate'):
             raise ValueError()
         if action=='checkout' and os.environ.get('BUILD_SALES_OPEN')!='true':

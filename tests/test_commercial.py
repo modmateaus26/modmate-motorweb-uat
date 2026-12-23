@@ -90,6 +90,20 @@ class Payments(unittest.TestCase):
         self.assertEqual(len(self.s.ledger.history('owner')),1)
         self.assertEqual(self.s.ledger.history('owner')[0]['access'],'used')
 
+    def test_recovery_reaches_older_orders_without_rechecking_first_batch(self):
+        for i in range(7):
+            self.s.action('owner',dict(BODY,plate='CAR'+str(i)))
+        last = self.p.data[sorted(self.p.data)[-1]]
+        last.update(status='complete',payment_status='paid')
+        self.p.retrieve = Mock(wraps=self.p.retrieve)
+        for more in [True, True, False]:
+            result = self.s.action('owner',dict(action='recover'))
+            self.assertEqual(result['more_pending'],more)
+            self.assertEqual(self.s.action('other',dict(action='recover'))['history'],[])
+        self.assertEqual(self.p.retrieve.call_count,7)
+        self.assertEqual(len(result['history']),1)
+        self.assertEqual(result['history'][0]['access'],'paid')
+
     def test_missed_return_restores_unlimited(self):
         self.buy('unlimited')
         self.assertEqual(self.s.action('owner',dict(action='recover'))['history'][0]['access'],'paid')

@@ -45,7 +45,8 @@ async function run(data) {
     byId('login').hidden = true;
     byId('account').hidden = byId('logout').hidden = false;
     render(result.history || (await call()).history);
-    message(result.phase === 'expired' ? 'Checkout expired. Select an offer to try again.' :
+    message(result.more_pending ? 'More checkouts to check. Wait ten seconds, then select Recover purchases again.' :
+      result.phase === 'expired' ? 'Checkout expired. Select an offer to try again.' :
       result.phase === 'pending' ? 'Payment pending. Resume the original offer or recover purchases.' :
       result.phase === 'paid' ? 'Already paid. Generate with existing access.' :
       data?.action === 'generate' ? 'Report saved.' : 'Signed in. Your saved builds appear below.');
