@@ -962,3 +962,26 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
   body.command-deck-page .brand{font-size:.78rem}
   .big{font-size:46px}
 }
+
+/* Reference photography is independent of the selected vehicle. */
+.vf-photo,.component-photos figure{position:relative;margin:0;overflow:hidden;border-radius:14px;background:#191b1d}
+.vf-photo{margin-bottom:20px}
+.vf-photo img,.component-photos img{display:block;width:100%;object-fit:cover}
+.vf-photo img{height:clamp(230px,22vw,340px);object-position:50% 55%}
+.vf-photo figcaption,.component-photos figcaption{position:absolute;inset:auto 0 0;color:white;background:linear-gradient(transparent,#08090af5);padding:42px 14px 12px;font-size:.88rem;font-weight:700}
+.vf-photo figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vf-photo a,.component-photos a{color:#c6ff00}
+.vf-photo a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+.component-photos{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;align-content:center;min-width:0}
+.component-photos img{height:clamp(190px,19vw,275px)}
+.component-photos p,.component-photos details{grid-column:1/-1;color:#cbd0d2;font-size:.88rem;line-height:1.5;margin:0}
+.component-photos summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(max-width:700px){
+ .vf-photo img{height:auto}
+ .vf-photo figcaption{padding:24px 10px 0;font-size:.78rem}
+ .component-photos figcaption{padding:30px 8px 10px;font-size:.78rem}
+ .component-photos img{height:46vw}
+ .command-deck .intro .lede{font-size:1rem;margin-bottom:14px}
+ .command-deck .vehicle-card :is(input,select,button),.topbar .menu-toggle{min-height:44px;font-size:16px}
+ .command-deck .vehicle-card :is(select,input){min-width:0;max-width:100%}
+}

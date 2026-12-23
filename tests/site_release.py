@@ -32,6 +32,18 @@ with sync_playwright() as pw:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,path)
             if str(path)=='index.html':
                 assert page.locator('a[href="https://api.shopthebuild.com.au/builds"]').count()==0
+                assert page.locator('footer a[href="https://www.facebook.com/profile.php?id=61597309124080"]').count()==1
+                assert page.locator('meta[property="og:image"]').get_attribute('content')==base+'photos/vf-ss.jpg'
+                photos=page.locator('.vf-photo img, .component-photos img')
+                assert photos.count()==3
+                for image in photos.all():
+                    image.scroll_into_view_if_needed()
+                    image.evaluate("img=>img.decode()")
+                    assert image.get_attribute('alt') and image.bounding_box()['width']>90
+                if width<=390:
+                    page.locator('#menuToggle').click()
+                    assert page.locator('#site-nav .nav-links a[href="catalog.html"]').is_visible()
+                    page.locator('#menuToggle').click()
                 text=page.locator('body').text_content()
                 assert 'AI builds are coming soon' in text and 'A$1.10' in text and 'A$5 once for unlimited' in text
                 page.evaluate("async()=>{shopRememberReport('saved');await applyPaywall()}")

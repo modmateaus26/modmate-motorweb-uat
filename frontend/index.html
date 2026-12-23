@@ -12,7 +12,10 @@
   <meta property="og:title" content="ShopTheBuild — Performance &amp; Build Planner">
   <meta property="og:description" content="Plan a Holden, Japanese or Ford build, estimate the cost, and open checked Commodore parts plus example categories for other popular Australian cars.">
   <meta property="og:url" content="https://www.shopthebuild.com.au/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
+  <meta property="og:image:alt" content="Red Holden Commodore VF SS V Redline sedan">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
   <meta name="twitter:title" content="ShopTheBuild — Performance &amp; Build Planner">
   <meta name="twitter:description" content="Plan a Holden, Japanese or Ford build, estimate the cost, and open checked Commodore parts plus example categories for other popular Australian cars.">
   <title>ShopTheBuild — Performance &amp; Build Planner</title>
@@ -24,7 +27,7 @@
   <link rel="stylesheet" href="workshops.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="site-v2.css">
-  <link rel="stylesheet" href="command-deck.css">
+  <link rel="stylesheet" href="command-deck.css?v=photos1">
   <link rel="stylesheet" href="catalog-page.css">
   <link rel="stylesheet" href="merch.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -127,7 +130,11 @@
         <div class="intro">
           <p class="eyebrow">AUSTRALIAN CAR MOD PLANNER</p>
           <h1>Your car.<span>Your build.</span></h1>
-          <p class="lede">Find the right upgrades, see realistic power gains and price the complete build before buying a part. The model list includes Holden, Japanese makes and Ford.</p>
+          <p class="lede">Choose your car, compare upgrades and plan your parts budget in Australian dollars.</p>
+          <figure class="vf-photo">
+            <img src="photos/vf-ss.webp" srcset="photos/vf-ss.webp 720w, photos/vf-ss.jpg 1200w" sizes="(max-width: 1100px) 95vw, 46vw" width="720" height="481" alt="Red Holden Commodore VF SS V Redline sedan" fetchpriority="high">
+            <figcaption>Holden VF SS V Redline <a href="guides/holden-vf-ss.html">Build guide</a></figcaption>
+          </figure>
         </div>
         <form class="vehicle-card" id="vehicleForm">
           <div class="lookup-top">
@@ -319,7 +326,12 @@
           <a href="guides/holden-vf-ss.html"><span>HOLDEN VF SS · 2013–2017</span><strong>A sensible V8 upgrade order</strong><small>Tyres, brakes, intake, exhaust and calibration in a practical sequence.</small><b>Read guide ↗</b></a>
           <a href="guides/honda-civic-type-r-fk8.html"><span>HONDA CIVIC TYPE R FK8 · 2017–2021</span><strong>Plan a reliable turbo hatch build</strong><small>Understand tyre, cooling and fuel choices before chasing a dyno figure.</small><b>Read guide ↗</b></a>
         </div>
-        <figure class="guide-photo"><img src="workshop-build.webp" alt="Technician inspecting a performance hatchback in a workshop" width="1600" height="900" loading="lazy"><figcaption>Check the car's condition before asking it for more power.</figcaption></figure>
+        <div class="component-photos">
+          <figure><img loading="lazy" src="photos/twin-scroll.webp" alt="Sectioned Mitsubishi turbocharger showing its internal passages" width="720" height="480"><figcaption>Twin-scroll turbo</figcaption></figure>
+          <figure><img loading="lazy" src="photos/suspension.webp" alt="Exposed wheel suspension with a coil spring" width="550" height="700"><figcaption>Suspension</figcaption></figure>
+          <p>Component examples only. Check your exact vehicle and part number before buying.</p>
+          <details><summary>Photo credits</summary><p>Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/File:2015_Holden_Commodore_(VF_MY15)_SS_V_Redline_sedan_(2015-07-14)_01.jpg">Holden by OSX</a> (public domain), <a href="https://commons.wikimedia.org/wiki/File:Mitsubishi_twin-scroll_turbo.JPG">turbo by DmitryKo</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:Suspension.jpg">suspension</a> (public domain).</p></details>
+        </div>
       </article>
       </div>
 
@@ -509,7 +521,7 @@
       <p class="form-status" id="newsletterStatus" role="status"></p>
     </form>
   </section>
-  <footer><div class="brand"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></div><p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a></p><p>Planning aid. Not mechanical, engineering or legal advice.</p><p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="#contact">Contact</a></p></footer>
+  <footer><div class="brand"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></div><p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a></p><p>Planning aid. Not mechanical, engineering or legal advice.</p><p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="#contact">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p></footer>
   <script src="vehicle-catalogue.js"></script>
   <script src="vehicle-generations.js"></script>
   <script src="fitment.js?v=3"></script>
