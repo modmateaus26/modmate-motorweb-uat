@@ -27,3 +27,7 @@ DigitalOcean deployment created 23 December 2026 at 17:46 UTC became ACTIVE on d
 ## Closed account release 9877d36
 
 Production OpenAI settings are encrypted at runtime. No generation call made. The first account rollout rolled back on invalid domain. Corrected the domain using the published Australian tenant issuer, preserving other secrets. The next deployment became active, database startup passed, /builds served closed sales and /api/builds returned 401 signed out. Auth0 rejected a placeholder client ID on the hosted redirect. Re-enter the production client ID and corresponding secret through DigitalOcean and rerun tests/hosted_accounts.py. Confirm the OpenAI key and model were entered as actual values. No paid purchases enabled.
+
+## Auth0 redirect verified
+
+DigitalOcean deployment created 23 December 2026 at 18:19 UTC reached ACTIVE. tests/hosted_accounts.py passed on production including the database startup check, signed-out denial, closed checkout, callback target, PKCE and hosted login form. This resolves the prior client ID error. No credentials were submitted and token exchange remains untested.

@@ -39,4 +39,5 @@ Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook 
 - [x] Recovery now checks three pending orders per request and continues on the next request. Seven simulated orders tested. Isolated PostgreSQL restore and startup passed again. The managed backup listed predates schema setup.
 - [ ] Once the dependencies above are verified, restore the account links on the homepage and update the availability text in terms, privacy and site tests together. Keep merchandise closed pending owner sample approval. Reconcile any legacy payment proofs before restarting the original service.
 
-- [ ] Recheck hosted Auth0 after replacing the instructional placeholder in AUTH0_CLIENT_ID and confirming AUTH0_CLIENT_SECRET. Verify actual OpenAI settings separately.
+- [x] Auth0 accepted the updated client ID and displayed the hosted form. Signed-out account reads returned 401 and sales remained closed.
+- [ ] Verify the client secret through completed sign-in, then logout, re-login, second browser and independent customer isolation. Confirm OpenAI access separately.
