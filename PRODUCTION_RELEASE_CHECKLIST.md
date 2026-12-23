@@ -41,6 +41,6 @@ Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook 
 
 - [x] Auth0 accepted the updated client ID and displayed the hosted form. Signed-out account reads returned 401 and sales remained closed.
 - [x] Owner screenshot shows a completed hosted sign-in to My builds with purchases closed.
-- [ ] Verify logout, re-login, second browser and independent customer isolation. Confirm OpenAI access separately.
+- [ ] Verify second-browser access and independent customer isolation with a paid test record. Confirm OpenAI access separately.
 
-- [x] Production logout form fix ec286a2. Empty-session form submission returned 303 to /builds. Authenticated production recheck pending.
+- [x] Production logout form fix ec286a2. Empty-session form submission returned 303 to /builds. Owner confirmed sign-out, re-login and Recover purchases without errors on an empty production account. Paid recovery remains unverified.

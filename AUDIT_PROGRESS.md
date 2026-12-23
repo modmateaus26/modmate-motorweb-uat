@@ -39,3 +39,7 @@ Owner screenshot confirms the signed-in My builds page with purchases closed. An
 ## Production logout correction ec286a2
 
 Reproduced the rejected form POST in Chromium. Same-origin referrer policy restored the expected Origin while retaining server checks. Local session revocation and reload passed in Chromium, Firefox and WebKit. All 42 unit tests and 12 browser regression cases passed. Production smoke test in a fresh signed-out browser returned 303 to the signed-out account page. Owner logout and re-login still need confirmation.
+
+## Owner logout retest
+
+Owner confirmed production sign-out, re-login and Recover purchases without error after ec286a2. No purchased report was present. Paid recovery and two-account isolation still require separate evidence.
