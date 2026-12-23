@@ -40,4 +40,5 @@ Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook 
 - [ ] Once the dependencies above are verified, restore the account links on the homepage and update the availability text in terms, privacy and site tests together. Keep merchandise closed pending owner sample approval. Reconcile any legacy payment proofs before restarting the original service.
 
 - [x] Auth0 accepted the updated client ID and displayed the hosted form. Signed-out account reads returned 401 and sales remained closed.
-- [ ] Verify the client secret through completed sign-in, then logout, re-login, second browser and independent customer isolation. Confirm OpenAI access separately.
+- [x] Owner screenshot shows a completed hosted sign-in to My builds with purchases closed.
+- [ ] Verify logout, re-login, second browser and independent customer isolation. Confirm OpenAI access separately.

@@ -31,3 +31,7 @@ Production OpenAI settings are encrypted at runtime. No generation call made. Th
 ## Auth0 redirect verified
 
 DigitalOcean deployment created 23 December 2026 at 18:19 UTC reached ACTIVE. tests/hosted_accounts.py passed on production including the database startup check, signed-out denial, closed checkout, callback target, PKCE and hosted login form. This resolves the prior client ID error. No credentials were submitted and token exchange remains untested.
+
+## First production sign-in
+
+Owner screenshot confirms the signed-in My builds page with purchases closed. An independent signed-out request returned HTTP 401. No paid report or account isolation was tested by this sign-in.
