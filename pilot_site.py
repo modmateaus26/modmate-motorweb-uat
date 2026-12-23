@@ -115,6 +115,8 @@ def storefront(sessions, garage, payments, resolver, generator):
             if url == '/api/build/report':
                 try:
                     return ok(display_report(fulfill_report(payments, garage, generator, account, v, request, parts)))
+                except NoSelection:
+                    return reply('422 Unprocessable Entity',{'error':'No suitable recommendation for this goal. Your access is unchanged. Try a different simulation goal without paying again.'})
                 except ReportBusy:
                     return reply('429 Too Many Requests',{'error':'Wait ten seconds between reports.'})
             raise PermissionError()
@@ -125,6 +127,10 @@ def storefront(sessions, garage, payments, resolver, generator):
         except Exception:
             return reply('503 Service Unavailable',{'error':'Service unavailable. Check My Garage before retrying.'})
     return app
+
+
+class NoSelection(ValueError):
+    pass
 
 
 class ReportBusy(Exception):
@@ -139,6 +145,8 @@ def fulfill_report(payments, garage, generator, account, v, request, parts):
     if not payments.throttle('report:'+account, 10):
         raise ReportBusy()
     report = generator(request,parts)
+    if report['parts'] == []:
+        raise NoSelection()
     if len(report['parts']) != 1 or report['parts'][0]['id'] != parts[0]['id']:
         raise ValueError()
     report['goal'] = request['mode']

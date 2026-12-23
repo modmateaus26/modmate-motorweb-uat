@@ -73,6 +73,19 @@ class Purchases(unittest.TestCase):
         self.assertEqual(headers["Referrer-Policy"], "same-origin")
         self.assertIn(b'method="post" action="/logout"', page)
 
+    def test_empty_selection_preserves_paid_access(self):
+        d = self.demo
+        sid = d.store.checkout('pilot',self.v,'single')['checkout_url'].split('/')[-1]
+        d.data['checkout/sessions/'+sid].update(status='complete',payment_status='paid')
+        d.store.verify(sid,'pilot')
+        data = json.dumps(dict(vehicle=dict(state='VIC',plate='PILOTGTS'),
+                               mode='street',budget_cents=20000)).encode()
+        with patch('ai_build_engine.validate_selection',return_value={'parts':[]}):
+            status,_,body = d.request('/api/build/report',data)
+        self.assertEqual(status,422)
+        self.assertIn('access is unchanged',json.loads(body)['error'])
+        self.assertTrue(d.store.active('pilot',self.v))
+
     def test_restore_preserves_reports_and_purchase_boundaries(self):
         import sqlite3
         from contextlib import closing
