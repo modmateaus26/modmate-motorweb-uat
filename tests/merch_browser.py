@@ -33,6 +33,9 @@ with sync_playwright() as pw:
         link.click()
         p.locator('#pants').wait_for()
         assert p.locator('.merch-card').count()==4
+        assert 'wide-leg jeans' in p.locator('#pants').inner_text()
+        assert "SHOPTHEBUILD" in p.locator("#pants").inner_text()
+        assert p.locator('#pants img').get_attribute('src')=='merch/pants-graphite.webp'
         assert p.locator('.merch-buy:enabled').count()==0
         assert p.locator('#merchCart').is_hidden()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
