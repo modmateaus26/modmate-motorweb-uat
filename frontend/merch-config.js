@@ -99,9 +99,9 @@ window.MERCH_PRODUCTS = [
     }
   },
   {
-    id: 'pants', category: 'Pants', name: 'Build Spec joggers', preview: true,
-    summary: 'Design concept in Forest Green. Final colours, sizing and price are still to be confirmed.',
-    colours: ['forest-green'],
-    images: {'forest-green': {front: 'merch/pants-concept.webp'}}
+    id: 'pants', category: 'Pants', name: 'Build Spec wide-leg jeans', preview: true,
+    summary: 'Washed graphite denim with a loose fit, curved knee panels, contrast piping and SHOPTHEBUILD lettering around the waistband. Sizing and price to be confirmed.',
+    colours: ['graphite'],
+    images: {graphite: {front: 'merch/pants-graphite.webp'}}
   }
 ];
