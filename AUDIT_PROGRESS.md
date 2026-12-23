@@ -23,3 +23,7 @@ DigitalOcean returned one trusted source matching the production app ID. The API
 ## Auth0 configuration follow-up
 
 DigitalOcean deployment created 23 December 2026 at 17:46 UTC became ACTIVE on d3be942 with all three Auth0 variables set as encrypted runtime secrets. Health confirmed successful database startup after the trusted-source restriction. Account routes remain undeployed (/builds returned 404). Hosted login is unverified.
+
+## Closed account release 9877d36
+
+Production OpenAI settings are encrypted at runtime. No generation call made. The first account rollout rolled back on invalid domain. Corrected the domain using the published Australian tenant issuer, preserving other secrets. The next deployment became active, database startup passed, /builds served closed sales and /api/builds returned 401 signed out. Auth0 rejected a placeholder client ID on the hosted redirect. Re-enter the production client ID and corresponding secret through DigitalOcean and rerun tests/hosted_accounts.py. Confirm the OpenAI key and model were entered as actual values. No paid purchases enabled.
