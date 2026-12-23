@@ -48,3 +48,19 @@ class EngineTests(unittest.TestCase):
                 for invalid in (ids+['12'],ids+['0'],['24']):
                     with self.assertRaises(ValueError):
                         generate_build(request,parts,transport=lambda body:self.response(invalid))
+
+    def test_mode_restrictions_and_mutually_exclusive_alternatives(self):
+        pads = [dict(id=name,price_cents=1000,fitment_verified=True,
+                     alternative_group='front pads',approved_modes=modes)
+                for name,modes in [('road',['street']),('track',['track']),('other',['track']),
+                                   ('invalid','track'),('unknown',[])]]
+        for part in ('road','invalid','unknown'):
+            with self.assertRaises(ValueError):
+                generate_build(dict(self.request,mode='track'),pads,
+                               transport=lambda body:self.response([part]))
+        with self.assertRaisesRegex(ValueError,'Conflicting alternatives'):
+            generate_build(dict(self.request,mode='track'),pads,
+                           transport=lambda body:self.response(['track','other']))
+        valid = generate_build(dict(self.request,mode='street'),pads,
+                               transport=lambda body:self.response(['road']))
+        self.assertEqual(valid['parts_total_cents'],1000)

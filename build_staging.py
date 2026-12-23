@@ -118,7 +118,7 @@ def measure_complex():
         return
     with closing(connect(path)) as db, db:
         if not db.execute("INSERT INTO pilot_smoke VALUES (?) ON CONFLICT DO NOTHING",
-                          ('complex_3_v2',)).rowcount:
+                          ('complex_3_v3',)).rowcount:
             return
     v=vehicle_key('VIC','PILOTGTS')
     identity=resolve_pilot_vehicle(v)
@@ -128,6 +128,10 @@ def measure_complex():
     prices=[20000,27000,4500,52000,65000,8500,12000,10000,30000,10799]
     parts=[dict(id=str(i),name=name,price_cents=prices[i],fitment_verified=i!=8)
            for i,name in enumerate(names)]
+    for i in (0,1,3,4):
+        parts[i]['alternative_group']='pads' if i<2 else 'tyres'
+        parts[i]['approved_modes']=['track'] if i in (1,4) else ['street','safe_power']
+    parts[9]['approved_modes']=[]
     def measured(body):
         body.update(store=False,max_completion_tokens=256,service_tier='default')
         raw=json.dumps(body).encode()
