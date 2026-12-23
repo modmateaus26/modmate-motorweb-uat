@@ -44,3 +44,8 @@ Set BUILD_SALES_OPEN=false first, retaining account reads, recovery and webhook 
 - [ ] Verify second-browser access and independent customer isolation with a paid test record. Confirm OpenAI access separately.
 
 - [x] Production logout form fix ec286a2. Empty-session form submission returned 303 to /builds. Owner confirmed sign-out, re-login and Recover purchases without errors on an empty production account. Paid recovery remains unverified.
+
+## Commercial decision
+
+- [x] Production key returned a valid synthetic selection. Normal command restored.
+- [ ] Resolve the remaining [commercial audit gates](COMMERCIAL_AUDIT.md) before publishing purchase links.

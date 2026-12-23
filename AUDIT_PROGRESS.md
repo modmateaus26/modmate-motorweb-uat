@@ -43,3 +43,7 @@ Reproduced the rejected form POST in Chromium. Same-origin referrer policy resto
 ## Owner logout retest
 
 Owner confirmed production sign-out, re-login and Recover purchases without error after ec286a2. No purchased report was present. Paid recovery and two-account isolation still require separate evidence.
+
+## Commercial audit follow-up
+
+See [commercial audit](COMMERCIAL_AUDIT.md) for production AI check results, regression evidence and remaining launch gates. Verified normal startup after temporary command removal. Sales and merchandise remain closed.
