@@ -19,3 +19,7 @@ API tests passed 41/41. The simulated account journey passed at four widths in C
 ## Database access update
 
 DigitalOcean returned one trusted source matching the production app ID. The API remained running. Its database flag reflects startup only, so a fresh connection check remains pending. This supersedes the empty access list reported above.
+
+## Auth0 configuration follow-up
+
+DigitalOcean deployment created 23 December 2026 at 17:46 UTC became ACTIVE on d3be942 with all three Auth0 variables set as encrypted runtime secrets. Health confirmed successful database startup after the trusted-source restriction. Account routes remain undeployed (/builds returned 404). Hosted login is unverified.
