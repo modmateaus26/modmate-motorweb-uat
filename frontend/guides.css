@@ -14,3 +14,6 @@
 .article-disclaimer a,.article a:not(.back){color:#C6FF00}
 footer a{color:#D9DCE0}
 @media(max-width:560px){.article{padding:35px 18px 65px}.article .back{margin-bottom:28px}.article-facts{margin:25px 0}.article h2{font-size:1.65rem}}
+
+/* Guide readability and responsive media */
+.article figure{margin:0 0 2rem;max-width:100%}.article figure .article-image{margin:0 0 .75rem}.article figcaption{font-size:.875rem;line-height:1.55;color:#b7cbd8;overflow-wrap:anywhere}.article section,.article li{overflow-wrap:anywhere}.article a:focus-visible{outline:2px solid currentColor;outline-offset:4px}.article img{max-width:100%;height:auto}@media(max-width:560px){.article h2{font-size:1.35rem;line-height:1.2}.article-callout{padding:18px!important}.article-lede{font-size:1.05rem}.article figure{margin-bottom:1.5rem}}
