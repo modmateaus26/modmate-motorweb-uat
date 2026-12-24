@@ -1,5 +1,29 @@
 {
   "schema_version": 1,
   "policy": "No new photograph may be published without verified copyright terms, source, attribution, third-party rights review and explicit publication approval.",
-  "assets": []
+  "assets": [
+    {
+      "file": "vf-ss.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:2015_Holden_Commodore_(VF_MY15)_SS_V_Redline_sedan_(2015-07-14)_01.jpg",
+      "creator_claim": "OSX",
+      "license_claim": "Public domain",
+      "evidence": "Existing homepage attribution; independent source retrieval failed",
+      "publication_approved": false
+    },
+    {
+      "file": "twin-scroll.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Mitsubishi_twin-scroll_turbo.JPG",
+      "creator_claim": "DmitryKo",
+      "license_claim": "CC0",
+      "evidence": "Existing homepage attribution only",
+      "publication_approved": false
+    },
+    {
+      "file": "suspension.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Suspension.jpg",
+      "license_claim": "Public domain",
+      "evidence": "Existing homepage attribution only",
+      "publication_approved": false
+    }
+  ]
 }
