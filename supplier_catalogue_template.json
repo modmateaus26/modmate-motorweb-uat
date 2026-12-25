@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "currency": "aud",
+  "records": [],
+  "required_fields": [
+    "id",
+    "name",
+    "manufacturer",
+    "part_number",
+    "category",
+    "identity",
+    "fitment_verified",
+    "fitment_source",
+    "price_source",
+    "verified_at",
+    "price_cents",
+    "currency"
+  ],
+  "optional_fields": [
+    "product_url",
+    "image_url",
+    "image_usage_permission",
+    "estimated_kw",
+    "power_evidence"
+  ],
+  "identity_fields": [
+    "make",
+    "model",
+    "year",
+    "engine",
+    "body",
+    "variant"
+  ],
+  "notes": "Only populate with authorised supplier data. No inferred compatibility or unlicensed imagery. Empty catalogue intentionally blocks real recommendations."
+}

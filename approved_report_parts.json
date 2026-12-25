@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "status": "approved_for_reports",
+  "parts": [
+    {
+      "id": "kn-33-2300-2015-gt",
+      "name": "K&N high-flow replacement panel air filter",
+      "manufacturer": "K&N",
+      "part_number": "33-2300",
+      "category": "intake",
+      "identity": {
+        "make": "Toyota",
+        "model": "86",
+        "year": 2015,
+        "engine": "FA20D",
+        "body": "coupe",
+        "variant": "GT"
+      },
+      "fitment_verified": true,
+      "fitment_source": "https://www.knfilters.com/toyota/86/2.0l-h4-gas/2015",
+      "price_source": "https://www.carmodsaustralia.com.au/KN-Filters-33-2300-Replacement-Air-Filter-BRZ-86",
+      "price_cents": 10799,
+      "currency": "aud",
+      "verified_at": "2026-12-21",
+      "availability": "in_stock",
+      "fitment_conditions": [
+        "Compatible factory airbox confirmed"
+      ],
+      "supplier": "Car Mods Australia"
+    },
+    {
+      "id": "kn-33-2300-2015-gts",
+      "name": "K&N high-flow replacement panel air filter",
+      "manufacturer": "K&N",
+      "part_number": "33-2300",
+      "category": "intake",
+      "identity": {
+        "make": "Toyota",
+        "model": "86",
+        "year": 2015,
+        "engine": "FA20D",
+        "body": "coupe",
+        "variant": "GTS"
+      },
+      "fitment_verified": true,
+      "fitment_source": "https://www.knfilters.com/toyota/86/2.0l-h4-gas/2015",
+      "price_source": "https://www.carmodsaustralia.com.au/KN-Filters-33-2300-Replacement-Air-Filter-BRZ-86",
+      "price_cents": 10799,
+      "currency": "aud",
+      "verified_at": "2026-12-21",
+      "availability": "in_stock",
+      "fitment_conditions": [
+        "Compatible factory airbox confirmed"
+      ],
+      "supplier": "Car Mods Australia"
+    }
+  ],
+  "notes": "Limited pilot: 2015 Toyota 86 GT/GTS factory airbox. Manufacturer year-specific fitment and Australian retailer listing checked; stock and price may change."
+}
