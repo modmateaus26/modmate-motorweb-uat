@@ -35,7 +35,7 @@ ALLOWED_ORIGINS = {
     'https://shopthebuild.com.au',
     'https://www.shopthebuild.com.au',
 }
-DEFAULT_ORIGIN = 'https://modmate-australia.jaymonengineering.chatgpt.site'
+DEFAULT_ORIGIN = 'https://www.shopthebuild.com.au'
 DEFAULT_BASE_URL = 'https://robot.uat.motorweb.com.au/b2b/autodescription/generate/xml/1.1'
 LOOKUP_PATH = '/api/motorweb/lookup'
 JURISDICTIONS = frozenset({'ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'})
