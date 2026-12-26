@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="workshops.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="site-v2.css">
-  <link rel="stylesheet" href="command-deck.css?v=photos2">
+  <link rel="stylesheet" href="command-deck.css?v=checkout1">
   <link rel="stylesheet" href="catalog-page.css">
   <link rel="stylesheet" href="merch.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -183,11 +183,15 @@
           <div class="trust-row"><span>Estimated gains</span><span>Retailer product links</span><span>Road-use reminders</span></div>
           <div class="lock"><b>Build reports</b><span>A written report for this build. The planner and the parts catalogue stay open.</span></div>
           <div class="preview-cta">
-            <button type="button" class="btn btn-orange" data-report-hook>Check earlier purchase</button>
+            <a class="btn btn-orange" href="https://api.shopthebuild.com.au/builds">Unlock build report</a>
             <button type="button" class="btn btn-ghost" id="exampleSave">Save to garage</button>
+          </div>
+          <div class="preview-cta">
+            <button type="button" class="btn btn-ghost" data-report-hook>Check earlier purchase</button>
           </div>
           <div id="reportExplainer" class="report-explainer">
             <p>Build reports cost A$1.10 for one report or A$5 once for unlimited builds on one registration and state. No expiry, subscription or automatic renewal. Available only for verified fitments. You can keep planning and browsing parts.</p>
+            <p><a href="https://api.shopthebuild.com.au/builds">Buy a build report — A$1.10 / A$5</a></p>
             <p id="paywallStatus" class="paywall-status" role="status"></p>
             <p><a href="catalog.html">Browse the Commodore catalogue</a></p>
           </div>
@@ -205,10 +209,13 @@
           <div class="vehicle-advice" id="vehicleAdvice"></div>
           <div class="trust-row"><span>Estimated gains</span><span>Retailer product links</span><span>Road-use reminders</span></div>
           <div class="lock-copy">
-            <div class="lock"><b>Build reports</b><span>Previous reports remain available through your original lookup.</span></div>
+            <div class="lock"><b>Build reports</b><span>Buy a report for this build, or check an earlier purchase through your original lookup.</span></div>
             <div class="preview-cta">
-              <button type="button" class="btn btn-orange" data-report-hook>Check earlier purchase</button>
+              <a class="btn btn-orange" href="https://api.shopthebuild.com.au/builds">Unlock build report</a>
               <button type="button" class="btn btn-ghost" id="liveSave">Save to garage</button>
+            </div>
+            <div class="preview-cta">
+              <button type="button" class="btn btn-ghost" data-report-hook>Check earlier purchase</button>
             </div>
           </div>
         </article>
@@ -346,6 +353,7 @@
           <p>Build reports cost A$1.10 for one report or A$5 once for unlimited builds on one registration and state. No expiry, subscription or automatic renewal. Available only for verified fitments. The catalogue stays open.</p>
         </div>
         <div class="report-action">
+          <a class="btn btn-dark" href="https://api.shopthebuild.com.au/builds">Buy a build report — A$1.10 / A$5</a>
           <button type="button" class="btn btn-dark" data-report-hook>Check earlier purchase</button>
         </div>
       </aside>
@@ -543,7 +551,7 @@
   <script src="catalog.js?v=2"></script>
   <script src="holley-customiser-config.js?v=1"></script>
   <script src="holley-customiser.js?v=1"></script>
-  <script src="paywall-config.js?v=5"></script>
+  <script src="paywall-config.js?v=6"></script>
   <script src="paywall.js?v=7"></script>
   <script src="vehicle-entry.js?v=7"></script>
   <script src="motorweb-config.js?v=3"></script>

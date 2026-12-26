@@ -943,8 +943,8 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
   .command-deck .hero-stats strong{font-size:20px}
   .lookup-top{flex-direction:column}
   .preview-cta,.report-banner{flex-direction:column;align-items:stretch}
-  .report-action{width:100%;justify-content:space-between}
-  .preview-cta .btn{width:100%}
+  .report-action{width:100%;justify-content:space-between;flex-direction:column;align-items:stretch}
+  .preview-cta .btn,.report-action .btn{width:100%;flex:none}
   .cat{grid-template-columns:72px minmax(0,1fr)}
   .cat em{grid-column:1 / -1}
   .upgrade-preview{padding:18px 16px}
