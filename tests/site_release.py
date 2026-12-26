@@ -19,7 +19,7 @@ def serve(route):
     return route.abort()
 
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    b=pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome') or shutil.which('google-chrome-stable'))
     for width in [320,390,768,1440]:
         page=b.new_page(viewport={'width':width,'height':820})
         page.route('**/*',serve)
@@ -30,9 +30,14 @@ with sync_playwright() as pw:
             page.goto(base+str(path))
             assert page.title() and not errors,(path,errors)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,path)
+            assert page.locator('footer a[href="https://www.facebook.com/profile.php?id=61597309124080"]').count()==1
+            assert page.locator('footer a[href="tel:+61411125773"]').count()==1
+            assert page.locator('meta[property="og:image"]').count()==1
+            body=page.locator('body').text_content() or ''
+            assert 'Placeholder listing' not in body
+            assert 'Example ·' not in body
             if str(path)=='index.html':
                 assert page.locator('a[href="https://api.shopthebuild.com.au/builds"]').count()==0
-                assert page.locator('footer a[href="https://www.facebook.com/profile.php?id=61597309124080"]').count()==1
                 assert page.locator('meta[property="og:image"]').get_attribute('content')==base+'photos/vf-ss.jpg'
                 photos=page.locator('.vf-photo img, .component-photos img')
                 assert photos.count()==3
@@ -45,7 +50,8 @@ with sync_playwright() as pw:
                     assert page.locator('#site-nav .nav-links a[href="catalog.html"]').is_visible()
                     page.locator('#menuToggle').click()
                 text=page.locator('body').text_content()
-                assert 'AI builds are coming soon' in text and 'A$1.10' in text and 'A$5 once for unlimited' in text
+                assert 'AI builds are coming soon' not in text
+                assert 'A$1.10' in text and 'A$5 once for unlimited' in text
                 page.evaluate("async()=>{shopRememberReport('saved');await applyPaywall()}")
                 assert 'unlocked' in page.locator('[data-report-hook]').first.text_content()
                 page.evaluate('shopForgetReport()')

@@ -17,7 +17,7 @@ def route(r):
     return r.abort()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome') or shutil.which('google-chrome-stable'))
     for width in (320,390,768,1440):
         p=browser.new_page(viewport=dict(width=width,height=860))
         p.set_default_timeout(8000)

@@ -985,3 +985,7 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
  .command-deck .vehicle-card :is(input,select,button),.topbar .menu-toggle{min-height:44px;font-size:16px}
  .command-deck .vehicle-card :is(select,input){min-width:0;max-width:100%}
 }
+@media(max-width:700px){
+ .command-deck .intro h1{font-size:min(9.5vw,3.4rem)!important}
+ .command-deck .intro .eyebrow{font-size:clamp(.65rem,2.85vw,.78rem)}
+}

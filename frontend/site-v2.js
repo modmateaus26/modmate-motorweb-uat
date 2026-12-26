@@ -278,7 +278,7 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
     const email = emailInput.value.trim();
     const enquiryType = typeInput.value;
     const message = messageInput.value.trim();
-    const payload = { source: 'modmate-contact', name, email, enquiryType, message, sentAt: new Date().toISOString() };
+    const payload = { source: 'shopthebuild-contact', name, email, enquiryType, message, sentAt: new Date().toISOString() };
     const typeLabel = enquiryType ? ` (${enquiryType})` : '';
     const subject = `ShopTheBuild enquiry${typeLabel} — ${name}`;
     const body = `CONTACT FORM\n\nName: ${name}\nEmail: ${email}\nEnquiry type: ${enquiryType || 'Not specified'}\n\nMessage:\n${message}\n`;
@@ -309,7 +309,7 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
       specialty: document.getElementById('listingSpecialty').value,
       details: document.getElementById('listingDetails').value.trim()
     };
-    const payload = { source: 'modmate-workshop-application', ...values, sentAt: new Date().toISOString() };
+    const payload = { source: 'shopthebuild-workshop-application', ...values, sentAt: new Date().toISOString() };
     const subject = `ShopTheBuild workshop application — ${values.business}`;
     const body = `WORKSHOP LISTING APPLICATION\n\nPreferred plan: ${values.plan}\nWorkshop: ${values.business}\nContact: ${values.contact}\nEmail: ${values.email}\nPhone: ${values.phone}\nLocation: ${values.location}\nWebsite/social: ${values.website}\nSpecialty: ${values.specialty}\n\nVehicles and services:\n${values.details}\n\nI confirm these details are accurate and I am authorised to submit this workshop.`;
     const result = await submitPayload({ payload, subject, body, statusEl, honeypotFilled: false });
