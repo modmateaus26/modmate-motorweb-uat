@@ -1,5 +1,5 @@
 /* Add space so in-page anchors sit below the sticky header */
-#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how,#motorbike,#car,#chopper,#harley-davidson,#motorbike-performance,#car-catalogue,#holley,#car-parts,#car-performance,#holley-customiser,#car-shops,#motorbike-builders,#builder-autobahn,#motorbike-workshops,#motorbike-guides,#motorbike-planner,#shop-groups,#builder-supercheap-auto,#builder-superspares,#builder-automotive-superstore,#examplePreview,#newsletter{scroll-margin-top:92px}
+#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how,#motorbike,#car,#chopper,#harley-davidson,#motorbike-performance,#car-catalogue,#holley,#car-parts,#car-performance,#holley-customiser,#car-shops,#motorbike-builders,#builder-autobahn,#motorbike-workshops,#motorbike-guides,#motorbike-planner,#shop-groups,#builder-supercheap-auto,#builder-superspares,#builder-automotive-superstore,#examplePreview,#newsletter,#events,#submit-event{scroll-margin-top:92px}
 
 /* ShopTheBuild site additions: mobile menu, workshop directory, contact form.
    Loaded after the original stylesheets so these rules can override nav hiding under 850px. */

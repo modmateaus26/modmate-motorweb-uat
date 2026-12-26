@@ -52,7 +52,16 @@ with sync_playwright() as pw:
                 if width<=390:
                     page.locator('#menuToggle').click()
                     assert page.locator('#site-nav .nav-links a[href="catalog.html"]').is_visible()
+                    events_nav=page.locator('#site-nav .nav-links a[href="events.html"]')
+                    assert events_nav.is_visible()
+                    assert events_nav.bounding_box()['height']>=44
                     page.locator('#menuToggle').click()
+                assert page.locator('#site-nav a[href="events.html"]').count()>=1
+                assert page.locator('.events-teaser a[href="events.html"]').count()>=1
+                assert page.locator('.events-teaser a[href="events.html#submit-event"]').count()==1
+                teaser=page.locator('.events-teaser').inner_text()
+                assert 'Launching our Australian events calendar' in teaser
+                assert 'Be first on the calendar' in teaser
                 text=page.locator('body').text_content()
                 assert 'AI builds are coming soon' not in text
                 assert 'A$1.10' in text and 'A$5 once for unlimited' in text
@@ -61,6 +70,34 @@ with sync_playwright() as pw:
                 page.evaluate("async()=>{shopRememberReport('saved');await applyPaywall()}")
                 assert 'unlocked' in page.locator('[data-report-hook]').first.text_content()
                 page.evaluate('shopForgetReport()')
+            if str(path)=='events.html':
+                events=page.locator('body').text_content() or ''
+                assert 'Launching our Australian events calendar' in events
+                assert 'Submit a Car Show or Meet' in events
+                assert 'Be first on the calendar' in events
+                assert 'Featured Event Sponsor' in events
+                assert page.locator('#eventStateFilters button').count()==9
+                assert page.locator('#eventTypeFilters button').count()==5
+                assert page.locator('#eventLaunchCards .events-state-card').count()==8
+                assert page.locator('#eventSubmitForm').count()==1
+                assert page.locator('#eventMailtoLink').get_attribute('href').startswith('mailto:hello@shopthebuild.com.au')
+                page.locator('#eventStateFilters button[data-filter-value="VIC"]').click()
+                assert page.locator('#eventLaunchCards .events-state-card').count()==1
+                assert page.locator('#eventLaunchCards .events-state-card').get_attribute('data-state-card')=='VIC'
+                radio=page.locator('#eventSubmitForm input[type="radio"]').first
+                box=radio.bounding_box()
+                assert box and box['width']<=28 and box['height']<=28
+                page.locator('#eventTypeFilters button[data-filter-value="Track Day"]').click()
+                assert page.locator('#eventTypeFilters button[data-filter-value="Track Day"]').get_attribute('aria-pressed')=='true'
+                page.locator('#eventStateFilters button[data-filter-value="All"]').click()
+                page.locator('#eventTypeFilters button[data-filter-value="All"]').click()
+                assert page.locator('#eventLaunchCards .events-state-card').count()==8
+                if width<=390:
+                    page.locator('#menuToggle').click()
+                    events_nav=page.locator('#site-nav .nav-links a[href="events.html"]')
+                    assert events_nav.is_visible()
+                    assert events_nav.bounding_box()['height']>=44
+                    page.locator('#menuToggle').click()
             if str(path)=='terms.html':
                 terms=page.locator('body').text_content() or ''
                 assert 'not open yet' not in terms

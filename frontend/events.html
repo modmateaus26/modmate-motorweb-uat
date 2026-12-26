@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0B0B0C">
+  <meta name="description" content="ShopTheBuild is launching an Australian car shows and meets calendar. Clubs and organisers can list upcoming shows, meets, cruise nights and track days for free.">
+  <link rel="canonical" href="https://www.shopthebuild.com.au/events.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShopTheBuild">
+  <meta property="og:title" content="Car Shows &amp; Meets | ShopTheBuild">
+  <meta property="og:description" content="ShopTheBuild is launching an Australian car shows and meets calendar. Clubs and organisers can list upcoming shows, meets, cruise nights and track days for free.">
+  <meta property="og:url" content="https://www.shopthebuild.com.au/events.html">
+  <meta property="og:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
+  <meta property="og:image:alt" content="Red Holden Commodore VF SS V Redline sedan">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Car Shows &amp; Meets | ShopTheBuild">
+  <meta name="twitter:description" content="ShopTheBuild is launching an Australian car shows and meets calendar. Clubs and organisers can list upcoming shows, meets, cruise nights and track days for free.">
+  <meta name="twitter:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
+  <title>Car Shows &amp; Meets | ShopTheBuild</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800;1,125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site-v2.css">
+  <link rel="stylesheet" href="command-deck.css?v=mobile1">
+  <link rel="stylesheet" href="events.css?v=2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body class="command-deck-page events-page">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="ShopTheBuild home"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></a>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
+    <nav id="site-nav">
+      <div class="nav-links">
+        <a href="catalog.html">Parts</a>
+        <a href="merch.html">Merch</a>
+        <a href="events.html" aria-current="page">Events</a>
+        <a href="index.html#workshops">Workshops</a>
+        <a href="index.html#guides">Build guides</a>
+        <a href="index.html#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="events-hero">
+      <p class="eyebrow">CAR SHOWS &amp; MEETS</p>
+      <h1>Australian car shows and meets</h1>
+      <p class="lede">Launching our Australian events calendar — clubs &amp; organisers can list upcoming shows and meets for free. Filter by state and event type, then send a listing to ShopTheBuild.</p>
+      <p class="events-launch-banner">No confirmed shows or meets are published yet. This page is the live calendar structure, ready for real listings.</p>
+      <div class="events-hero-actions">
+        <a class="btn btn-lime" href="#submit-event">Submit a Car Show or Meet</a>
+        <a class="btn btn-ghost" href="mailto:hello@shopthebuild.com.au?subject=ShopTheBuild%20event%20listing">Email hello@shopthebuild.com.au</a>
+      </div>
+    </section>
+
+    <section class="events-filters" aria-labelledby="events-filter-title">
+      <h2 id="events-filter-title">Filter the calendar</h2>
+      <div class="events-filter-group">
+        <p id="eventStateLabel">State</p>
+        <div class="events-chips" id="eventStateFilters" role="group" aria-labelledby="eventStateLabel"></div>
+      </div>
+      <div class="events-filter-group">
+        <p id="eventTypeLabel">Event type</p>
+        <div class="events-chips" id="eventTypeFilters" role="group" aria-labelledby="eventTypeLabel"></div>
+      </div>
+      <p class="events-filter-status" id="eventFilterStatus" role="status"></p>
+    </section>
+
+    <section class="events-directory" aria-labelledby="events-directory-title" hidden>
+      <p class="eyebrow">CALENDAR</p>
+      <h2 id="events-directory-title">Upcoming listings</h2>
+      <div class="events-listing-grid" id="eventListings" hidden></div>
+      <p class="events-empty" id="eventEmpty" hidden>No listed shows or meets match those filters yet. Try another state or type, or submit a listing.</p>
+    </section>
+
+    <section class="events-launch" aria-labelledby="events-launch-title">
+      <p class="eyebrow">OPEN FOR LISTINGS</p>
+      <h2 id="events-launch-title">Be first on the calendar</h2>
+      <p>Each state and territory has a free community listing slot. When a club or organiser sends a confirmed event, it appears here with the date, suburb or venue, and listing type.</p>
+      <div class="events-state-grid" id="eventLaunchCards"></div>
+    </section>
+
+    <section class="events-sponsor" aria-labelledby="events-sponsor-title">
+      <article class="events-sponsor-card">
+        <p class="eyebrow">FEATURED EVENT SPONSOR</p>
+        <h2 id="events-sponsor-title">Put a show or meet in front of builders</h2>
+        <p>A Featured Event Sponsor listing sits above free community listings on this calendar. Ask ShopTheBuild about featured placement when you submit. Free listings stay available for clubs and organisers.</p>
+        <a class="btn btn-lime" href="#submit-event">Ask about a featured listing</a>
+      </article>
+    </section>
+
+    <section class="events-submit" id="submit-event" aria-labelledby="events-submit-title">
+      <p class="eyebrow">SUBMIT A LISTING</p>
+      <h2 id="events-submit-title">Submit a Car Show or Meet</h2>
+      <p>Fill in the event details. ShopTheBuild copies the listing template and opens an email to <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a>. You can also call <a href="tel:+61411125773">0411 125 773</a>. Nothing is stored on this website.</p>
+      <form class="events-submit-form" id="eventSubmitForm">
+        <label>Event name<input id="eventName" name="eventName" maxlength="120" required autocomplete="off"></label>
+        <div class="events-form-pair">
+          <label>Date<input id="eventDate" name="eventDate" type="date" required></label>
+          <label>State<select id="eventState" name="eventState" required>
+            <option value="">Select state</option>
+            <option value="VIC">VIC</option>
+            <option value="NSW">NSW</option>
+            <option value="QLD">QLD</option>
+            <option value="WA">WA</option>
+            <option value="SA">SA</option>
+            <option value="TAS">TAS</option>
+            <option value="ACT">ACT</option>
+            <option value="NT">NT</option>
+          </select></label>
+        </div>
+        <label>Suburb / venue<input id="eventVenue" name="eventVenue" maxlength="160" required placeholder="e.g. venue name, suburb"></label>
+        <label>Club / organiser<input id="eventOrganiser" name="eventOrganiser" maxlength="120" required></label>
+        <label>Link<input id="eventLink" name="eventLink" type="url" maxlength="300" placeholder="https://"></label>
+        <fieldset class="events-listing-choice">
+          <legend>Listing type</legend>
+          <label><input type="radio" name="eventListing" value="Free community listing" checked> Free community listing</label>
+          <label><input type="radio" name="eventListing" value="Featured Event Sponsor"> Featured Event Sponsor</label>
+        </fieldset>
+        <div class="events-submit-actions">
+          <button type="submit" class="btn btn-lime">Submit a Car Show or Meet</button>
+          <button type="button" class="btn btn-ghost events-copy" id="eventCopyTemplate">Copy listing template</button>
+          <a class="btn btn-ghost events-mailto" id="eventMailtoLink" href="mailto:hello@shopthebuild.com.au?subject=ShopTheBuild%20event%20listing">Open email template</a>
+        </div>
+        <p class="events-submit-status" id="eventSubmitStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="index.html" aria-label="ShopTheBuild home"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></a>
+    <p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a> · <a href="tel:+61411125773">0411 125 773</a></p>
+    <p>Planning aid. Not mechanical, engineering or legal advice. Event details come from clubs and organisers.</p>
+    <p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="events.html">Events</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="index.html#contact">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p>
+  </footer>
+  <script src="events-data.js?v=1"></script>
+  <script src="events.js?v=2"></script>
+  <script src="site-v2.js?v=12"></script>
+</body>
+</html>
