@@ -420,14 +420,4 @@
     banner.textContent = 'Checkout was cancelled. Nothing was charged.';
   }
 
-  const toggle = document.getElementById('menuToggle');
-  const nav = document.getElementById('site-nav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      nav.classList.toggle('is-open', open);
-    });
-  }
 })();
