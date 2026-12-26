@@ -1,5 +1,5 @@
 (() => {
-  const endpoint = window.modmateMotorWebEndpoint;
+  const endpoint = window.shopTheBuildMotorWebEndpoint;
   if (!endpoint) return;
   const plate = document.getElementById('regoNumber');
   const state = document.getElementById('regoState');
