@@ -771,8 +771,34 @@ def stripe_webhook_response(environ, reply):
                 return reply('200 OK', {'received':True})
         except Exception:
             return reply('503 Service Unavailable', {'error':'Retry payment reconciliation.'})
-    if event.get('type') == 'checkout.session.completed':
-        record_checkout_completed((event.get('data') or {}).get('object') or {})
+    event_type = event.get('type')
+    session = (event.get('data') or {}).get('object') or {}
+    if event_type in {'checkout.session.completed', 'checkout.session.async_payment_succeeded'}:
+        merch_reply = fulfil_merch_checkout(event_type, session, reply)
+        if merch_reply is not None:
+            return merch_reply
+    if event_type == 'checkout.session.completed':
+        record_checkout_completed(session)
+    return reply('200 OK', {'received': True})
+
+
+def fulfil_merch_checkout(event_type, session, reply):
+    """Handle paid merch Checkout events. Return a WSGI reply, or None to continue."""
+    if not isinstance(session, dict):
+        return None
+    meta = session.get('metadata') if isinstance(session.get('metadata'), dict) else {}
+    if str(meta.get('kind') or '') != 'merch':
+        return None
+    if event_type == 'checkout.session.completed' and session.get('payment_status') != 'paid':
+        return reply('200 OK', {'received': True})
+    if event_type == 'checkout.session.async_payment_succeeded' and session.get('payment_status') not in {None, 'paid'}:
+        return reply('200 OK', {'received': True})
+    try:
+        merch.fulfil_paid_session(session)
+    except merch.PrintfulConfigError:
+        return reply('500 Internal Server Error', {'error': 'printful not configured'})
+    except (merch.PrintfulError, ValueError, TypeError, KeyError):
+        return reply('500 Internal Server Error', {'error': 'printful fulfilment failed'})
     return reply('200 OK', {'received': True})
 
 
