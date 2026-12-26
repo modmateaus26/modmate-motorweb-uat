@@ -110,7 +110,7 @@
   }
 
   function addLine(product, state) {
-    if (!enabled || product.preview) return;
+    if (!enabled) return;
     if (product.sizes && !state.size) return;
     if (product.options && !state.option) return;
     const colour = colourName(state.colour);
@@ -218,16 +218,6 @@
       el('p', '', product.summary)
     );
     if (product.fulfilment) body.append(el('p', 'merch-fulfilment', product.fulfilment));
-
-    if (product.preview) {
-      body.querySelector('.merch-price').textContent = 'Coming soon';
-      const soon = el('button', 'merch-buy', 'Coming soon');
-      soon.type = 'button';
-      soon.disabled = true;
-      body.append(soon, el('p', 'merch-fit', 'Coming soon. This item cannot be purchased.'));
-      article.append(photo, body);
-      return article;
-    }
 
     const colourField = el('fieldset', 'merch-field');
     const colourLegend = el('legend', '', 'Colour');
