@@ -1,19 +1,21 @@
 /* ShopTheBuild merch shop.
-   MERCH_ENABLED false: buttons say Coming soon and nothing is sent.
-   When it is true, Add to cart requires a size (or a sticker option)
-   and Buy opens Stripe Checkout with colour and size on the line. */
+   MERCH_ENABLED true: Add to cart requires a size or option, then Buy opens
+   Stripe Checkout with sku, colour, size, option and quantity on each line. */
 (() => {
   const root = document.getElementById('merchShop');
   if (!root || !Array.isArray(window.MERCH_PRODUCTS)) return;
 
-  const previewCents = {cap: 3900, jumper: 8900, tee: 4900};
   const enabled = window.MERCH_ENABLED === true;
   const colours = new Map((window.MERCH_COLOURS || []).map((colour) => [colour.id, colour]));
-  const note = window.MERCH_SHIPPING_NOTE || 'Shipping is extra and paid by the buyer.';
+  const note = window.MERCH_SHIPPING_NOTE || 'A$9.95 flat AU shipping (free over A$100). Printed on demand and shipped straight to you via Printful.';
+  const shippingCents = Number(window.MERCH_SHIPPING_CENTS) || 995;
+  const freeOverCents = Number(window.MERCH_FREE_SHIPPING_OVER_CENTS) || 10000;
   const api = String(window.MERCH_API_BASE || 'https://api.shopthebuild.com.au').replace(/\/$/, '');
   const cart = [];
   const cartPanel = document.getElementById('merchCart');
   const cartList = document.getElementById('merchCartList');
+  const cartItems = document.getElementById('merchCartItems');
+  const cartShipping = document.getElementById('merchCartShipping');
   const cartTotal = document.getElementById('merchCartTotal');
   const cartButton = document.getElementById('merchCheckout');
   const cartStatus = document.getElementById('merchCartStatus');
@@ -37,11 +39,47 @@
     return product.priceCents;
   }
 
+  function sizeLabel(product, size) {
+    if (!size) return '';
+    if (product.sizeLabels && product.sizeLabels[size]) return product.sizeLabels[size];
+    if (size === 'one-size') return 'One size';
+    return 'size ' + size;
+  }
+
+  function checkoutSize(product, state) {
+    if (product.options) return state.option || '';
+    return state.size || '';
+  }
+
+  function checkoutOption(product, state) {
+    return product.options ? (state.option || '') : '';
+  }
+
+  function itemsTotal() {
+    return cart.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
+  }
+
+  function shippingFor(total) {
+    return total > freeOverCents ? 0 : shippingCents;
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text != null) node.textContent = text;
     return node;
+  }
+
+  function badgeArt(product) {
+    const art = el('div', 'merch-badge merch-badge-' + product.badge);
+    art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', product.name);
+    art.append(
+      el('span', 'merch-badge-kicker', product.category),
+      el('strong', '', 'Build Spec'),
+      el('small', '', product.badge === 'mug' ? 'Black glossy ceramic' : 'Kiss-cut vinyl')
+    );
+    return art;
   }
 
   function renderCart() {
@@ -55,8 +93,15 @@
       );
       cartList.append(item);
     });
-    const total = cart.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
-    cartTotal.textContent = cart.length ? aud(total) + ' for the items. ' + note : '';
+    const items = itemsTotal();
+    const shipping = cart.length ? shippingFor(items) : 0;
+    if (cartItems) cartItems.textContent = cart.length ? 'Items ' + aud(items) : '';
+    if (cartShipping) {
+      cartShipping.textContent = cart.length
+        ? (shipping ? 'Shipping ' + aud(shipping) : 'Shipping free')
+        : '';
+    }
+    cartTotal.textContent = cart.length ? 'Total ' + aud(items + shipping) : '';
     cartPanel.hidden = cart.length === 0;
     cartButton.hidden = !enabled || cart.length === 0;
     cartButton.disabled = !enabled || cart.length === 0;
@@ -65,24 +110,25 @@
   }
 
   function addLine(product, state) {
-    if (!enabled) return;
+    if (!enabled || product.preview) return;
     if (product.sizes && !state.size) return;
     if (product.options && !state.option) return;
     const colour = colourName(state.colour);
     const option = product.options && product.options.find((item) => item.id === state.option);
-    const sizeLabel = product.adjustable ? 'one size, adjustable' : (state.size ? 'size ' + state.size : '');
-    const extra = [colour, sizeLabel, option ? option.name : ''].filter(Boolean).join(', ');
-    const key = [product.id, state.colour, state.size || '', state.option || ''].join('|');
+    const extra = [colour, sizeLabel(product, state.size), option ? option.name : ''].filter(Boolean).join(', ');
+    const size = checkoutSize(product, state);
+    const optionId = checkoutOption(product, state);
+    const key = [product.sku || product.id, state.colour, size, optionId].join('|');
     const existing = cart.find((line) => line.key === key);
     if (existing) {
       existing.quantity = Math.min(5, existing.quantity + state.quantity);
     } else {
       cart.push({
         key,
-        sku: product.id,
+        sku: product.sku || product.id,
         colour: state.colour,
-        size: product.adjustable ? 'adjustable' : (state.size || ''),
-        option: state.option || '',
+        size,
+        option: optionId,
         quantity: state.quantity,
         priceCents: priceOf(product, state.option),
         label: product.name + ' — ' + extra + (state.quantity > 1 ? ' × ' + state.quantity : '')
@@ -121,7 +167,7 @@
       }
       if (cartStatus) {
         cartStatus.textContent = data.error === 'merch disabled'
-          ? 'Coming soon. Nothing has been charged.'
+          ? 'Checkout is not available yet. Nothing has been charged.'
           : 'Checkout could not be opened. Nothing has been charged.';
       }
     } catch (error) {
@@ -132,45 +178,10 @@
 
   if (cartButton) cartButton.addEventListener('click', buy);
 
-  function previewOptions(name, cap = false, showColours = true) {
-    const group = el('fieldset', 'preview-options');
-    group.append(el('legend', '', name + ' · Proposed options'));
-    if (showColours) {
-      const label = el('label', '', 'Colour ');
-      const select = el('select', 'preview-colour');
-      const sample = el('span', 'colour-sample');
-      select.append(new Option('Choose colour', ''));
-      for (const colour of colours.values()) select.append(new Option(colour.name, colour.id));
-      select.onchange = () => { sample.style.background = colours.get(select.value)?.swatch || 'transparent'; };
-      label.append(sample, select);
-      group.append(label);
-    }
-    const label = el('label', '', cap ? 'Adjustable fit' : 'Size');
-    const sizes = el('select', 'preview-size');
-    sizes.append(new Option('Choose size', ''));
-    for (const range of ['Teen', 'Adult']) {
-      const section = el('optgroup');
-      section.label = range;
-      const values = cap ? ['adjustable'] : range === 'Teen'
-        ? ['10','12','14','16','18']
-        : ['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL'];
-      for (const size of values) section.append(new Option(range + ' ' + size));
-      sizes.append(section);
-    }
-    label.append(sizes);
-    group.append(label);
-    if (showColours) group.append(el('small', '', 'Swatch only. Artwork stays as shown.'));
-    return group;
-  }
-
-  for (const article of document.querySelectorAll('.hoodie-range article')) {
-    article.append(previewOptions(article.querySelector('h3').textContent.split(' · ')[0]));
-  }
-
   function card(product) {
     const state = {
       colour: product.colours[0],
-      size: '',
+      size: product.sizes && product.sizes.length === 1 ? product.sizes[0] : '',
       option: '',
       quantity: 1,
       back: false
@@ -179,17 +190,24 @@
     article.id = product.id;
 
     const photo = el('div', 'merch-photo' + (product.frame === 'square' ? ' is-square' : product.frame === 'wide' ? ' is-wide' : ''));
-    const front = el('img', 'is-front');
-    front.width = 900;
-    front.height = product.frame === 'square' ? 900 : product.frame === 'wide' ? 675 : 1200;
-    photo.append(front);
+    const shots = product.images[state.colour] || {};
+    let front = null;
     let back = null;
-    if (product.images[state.colour] && product.images[state.colour].back) {
-      photo.classList.add('has-back');
-      back = el('img', 'is-back');
-      back.width = 900;
-      back.height = 1200;
-      photo.append(back);
+    if (product.badge && !shots.front) {
+      photo.classList.add('has-badge');
+      photo.append(badgeArt(product));
+    } else {
+      front = el('img', 'is-front');
+      front.width = 900;
+      front.height = product.frame === 'square' ? 900 : product.frame === 'wide' ? 675 : 1200;
+      photo.append(front);
+      if (shots.back) {
+        photo.classList.add('has-back');
+        back = el('img', 'is-back');
+        back.width = 900;
+        back.height = 1200;
+        photo.append(back);
+      }
     }
 
     const body = el('div', 'merch-body');
@@ -199,43 +217,18 @@
       el('p', 'merch-price', ''),
       el('p', '', product.summary)
     );
+    if (product.fulfilment) body.append(el('p', 'merch-fulfilment', product.fulfilment));
 
     if (product.preview) {
-      const styles = [
-        [11900, 'Jeans', product.name, product.images.graphite.front, product.summary],
-        [7900, 'Cuffed trackies', 'Ash marle cuffed trackies', 'merch/pants-trackies.webp', 'Relaxed fleece with elastic cuffs, a plain waistband and a single thigh logo.'],
-        [7900, 'Straight-leg trackies', 'Ash marle straight-leg trackies', 'merch/pants-straight.webp', 'Relaxed fleece with open hems, fine side piping, a plain waistband and a single thigh logo.'],
-        [10900, 'Cargos', 'Olive utility cargos', 'merch/pants-cargos.webp', 'Wide legs, bellows pockets and one SHOPTHEBUILD wordmark across the waistband.'],
-        [6900, 'Leggings', 'High-rise black leggings', 'merch/pants-leggings.webp', 'Contoured seams and one SHOPTHEBUILD wordmark across the high waistband.']
-      ];
-      const choices = el('div', 'pants-choices');
-      const title = body.querySelector('h3');
-      title.setAttribute('aria-live', 'polite');
-      const description = body.lastElementChild;
-      body.querySelector('.merch-price').textContent = 'Concept preview';
-      const options = el('div', 'fit-options');
-      body.append(options);
-      for (const [cents, label, name, src, summary] of styles) {
-        const controls = previewOptions(label);
-        const button = el('button', '', label);
-        button.type = 'button';
-        button.addEventListener('click', () => {
-          for (const item of choices.children) item.setAttribute('aria-pressed', String(item === button));
-          options.replaceChildren(controls);
-          front.src = src;
-          front.alt = name + ', design concept';
-          title.textContent = name;
-          body.querySelector('.merch-price').textContent = aud(cents) + ' · Concept preview';
-          description.textContent = summary;
-        });
-        choices.append(button);
-      }
-      const straight = new URLSearchParams(location.search).get('style') === 'straight';
-      (straight ? choices.children[2] : choices.firstElementChild).click();
-      body.prepend(choices);
+      body.querySelector('.merch-price').textContent = 'Coming soon';
+      const soon = el('button', 'merch-buy', 'Coming soon');
+      soon.type = 'button';
+      soon.disabled = true;
+      body.append(soon, el('p', 'merch-fit', 'Coming soon. This item cannot be purchased.'));
       article.append(photo, body);
       return article;
     }
+
     const colourField = el('fieldset', 'merch-field');
     const colourLegend = el('legend', '', 'Colour');
     const swatches = el('div', 'merch-swatches');
@@ -252,9 +245,10 @@
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', product.name + ' size');
       product.sizes.forEach((size) => {
-        const button = el('button', '', size);
+        const button = el('button', '', product.sizeLabels && product.sizeLabels[size] ? product.sizeLabels[size] : size);
         button.type = 'button';
-        button.setAttribute('aria-pressed', 'false');
+        button.dataset.size = size;
+        button.setAttribute('aria-pressed', state.size === size ? 'true' : 'false');
         button.addEventListener('click', () => {
           state.size = size;
           sizeButtons.forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
@@ -270,11 +264,14 @@
     const optionButtons = [];
     if (product.options) {
       optionField = el('fieldset', 'merch-field');
-      const legend = el('legend', '', 'Option');
+      const legend = el('legend', '', product.id === 'mug' ? 'Size' : 'Option');
       const row = el('div', 'merch-options');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', product.name + ' option');
       product.options.forEach((option) => {
-        const button = el('button', '', option.name + ' · ' + aud(option.priceCents));
+        const button = el('button', '', option.name);
         button.type = 'button';
+        button.dataset.option = option.id;
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', () => {
           state.option = option.id;
@@ -318,11 +315,11 @@
       views.append(showFront, showBack);
     }
 
-    const buy = el('button', 'merch-buy', 'Coming soon');
-    buy.type = 'button';
+    const buyButton = el('button', 'merch-buy', 'Add to cart');
+    buyButton.type = 'button';
     const status = el('p', 'merch-status');
     status.setAttribute('role', 'status');
-    const fit = el('p', 'merch-fit', product.adjustable && enabled ? 'One size, adjustable. ' + note : note);
+    const fit = el('p', 'merch-fit', note);
 
     product.colours.forEach((id) => {
       const colour = colours.get(id) || {id: id, name: id, swatch: '#2B2D31'};
@@ -345,12 +342,14 @@
     }
 
     function paint() {
-      const shots = product.images[state.colour] || {};
+      const current = product.images[state.colour] || {};
       const name = colourName(state.colour);
-      front.src = shots.front || '';
-      front.alt = product.name + ' in ' + name + (back ? ', front' : '');
+      if (front) {
+        front.src = current.front || '';
+        front.alt = product.name + ' in ' + name + (back ? ', front' : '');
+      }
       if (back) {
-        back.src = shots.back || shots.front || '';
+        back.src = current.back || current.front || '';
         back.alt = product.name + ' in ' + name + ', back';
       }
       swatches.querySelectorAll('button').forEach((button) => {
@@ -358,30 +357,25 @@
       });
       colourLegend.textContent = 'Colour · ' + name;
       const cents = product.options
-        ? (state.option ? priceOf(product, state.option) : Math.min(...product.options.map((item) => item.priceCents)))
+        ? (state.option ? priceOf(product, state.option) : product.options[0].priceCents)
         : product.priceCents;
-      const price = body.querySelector('.merch-price');
-      price.textContent = !enabled && previewCents[product.id] ? aud(previewCents[product.id]) : (product.options && !state.option ? 'From ' : '') + aud(cents);
+      body.querySelector('.merch-price').textContent = aud(cents);
       const canAdd = enabled && ready();
-      if (!enabled) buy.textContent = 'Coming soon';
-      else if (!ready()) buy.textContent = product.sizes ? 'Choose a size' : 'Choose an option';
-      else buy.textContent = 'Add to cart';
-      buy.disabled = !enabled;
-      buy.classList.toggle('is-ready', canAdd);
-      buy.setAttribute('aria-disabled', canAdd ? 'false' : 'true');
+      if (!enabled) buyButton.textContent = 'Coming soon';
+      else if (!ready()) buyButton.textContent = product.sizes ? 'Choose a size' : 'Choose an option';
+      else buyButton.textContent = 'Add to cart';
+      buyButton.disabled = !enabled;
+      buyButton.classList.toggle('is-ready', canAdd);
+      buyButton.setAttribute('aria-disabled', canAdd ? 'false' : 'true');
     }
 
-    buy.addEventListener('click', () => {
+    buyButton.addEventListener('click', () => {
       if (product.sizes && !state.size) {
-        status.textContent = enabled
-          ? 'Choose a size.'
-          : 'Choose a size. Checkout is not open yet. Nothing has been charged.';
+        status.textContent = 'Choose a size.';
         return;
       }
       if (product.options && !state.option) {
-        status.textContent = enabled
-          ? 'Choose an option.'
-          : 'Choose an option. Checkout is not open yet. Nothing has been charged.';
+        status.textContent = 'Choose an option.';
         return;
       }
       if (!enabled) {
@@ -393,20 +387,18 @@
     });
 
     body.append(colourField);
-    if (!enabled) body.append(previewOptions(product.category, product.adjustable, false));
-    else if (sizeField) body.append(sizeField);
+    if (sizeField) body.append(sizeField);
     if (optionField) body.append(optionField);
     if (enabled) body.append(qtyLabel);
     if (back) body.append(views);
-    body.append(buy, status, fit);
+    body.append(buyButton, status, fit);
     article.append(photo, body);
     paint();
     return article;
   }
 
-  for (const id of ['cap','jumper','pants','tee']) {
-    const product = window.MERCH_PRODUCTS.find(item => item.id === id);
-    if (product) root.append(card(product));
+  for (const product of window.MERCH_PRODUCTS) {
+    root.append(card(product));
   }
   renderCart();
 
@@ -419,5 +411,4 @@
     banner.hidden = false;
     banner.textContent = 'Checkout was cancelled. Nothing was charged.';
   }
-
 })();
