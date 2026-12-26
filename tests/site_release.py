@@ -37,7 +37,11 @@ with sync_playwright() as pw:
             assert 'Placeholder listing' not in body
             assert 'Example ·' not in body
             if str(path)=='index.html':
-                assert page.locator('a[href="https://api.shopthebuild.com.au/builds"]').count()==0
+                checkout=page.locator('a[href="https://api.shopthebuild.com.au/builds"]')
+                assert checkout.count()>=3
+                assert checkout.filter(has_text='Unlock build report').count()>=2
+                assert checkout.filter(has_text='Buy a build report').count()>=1
+                assert page.locator('[data-report-hook]').count()>=3
                 assert page.locator('meta[property="og:image"]').get_attribute('content')==base+'photos/vf-ss.jpg'
                 photos=page.locator('.vf-photo img, .component-photos img')
                 assert photos.count()==3
@@ -52,9 +56,16 @@ with sync_playwright() as pw:
                 text=page.locator('body').text_content()
                 assert 'AI builds are coming soon' not in text
                 assert 'A$1.10' in text and 'A$5 once for unlimited' in text
+                page.locator('[data-report-hook]').first.click()
+                assert 'Look up the car first' in (page.locator('#paywallStatus').text_content() or '')
                 page.evaluate("async()=>{shopRememberReport('saved');await applyPaywall()}")
                 assert 'unlocked' in page.locator('[data-report-hook]').first.text_content()
                 page.evaluate('shopForgetReport()')
+            if str(path)=='terms.html':
+                terms=page.locator('body').text_content() or ''
+                assert 'not open yet' not in terms
+                assert page.locator('a[href="https://api.shopthebuild.com.au/builds"]').count()>=1
+                assert 'A$1.10' in terms and 'A$5 once' in terms
         page.close()
         print(width,len(pages),'passed',flush=True)
     b.close()
