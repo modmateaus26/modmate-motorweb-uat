@@ -85,7 +85,7 @@ body.command-deck-page .vehicle-toggle a{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-height:32px;
+  min-height:44px;
   padding:0 14px;
   border-radius:999px;
   font-size:13px !important;
@@ -256,6 +256,7 @@ body.command-deck-page .nav-cta:focus-visible{background:#8FBF00;color:#0B0B0C !
   color:#D9DCE0;
   border-radius:999px;
   padding:8px 12px;
+  min-height:44px;
   font:800 13px/1 Inter,system-ui,sans-serif;
   cursor:pointer;
   white-space:nowrap;
@@ -291,7 +292,7 @@ body.command-deck-page .nav-cta:focus-visible{background:#8FBF00;color:#0B0B0C !
   background:#fff;
   color:#0B0B0C;
   padding:0 12px;
-  font:700 15px/1 Inter,system-ui,sans-serif;
+  font:700 16px/1 Inter,system-ui,sans-serif;
   letter-spacing:.04em;
   text-transform:none;
 }
@@ -344,9 +345,10 @@ body.command-deck-page .nav-cta:focus-visible{background:#8FBF00;color:#0B0B0C !
 .missing-car{
   border:0;
   background:transparent;
-  padding:0;
+  padding:8px 0;
+  min-height:44px;
   color:#C6FF00;
-  font:700 12px/1.45 Inter,system-ui,sans-serif;
+  font:700 13px/1.45 Inter,system-ui,sans-serif;
   cursor:pointer;
   text-align:left;
 }
@@ -484,6 +486,7 @@ body.command-deck-page:has(#results:not(.hidden)) .live-preview{display:block}
   color:#0B0B0C;
   font:800 12px/1 Inter,system-ui,sans-serif;
   padding:8px 12px;
+  min-height:44px;
   cursor:pointer;
 }
 .chip:hover{background:#8FBF00}
@@ -917,7 +920,7 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
   }
   body.command-deck-page nav#site-nav.is-open{display:flex !important}
   body.command-deck-page .nav-links{flex-direction:column;align-items:stretch;gap:0}
-  body.command-deck-page .nav-links a{display:block;padding:14px 4px}
+  body.command-deck-page .nav-links a{display:flex;align-items:center;min-height:44px;padding:12px 4px;font-size:15px !important}
   body.command-deck-page .nav-spacer{display:none}
   body.command-deck-page .vehicle-toggle{margin:8px 0;align-self:flex-start}
   body.command-deck-page .nav-cta{justify-content:center;margin-top:8px}
@@ -962,6 +965,26 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
   body.command-deck-page .brand{font-size:.78rem}
   .big{font-size:46px}
 }
+@media (max-width:430px){
+  .deck-hero{padding:16px 16px 8px;gap:16px}
+  .command-deck .intro h1{font-size:min(8.8vw,2.7rem)!important;margin-bottom:10px}
+  .command-deck .lede{margin-bottom:12px;font-size:15.5px}
+  .vf-photo{margin-bottom:14px}
+  .vf-photo img{height:auto;max-height:42vw}
+  .command-deck .vehicle-card{padding:14px}
+  .lookup-top{gap:10px;margin-bottom:12px}
+  .command-deck .finder-tabs{width:100%}
+  .command-deck .finder-tab{flex:1}
+  .upgrade-preview{padding:16px 14px;border-radius:18px}
+  .preview-hd{flex-wrap:wrap}
+  .veh-chip{flex-wrap:wrap}
+  .preview-cta .btn,.report-paywall button{min-height:48px}
+  .bento,.command-deck .results{padding-left:16px;padding-right:16px}
+  .card{padding:16px}
+  .mini-row{min-height:44px}
+  .c-guides .guide-list a{min-height:44px}
+  body.command-deck-page .catalog-app .stage-tabs button{min-height:44px}
+}
 
 /* Reference photography is independent of the selected vehicle. */
 .vf-photo,.component-photos figure{position:relative;margin:0;overflow:hidden;border-radius:14px;background:#191b1d}
@@ -983,6 +1006,7 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
  .component-photos img{height:46vw}
  .command-deck .intro .lede{font-size:1rem;margin-bottom:14px}
  .command-deck .vehicle-card :is(input,select,button),.topbar .menu-toggle{min-height:44px;font-size:16px}
+ .command-deck #regoLookup{font-size:16px}
  .command-deck .vehicle-card :is(select,input){min-width:0;max-width:100%}
 }
 @media(max-width:700px){
