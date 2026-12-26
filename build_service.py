@@ -1,0 +1,157 @@
+"""Account-based builds on the API host. Legacy purchase recovery stays separate."""
+from contextlib import closing
+from http.cookies import SimpleCookie
+import json
+import os
+from pathlib import Path
+import time
+
+from account_sessions import Sessions
+from ai_build_engine import generate_build
+from ai_build_policy import vehicle_key, build_request
+from build_database import connect
+from commercial import Ledger, Stripe, eligible, ORIGIN, PURPOSE
+from customer_auth import wrap_auth
+
+
+class Store:
+    def __init__(self, path, provider, lookup, inventory, generate=generate_build):
+        self.ledger = Ledger(path, provider)
+        self.sessions = Sessions(path)
+        self.inventory, self.lookup, self.generate = inventory, lookup, generate
+        with closing(connect(path)) as db, db:
+            db.execute("""CREATE TABLE IF NOT EXISTS recovery_cursor
+                       (owner TEXT PRIMARY KEY, last_id TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS commercial_limits
+                       (owner TEXT PRIMARY KEY, available BIGINT NOT NULL)""")
+
+    def webhook(self, event):
+        obj = event.get('data',{}).get('object',{})
+        meta = obj.get('metadata') or {}
+        if meta.get('purpose') != PURPOSE:
+            return False
+        if event.get('livemode') is not True:
+            raise PermissionError()
+        if event.get('type') in ('checkout.session.completed','checkout.session.async_payment_succeeded'):
+            phase = self.ledger.reconcile(meta['order'])
+            if phase == 'pending' and obj.get('payment_status') == 'paid':
+                raise RuntimeError('Pending provider confirmation')
+        return True
+
+    def throttle(self, owner):
+        with closing(connect(self.ledger.path)) as db, db:
+            now = int(time.time())
+            return db.execute("""INSERT INTO commercial_limits VALUES (?,?)
+                ON CONFLICT(owner) DO UPDATE SET available=excluded.available
+                WHERE commercial_limits.available<=?""",(owner,now+10,now)).rowcount == 1
+
+    def recover(self, owner):
+        # Bound Stripe calls and resume the next batch even across worker restarts.
+        with closing(connect(self.ledger.path)) as db, db:
+            pending = db.execute("""SELECT id FROM commercial_orders
+                WHERE owner=? AND phase='pending' AND sid IS NOT NULL
+                AND id>COALESCE((SELECT last_id FROM recovery_cursor WHERE owner=?),'')
+                ORDER BY id LIMIT 4""", (owner,owner)).fetchall()
+            if len(pending)>3:
+                db.execute("""INSERT INTO recovery_cursor(owner,last_id) VALUES (?,?)
+                    ON CONFLICT(owner) DO UPDATE SET last_id=excluded.last_id""",
+                    (owner,pending[2][0]))
+            else:
+                db.execute("DELETE FROM recovery_cursor WHERE owner=?", (owner,))
+        for oid, in pending[:3]:
+            self.ledger.reconcile(oid,owner)
+        return len(pending)>3
+
+    def action(self, owner, data):
+        action = data['action']
+        if action=='recover':
+            more = self.recover(owner)
+            return {'history':self.ledger.history(owner), 'more_pending':more}
+        if action not in ('checkout','generate'):
+            raise ValueError()
+        if action=='checkout' and os.environ.get('BUILD_SALES_OPEN')!='true':
+            raise PermissionError()
+        if not self.inventory.get('parts') or not self.inventory.get('factory'):
+            raise PermissionError()
+        reg = vehicle_key(data['state'],data['plate'])
+        record = self.lookup(reg)
+        if not record or not record.get('vin'):
+            raise PermissionError()
+        v = vehicle_key(reg.state, reg.plate, record['vin'])
+        mode, budget = data['mode'],data['budget']
+        identity, parts = eligible(record,self.inventory['factory'],self.inventory['parts'],
+                                   v.state, mode,budget)
+        request = build_request(mode,v,identity,budget)
+        if action=='checkout':
+            return self.ledger.checkout(owner,v,data['offer'])
+        # Only one independently approved part per initial report.
+        def produce():
+            result = self.generate(request,parts)
+            if len(result['parts'])!=1 or result['parts'][0]['id'] not in {p['id'] for p in parts}:
+                raise ValueError()
+            result.update(identity=identity,goal=mode)
+            return result
+        return self.ledger.generate(owner,v,produce)
+
+    def __call__(self, env, start):
+        def reply(status, body, mime='application/json'):
+            start(status,[('Content-Type',mime),('Cache-Control','no-store'),
+                          ('Referrer-Policy','same-origin'),('X-Content-Type-Options','nosniff'),
+                          ('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")])
+            return [body if isinstance(body,bytes) else json.dumps(body).encode()]
+        path = env['PATH_INFO']
+        try:
+            if env['REQUEST_METHOD']=='GET' and path in ('/builds','/builds.js','/builds.css'):
+                name,mime = {'/builds':('builds.html','text/html; charset=utf-8'),
+                             '/builds.js':('builds.js','text/javascript'),
+                             '/builds.css':('builds.css','text/css')}[path]
+                body = Path(__file__).with_name(name).read_bytes()
+                if path == '/builds' and os.getenv('BUILD_SALES_OPEN') != 'true':
+                    block = b'purchase' if self.inventory.get('factory') and self.inventory.get('parts') else b'planner'
+                    start_tag = b'<!-- ' + block + b' -->'
+                    end_tag = b'<!-- end ' + block + b' -->'
+                    before, _, tail = body.partition(start_tag)
+                    body = before + b'<p>New AI build purchases are currently closed.</p>' + tail.partition(end_tag)[2]
+                return reply('200 OK',body,mime)
+            token = SimpleCookie(env.get('HTTP_COOKIE','')).get('__Host-stb_session')
+            owner = self.sessions.account(token.value) if token else None
+            if not owner:
+                return reply('401 Unauthorized',{'error':'Sign in first.'})
+            if env['REQUEST_METHOD']=='GET':
+                return reply('200 OK',{'history':self.ledger.history(owner)})
+            if env['REQUEST_METHOD']!='POST' or env.get('HTTP_ORIGIN')!=ORIGIN:
+                raise PermissionError()
+            n = int(env.get('CONTENT_LENGTH') or 0)
+            if not 0<n<=2048 or env.get('CONTENT_TYPE')!='application/json':
+                raise ValueError()
+            data = json.loads(env['wsgi.input'].read(n))
+            if not isinstance(data,dict):
+                raise ValueError()
+            limit = ('recovery:' if data.get('action')=='recover' else 'build:') + owner
+            if not self.throttle(limit):
+                return reply('429 Too Many Requests',{'error':'Wait ten seconds before retrying.'})
+            return reply('200 OK',self.action(owner,data))
+        except PermissionError:
+            return reply('403 Forbidden',{'error':'No verified fitment or purchase access. Check My builds before paying.'})
+        except (KeyError,ValueError,TypeError):
+            return reply('400 Bad Request',{'error':'Check registration, goal and budget. No report was saved.'})
+        except Exception:
+            return reply('503 Service Unavailable',{'error':'Service unavailable. Recover purchases before retrying.'})
+
+
+def configure(lookup):
+    path = os.environ['BUILD_DATABASE_URL']
+    if not path.startswith(('postgresql://','postgres://')):
+        raise RuntimeError('Dedicated production PostgreSQL required')
+    import psycopg
+    from build_readiness import check
+    if check(path, psycopg.connect) != 'ready':
+        raise RuntimeError('Application database permissions or TLS not verified')
+    if os.environ.get('BUILD_SALES_OPEN')=='true':
+        if not (os.getenv('AI_BUILD_ENABLED')=='true' and os.getenv('OPENAI_API_KEY')
+                and os.getenv('AI_BUILD_MODEL') and os.getenv('STRIPE_WEBHOOK_SECRET')
+                and os.getenv('STRIPE_SECRET_KEY','').startswith(('sk_live_','rk_live_'))):
+            raise RuntimeError('Missing commercial configuration')
+    inventory = json.loads(os.getenv('BUILD_APPROVED_INVENTORY','{}'))
+    store = Store(path,Stripe(),lookup,inventory)
+    return store, wrap_auth(store,store.sessions,path,ORIGIN)

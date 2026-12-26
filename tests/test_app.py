@@ -226,6 +226,7 @@ class AppTests(unittest.TestCase):
             self.assertEqual(headers['Access-Control-Allow-Origin'], origin)
             self.assertEqual(headers['Vary'], 'Origin')
         _, headers, _ = call('/health', origin='https://evil.example')
+        self.assertEqual(app.DEFAULT_ORIGIN, 'https://www.shopthebuild.com.au')
         self.assertEqual(headers['Access-Control-Allow-Origin'], app.DEFAULT_ORIGIN)
         self.assertIn('https://shopthebuild.com.au', app.ALLOWED_ORIGINS)
         self.assertIn('https://www.shopthebuild.com.au', app.ALLOWED_ORIGINS)

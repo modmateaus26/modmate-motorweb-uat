@@ -18,3 +18,13 @@ class Readiness(unittest.TestCase):
                 self.assertEqual(check('fixture',connect),expected)
                 self.assertEqual(connect.call_args.kwargs['sslmode'],'verify-full')
                 self.assertEqual(db.execute.call_args_list[0].args[0],'SET TRANSACTION READ ONLY')
+
+    def test_production_connections_always_verify_host(self):
+        from unittest.mock import patch
+        import os
+        import build_database
+        with patch.dict(os.environ,BUILD_DATABASE_URL='postgresql://fixture'), \
+                patch('psycopg.connect') as connect:
+            build_database.connect(os.environ['BUILD_DATABASE_URL']).close()
+            self.assertEqual(connect.call_args.kwargs['sslmode'],'verify-full')
+            self.assertTrue(connect.call_args.kwargs['sslrootcert'].endswith('build-db-ca.pem'))
