@@ -185,7 +185,7 @@
         return;
       }
       status.textContent = matchMessage(result);
-      window.dispatchEvent(new CustomEvent('modmate:vehicle-added', { detail: { make: result.make, model: result.model, year: String(result.buildYear), body, matched: result.matched } }));
+      window.dispatchEvent(new CustomEvent('shopthebuild:vehicle-added', { detail: { make: result.make, model: result.model, year: String(result.buildYear), body, matched: result.matched } }));
       panel.open = false;
     });
   });
