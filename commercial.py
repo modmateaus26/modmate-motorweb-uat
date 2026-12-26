@@ -191,7 +191,13 @@ class Ledger:
             raise PermissionError()
         oid,offer = row
         report = make_report()
-        if len(report.get('parts',[])) != 1:
+        if report.get('guidance_mode') is True:
+            notice = report.get('notice')
+            if not isinstance(notice, str) or 'AI-generated build guidance' not in notice:
+                raise ValueError('AI guidance reports must carry the fitment disclaimer')
+            if not isinstance(report.get('parts'), list):
+                report['parts'] = []
+        elif len(report.get('parts',[])) != 1:
             raise ValueError('Only independently verified single-part reports are supported')
         with closing(connect(self.path)) as db, db:
             if offer=='single' and not db.execute("""UPDATE commercial_orders SET phase='used'

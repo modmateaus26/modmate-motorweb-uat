@@ -7,11 +7,18 @@ from pathlib import Path
 import time
 
 from account_sessions import Sessions
-from ai_build_engine import generate_build
-from ai_build_policy import vehicle_key, build_request
+from ai_build_engine import generate_build, generate_guidance
+from ai_build_policy import (AI_GUIDANCE_NOTICE, ai_guidance_mode, build_request,
+                             motorweb_guidance_identity, vehicle_key)
 from build_database import connect
 from commercial import Ledger, Stripe, eligible, ORIGIN, PURPOSE
 from customer_auth import wrap_auth
+
+GUIDANCE_PAGE = (
+    '<p><strong>AI-generated build guidance.</strong> Recommendations are not independently '
+    'verified fitment. Confirm fitment and local road legality with your workshop or parts '
+    'supplier before ordering. Parts, fitting and engineering cost extra.</p>'
+)
 
 
 class Store:
@@ -71,7 +78,9 @@ class Store:
             raise ValueError()
         if action=='checkout' and os.environ.get('BUILD_SALES_OPEN')!='true':
             raise PermissionError()
-        if not self.inventory.get('parts') or not self.inventory.get('factory'):
+        guidance = ai_guidance_mode()
+        reviewed = bool(self.inventory.get('parts') and self.inventory.get('factory'))
+        if not guidance and not reviewed:
             raise PermissionError()
         reg = vehicle_key(data['state'],data['plate'])
         record = self.lookup(reg)
@@ -79,17 +88,37 @@ class Store:
             raise PermissionError()
         v = vehicle_key(reg.state, reg.plate, record['vin'])
         mode, budget = data['mode'],data['budget']
-        identity, parts = eligible(record,self.inventory['factory'],self.inventory['parts'],
-                                   v.state, mode,budget)
-        request = build_request(mode,v,identity,budget)
+        identity = parts = None
+        verified = False
+        if reviewed:
+            try:
+                identity, parts = eligible(record,self.inventory['factory'],self.inventory['parts'],
+                                           v.state, mode,budget)
+                verified = True
+            except PermissionError:
+                if not guidance:
+                    raise
+        if not verified:
+            if not guidance:
+                raise PermissionError()
+            identity, parts = motorweb_guidance_identity(record), []
+        request = build_request(mode,v,identity,budget,guidance=not verified)
         if action=='checkout':
             return self.ledger.checkout(owner,v,data['offer'])
-        # Only one independently approved part per initial report.
         def produce():
-            result = self.generate(request,parts)
-            if len(result['parts'])!=1 or result['parts'][0]['id'] not in {p['id'] for p in parts}:
+            if verified:
+                # Only one independently approved part per initial report.
+                result = self.generate(request,parts)
+                if len(result['parts'])!=1 or result['parts'][0]['id'] not in {p['id'] for p in parts}:
+                    raise ValueError()
+                result.update(identity=identity,goal=mode)
+                return result
+            result = generate_guidance(request) if self.generate is generate_build else self.generate(request,parts)
+            if not isinstance(result, dict):
                 raise ValueError()
-            result.update(identity=identity,goal=mode)
+            result.update(identity=identity,goal=mode,guidance_mode=True,notice=AI_GUIDANCE_NOTICE)
+            result.setdefault('parts', [])
+            result.setdefault('parts_total_cents', 0)
             return result
         return self.ledger.generate(owner,v,produce)
 
@@ -106,12 +135,20 @@ class Store:
                              '/builds.js':('builds.js','text/javascript'),
                              '/builds.css':('builds.css','text/css')}[path]
                 body = Path(__file__).with_name(name).read_bytes()
+                reviewed = bool(self.inventory.get('factory') and self.inventory.get('parts'))
+                guidance = ai_guidance_mode()
                 if path == '/builds' and os.getenv('BUILD_SALES_OPEN') != 'true':
-                    block = b'purchase' if self.inventory.get('factory') and self.inventory.get('parts') else b'planner'
+                    block = b'purchase' if reviewed or guidance else b'planner'
                     start_tag = b'<!-- ' + block + b' -->'
                     end_tag = b'<!-- end ' + block + b' -->'
                     before, _, tail = body.partition(start_tag)
                     body = before + b'<p>New AI build purchases are currently closed.</p>' + tail.partition(end_tag)[2]
+                if path == '/builds' and guidance:
+                    for start_tag, end_tag in ((b'<!-- eligibility -->', b'<!-- end eligibility -->'),
+                                               (b'<!-- guidance-banner -->', b'<!-- end guidance-banner -->')):
+                        if start_tag in body:
+                            before, _, tail = body.partition(start_tag)
+                            body = before + GUIDANCE_PAGE.encode() + tail.partition(end_tag)[2]
                 return reply('200 OK',body,mime)
             token = SimpleCookie(env.get('HTTP_COOKIE','')).get('__Host-stb_session')
             owner = self.sessions.account(token.value) if token else None
