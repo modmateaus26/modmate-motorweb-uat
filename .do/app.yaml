@@ -51,6 +51,9 @@ services:
       - key: LOOKUP_RATE_LIMIT_PER_MINUTE
         scope: RUN_TIME
         value: "30"
+      - key: MERCH_ENABLED
+        scope: RUN_TIME
+        value: "false"
       - key: MOTORWEB_P12_BASE64
         scope: RUN_TIME
         type: SECRET
