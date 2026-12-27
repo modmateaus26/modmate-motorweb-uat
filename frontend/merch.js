@@ -1,7 +1,6 @@
 /* ShopTheBuild merch shop.
-   MERCH_ENABLED false: buttons say Coming soon and nothing is sent.
-   When it is true, Add to cart requires a size (or a sticker option)
-   and Buy opens Stripe Checkout with colour and size on the line. */
+   MERCH_ENABLED true: Add to cart requires a size, then Buy opens Stripe
+   Checkout with sku, colour, size and quantity on each line. */
 (() => {
   const root = document.getElementById('merchShop');
   if (!root || !Array.isArray(window.MERCH_PRODUCTS)) return;
@@ -9,11 +8,15 @@
   const previewCents = {cap: 3900, jumper: 8900, tee: 4900};
   const enabled = window.MERCH_ENABLED === true;
   const colours = new Map((window.MERCH_COLOURS || []).map((colour) => [colour.id, colour]));
-  const note = window.MERCH_SHIPPING_NOTE || 'Shipping is extra and paid by the buyer.';
+  const note = window.MERCH_SHIPPING_NOTE || 'A$9.95 flat AU shipping (free over A$100).';
+  const shippingCents = Number(window.MERCH_SHIPPING_CENTS) || 995;
+  const freeOverCents = Number(window.MERCH_FREE_SHIPPING_OVER_CENTS) || 10000;
   const api = String(window.MERCH_API_BASE || 'https://api.shopthebuild.com.au').replace(/\/$/, '');
   const cart = [];
   const cartPanel = document.getElementById('merchCart');
   const cartList = document.getElementById('merchCartList');
+  const cartItems = document.getElementById('merchCartItems');
+  const cartShipping = document.getElementById('merchCartShipping');
   const cartTotal = document.getElementById('merchCartTotal');
   const cartButton = document.getElementById('merchCheckout');
   const cartStatus = document.getElementById('merchCartStatus');
@@ -37,6 +40,14 @@
     return product.priceCents;
   }
 
+  function itemsTotal() {
+    return cart.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
+  }
+
+  function shippingFor(total) {
+    return total > freeOverCents ? 0 : shippingCents;
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -55,8 +66,15 @@
       );
       cartList.append(item);
     });
-    const total = cart.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
-    cartTotal.textContent = cart.length ? aud(total) + ' for the items. ' + note : '';
+    const items = itemsTotal();
+    const shipping = cart.length ? shippingFor(items) : 0;
+    if (cartItems) cartItems.textContent = cart.length ? 'Items ' + aud(items) : '';
+    if (cartShipping) {
+      cartShipping.textContent = cart.length
+        ? (shipping ? 'Shipping ' + aud(shipping) : 'Shipping free')
+        : '';
+    }
+    cartTotal.textContent = cart.length ? 'Total ' + aud(items + shipping) : '';
     cartPanel.hidden = cart.length === 0;
     cartButton.hidden = !enabled || cart.length === 0;
     cartButton.disabled = !enabled || cart.length === 0;
@@ -79,7 +97,7 @@
     } else {
       cart.push({
         key,
-        sku: product.id,
+        sku: product.sku || product.id,
         colour: state.colour,
         size: product.adjustable ? 'adjustable' : (state.size || ''),
         option: state.option || '',
@@ -121,7 +139,7 @@
       }
       if (cartStatus) {
         cartStatus.textContent = data.error === 'merch disabled'
-          ? 'Coming soon. Nothing has been charged.'
+          ? 'Checkout is not available yet. Nothing has been charged.'
           : 'Checkout could not be opened. Nothing has been charged.';
       }
     } catch (error) {
@@ -254,6 +272,7 @@
       product.sizes.forEach((size) => {
         const button = el('button', '', size);
         button.type = 'button';
+        button.dataset.size = size;
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', () => {
           state.size = size;
@@ -420,14 +439,4 @@
     banner.textContent = 'Checkout was cancelled. Nothing was charged.';
   }
 
-  const toggle = document.getElementById('menuToggle');
-  const nav = document.getElementById('site-nav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      nav.classList.toggle('is-open', open);
-    });
-  }
 })();

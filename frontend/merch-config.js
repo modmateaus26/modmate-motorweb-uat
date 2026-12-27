@@ -3,24 +3,20 @@
    priceCents is Australian cents: 6400 is A$64. Every colour of a garment
    uses the same price.
 
-   The API on the production-au branch charges the same cents from merch.py.
-   Update both before turning purchasing on.
+   Checkout posts to https://api.shopthebuild.com.au/api/create-merch-checkout-session
+   with { items: [{ sku, colour, size, option, quantity }], successUrl, cancelUrl }.
+   The hoodie sku is jumper. Garment sizes are S–XXL. Caps are one size, adjustable.
 
-   Purchasing stays off until fulfilment is confirmed.
-   Set MERCH_ENABLED to true here, and set MERCH_ENABLED=true on the API.
-   Both have to be on before Add to cart can open Stripe.
-
-   Shipping is not included. The buyer pays shipping. Checkout, when it is
-   switched on, collects an Australian address only and does not add a
-   postage charge.
+   Australian shipping is A$9.95 flat, free over A$100.
 
    Baby Blue, White and Black use the original mockups. Grey Marle, Navy,
    Forest Green, Maroon, Sand and Volt Lime are the same garments recolored.
-   The graphite jumper, charcoal tee and black cap are sold as Black.
-   Stickers stay on the original three artworks. */
-window.MERCH_ENABLED = false;
+   The graphite jumper, charcoal tee and black cap are sold as Black. */
+window.MERCH_ENABLED = true;
 window.MERCH_API_BASE = 'https://api.shopthebuild.com.au';
-window.MERCH_SHIPPING_NOTE = 'Shipping is extra and paid by the buyer. Posted within Australia.';
+window.MERCH_SHIPPING_CENTS = 995;
+window.MERCH_FREE_SHIPPING_OVER_CENTS = 10000;
+window.MERCH_SHIPPING_NOTE = 'A$9.95 flat AU shipping (free over A$100).';
 
 window.MERCH_COLOURS = [
   {id: 'baby-blue', name: 'Baby Blue', swatch: '#B5D4EA'},
@@ -37,6 +33,7 @@ window.MERCH_COLOURS = [
 window.MERCH_PRODUCTS = [
   {
     id: 'jumper',
+    sku: 'jumper',
     category: 'Hoodies',
     name: 'Sleeve-print hoodie',
     summary: 'A hoodie with the Build Spec emblem on the chest and down both sleeves.',
@@ -58,6 +55,7 @@ window.MERCH_PRODUCTS = [
   },
   {
     id: 'tee',
+    sku: 'tee',
     category: 'Tees',
     name: 'Build Spec tee',
     summary: 'Small chest emblem on the front. The full Build Spec graphic is on the back.',
@@ -79,6 +77,7 @@ window.MERCH_PRODUCTS = [
   },
   {
     id: 'cap',
+    sku: 'cap',
     category: 'Hats',
     name: 'Build Spec cap',
     summary: 'Structured cap with the Build Spec emblem on the front. Adjustable back.',

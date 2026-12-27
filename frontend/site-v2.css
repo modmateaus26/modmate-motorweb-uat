@@ -1,5 +1,5 @@
 /* Add space so in-page anchors sit below the sticky header */
-#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how,#motorbike,#car,#chopper,#harley-davidson,#motorbike-performance,#car-catalogue,#holley,#car-parts,#car-performance,#holley-customiser,#car-shops,#motorbike-builders,#builder-autobahn,#motorbike-workshops,#motorbike-guides,#motorbike-planner,#shop-groups,#builder-supercheap-auto,#builder-superspares,#builder-automotive-superstore{scroll-margin-top:84px}
+#finder,#guides,#workshops,#list-workshop,#contact,#about,#legal,#how,#motorbike,#car,#chopper,#harley-davidson,#motorbike-performance,#car-catalogue,#holley,#car-parts,#car-performance,#holley-customiser,#car-shops,#motorbike-builders,#builder-autobahn,#motorbike-workshops,#motorbike-guides,#motorbike-planner,#shop-groups,#builder-supercheap-auto,#builder-superspares,#builder-automotive-superstore,#examplePreview,#newsletter,#events,#submit-event{scroll-margin-top:92px}
 
 /* ShopTheBuild site additions: mobile menu, workshop directory, contact form.
    Loaded after the original stylesheets so these rules can override nav hiding under 850px. */
@@ -94,9 +94,11 @@
   }
   nav#site-nav.is-open{display:flex !important}
   nav#site-nav a{
-    display:block;
-    padding:14px clamp(20px,4vw,74px);
-    font-size:.8rem !important;
+    display:flex;
+    align-items:center;
+    min-height:44px;
+    padding:12px clamp(20px,4vw,74px);
+    font-size:.95rem !important;
   }
   nav#site-nav a:hover,
   nav#site-nav a:focus-visible{
@@ -229,7 +231,8 @@
   color:#17221c;
   border-radius:9px;
   padding:13px;
-  font:500 .93rem Inter,system-ui,sans-serif;
+  min-height:44px;
+  font:500 16px Inter,system-ui,sans-serif;
 }
 .contact-form textarea{min-height:140px;resize:vertical}
 .contact-form input[aria-invalid="true"],
@@ -243,6 +246,7 @@
   background:#C6FF00;
   color:#0B0B0C;
   padding:14px 16px;
+  min-height:48px;
   font-weight:800;
   cursor:pointer;
 }
@@ -318,7 +322,7 @@ nav#site-nav a.is-active{color:#C6FF00}
 .example-banner{margin:16px 0;padding:12px 16px;border:1px solid #8FBF00;background:#2B2D31;color:#F4F5F2;border-radius:10px;font-weight:700}
 .catalog-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0 12px}
 .catalog-search{display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:800}
-.catalog-search input,.catalog-search select{font:600 .95rem Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #c3ccd6;border-radius:9px;background:#fff;color:#111a24;width:min(100%,280px)}
+.catalog-search input,.catalog-search select{font:600 16px Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #c3ccd6;border-radius:9px;background:#fff;color:#111a24;width:min(100%,280px);min-height:44px}
 .subfilters{margin-bottom:12px}
 .catalog-status{color:#4d6170;font-size:.85rem}
 .catalog-empty{color:#4d6170}
@@ -406,4 +410,82 @@ nav#site-nav a.is-active{color:#C6FF00}
   .builder-results{grid-template-columns:1fr}
   .bike-part{grid-template-columns:auto 1fr}
   .bike-part strong{grid-column:2}
+}
+
+/* Mobile polish: 360–430px gutters, tap targets, iOS input size, footer stacking */
+.topbar .brand{
+  min-height:44px;
+  align-items:center;
+}
+.contact-intro a[href^="tel:"],
+footer a[href^="tel:"]{white-space:nowrap}
+.workshop-application input,
+.workshop-application textarea,
+.workshop-application select,
+.workshop-finder-form input,
+.workshop-finder-form select,
+#directorySuburb,
+#directorySpecialty{
+  font-size:16px;
+  min-height:44px;
+}
+.choose-plan,
+.application-submit,
+.primary-link,
+.directory-placeholder .primary-link{
+  min-height:44px;
+}
+.report-paywall{padding:22px 18px}
+.report-paywall button{min-height:44px;width:100%}
+.upgrade-preview,.cat-card,.merch-card{scroll-margin-top:92px}
+
+@media(max-width:850px){
+  .topbar{
+    position:sticky !important;
+    top:0;
+    z-index:40;
+  }
+  .topbar .brand-lockup{width:min(168px, calc(100vw - 92px))}
+  footer{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+    padding:28px 16px 36px;
+  }
+  footer .brand-lockup{width:min(196px,100%)}
+  footer p{margin:0}
+  footer p:last-child{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 14px;
+    text-align:left;
+  }
+  footer p:last-child a{
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+  }
+  .article{padding-left:16px;padding-right:16px}
+  .legal{margin-left:16px;margin-right:16px}
+  .contact-section,.workshop-partners,.method,.editorial,.guide-section{padding-left:16px;padding-right:16px}
+  .report-paywall{margin:18px 0;padding:18px 16px}
+}
+
+@media(max-width:430px){
+  .stage-tabs{gap:8px;padding-bottom:4px}
+  .stage-tabs button{flex:none}
+  .parts-grid,.cat-grid,.listing-facts,.shop-groups{grid-template-columns:1fr}
+  .part-card,.cat-card,.listing-plan,.directory-card{padding:14px}
+  .part-photo,.cat-card img{max-width:100%}
+  .merch-hero h1{font-size:clamp(2rem,9vw,2.6rem)}
+  .catalogue-hero h1{font-size:clamp(2rem,9.4vw,2.7rem);max-width:none}
+  .contact-form,.workshop-application{padding:18px 16px}
+  h1,h2,h3,.article h1,.merch-hero h1,.contact-intro h2,.partner-intro h2{
+    overflow-wrap:anywhere;
+    max-width:100%;
+  }
+  .contact-section,.contact-intro,.contact-form,.article,.merch-hero{
+    min-width:0;
+    max-width:100%;
+  }
 }
