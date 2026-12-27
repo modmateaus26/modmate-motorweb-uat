@@ -80,14 +80,67 @@
     }
     cartTotal.textContent = cart.length ? 'Total ' + aud(items + shipping) : '';
     cartPanel.hidden = cart.length === 0;
+    const dropBlocked = cart.some((line) => line.drop) && !drop01Open();
     cartButton.hidden = !enabled || cart.length === 0;
-    cartButton.disabled = !enabled || cart.length === 0;
-    cartButton.textContent = enabled ? 'Buy' : 'Coming soon';
-    cartButton.classList.toggle('is-ready', enabled && cart.length > 0);
+    cartButton.disabled = !enabled || cart.length === 0 || dropBlocked;
+    cartButton.textContent = !enabled ? 'Coming soon' : (dropBlocked ? 'Drop closed' : 'Buy');
+    cartButton.classList.toggle('is-ready', enabled && cart.length > 0 && !dropBlocked);
+    if (cartStatus && dropBlocked) {
+      cartStatus.textContent = 'Drop 01 is closed. Remove those items to buy the rest of the cart.';
+    }
+  }
+
+  function drop01EndsAt() {
+    const stamp = Date.parse(window.DROP01_ENDS_AT || '');
+    return Number.isFinite(stamp) ? stamp : 0;
+  }
+
+  function drop01Open() {
+    return Date.now() < drop01EndsAt();
+  }
+
+  function pad2(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  function paintDropCountdown() {
+    const section = document.getElementById('drop01');
+    const closed = document.getElementById('drop01Closed');
+    const label = document.getElementById('drop01CountdownLabel');
+    const days = document.getElementById('drop01Days');
+    const hours = document.getElementById('drop01Hours');
+    const minutes = document.getElementById('drop01Minutes');
+    const seconds = document.getElementById('drop01Seconds');
+    if (!section || !days || !hours || !minutes || !seconds) return drop01Open();
+    const remaining = Math.max(0, drop01EndsAt() - Date.now());
+    const open = remaining > 0;
+    const totalSeconds = Math.floor(remaining / 1000);
+    days.textContent = pad2(Math.floor(totalSeconds / 86400));
+    hours.textContent = pad2(Math.floor((totalSeconds % 86400) / 3600));
+    minutes.textContent = pad2(Math.floor((totalSeconds % 3600) / 60));
+    seconds.textContent = pad2(totalSeconds % 60);
+    section.classList.toggle('is-closed', !open);
+    section.dataset.open = open ? 'true' : 'false';
+    if (label) label.textContent = open ? 'Drop closes in' : 'Drop closed';
+    if (closed) closed.hidden = open;
+    document.querySelectorAll('.drop-card').forEach((card) => {
+      card.classList.toggle('is-closed', !open);
+      card.querySelectorAll('.merch-sizes button, .merch-buy, select').forEach((control) => {
+        control.disabled = !open;
+      });
+      const buy = card.querySelector('.merch-buy');
+      if (buy && !open) {
+        buy.textContent = 'Drop closed';
+        buy.classList.remove('is-ready');
+        buy.setAttribute('aria-disabled', 'true');
+      }
+    });
+    return open;
   }
 
   function addLine(product, state) {
     if (!enabled) return;
+    if (product.drop && !drop01Open()) return;
     if (product.sizes && !state.size) return;
     if (product.options && !state.option) return;
     const colour = colourName(state.colour);
@@ -107,6 +160,7 @@
         option: state.option || '',
         quantity: state.quantity,
         priceCents: priceOf(product, state.option),
+        drop: product.drop === true,
         label: product.name + ' — ' + extra + (state.quantity > 1 ? ' × ' + state.quantity : '')
       });
     }
@@ -116,6 +170,11 @@
 
   async function buy() {
     if (!enabled || !cart.length || !cartButton) return;
+    if (cart.some((line) => line.drop) && !drop01Open()) {
+      if (cartStatus) cartStatus.textContent = 'Drop 01 is closed. Nothing has been charged.';
+      renderCart();
+      return;
+    }
     cartButton.disabled = true;
     if (cartStatus) cartStatus.textContent = 'Opening Stripe Checkout…';
     const page = location.href.split('#')[0].split('?')[0];
@@ -144,7 +203,9 @@
       if (cartStatus) {
         cartStatus.textContent = data.error === 'merch disabled'
           ? 'Checkout is not available yet. Nothing has been charged.'
-          : 'Checkout could not be opened. Nothing has been charged.';
+          : data.error === 'Drop 01 is closed.'
+            ? 'Drop 01 is closed. Nothing has been charged.'
+            : 'Checkout could not be opened. Nothing has been charged.';
       }
     } catch (error) {
       if (cartStatus) cartStatus.textContent = 'Checkout could not be reached. Nothing has been charged.';
@@ -431,6 +492,144 @@
     const product = window.MERCH_PRODUCTS.find(item => item.id === id);
     if (product) root.append(card(product));
   }
+
+  function dropCard(product) {
+    const state = {colour: 'black', size: '', quantity: 1, view: 'front'};
+    const shots = (product.images && product.images.black) || {};
+    const article = el('article', 'drop-card');
+    article.id = product.id;
+    const photo = el('div', 'drop-photo');
+    const views = [];
+    [['front', 'Front'], ['back', 'Back'], ['sleeve', 'Sleeve']].forEach(([key, label]) => {
+      if (!shots[key]) return;
+      const image = el('img', key === 'front' ? 'is-active' : '');
+      image.src = shots[key];
+      image.alt = product.name + ', ' + label.toLowerCase();
+      image.width = 1000;
+      image.height = 1000;
+      image.dataset.view = key;
+      photo.append(image);
+      views.push([key, label, image]);
+    });
+    const body = el('div', 'merch-body');
+    body.append(
+      el('p', 'merch-kicker', product.category),
+      el('h3', '', product.name),
+      el('p', 'merch-price', aud(product.priceCents)),
+      el('p', '', product.summary),
+      el('p', 'drop-colour', 'AS Colour Black')
+    );
+    const sizeField = el('fieldset', 'merch-field');
+    const legend = el('legend', '', 'Size');
+    const row = el('div', 'merch-sizes');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', product.name + ' size');
+    const sizeButtons = [];
+    (product.sizes || []).forEach((size) => {
+      const button = el('button', '', size);
+      button.type = 'button';
+      button.dataset.size = size;
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        if (!drop01Open()) return;
+        state.size = size;
+        sizeButtons.forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
+        paint();
+      });
+      sizeButtons.push(button);
+      row.append(button);
+    });
+    sizeField.append(legend, row);
+    const qtyLabel = el('label', 'merch-field');
+    qtyLabel.append(el('span', 'merch-label', 'Quantity'));
+    const qty = document.createElement('select');
+    [1, 2, 3, 4, 5].forEach((count) => {
+      const option = el('option', '', String(count));
+      option.value = String(count);
+      qty.append(option);
+    });
+    qty.addEventListener('change', () => {
+      state.quantity = Number(qty.value) || 1;
+    });
+    qtyLabel.append(qty);
+    const viewRow = el('div', 'drop-views merch-views');
+    const viewButtons = [];
+    function setView(next) {
+      state.view = next;
+      views.forEach(([key, , image]) => image.classList.toggle('is-active', key === next));
+      viewButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', button.dataset.view === next ? 'true' : 'false');
+      });
+    }
+    views.forEach(([key, label]) => {
+      const button = el('button', '', label);
+      button.type = 'button';
+      button.dataset.view = key;
+      button.addEventListener('click', () => setView(key));
+      viewButtons.push(button);
+      viewRow.append(button);
+    });
+    setView('front');
+    const buy = el('button', 'merch-buy', 'Choose a size');
+    buy.type = 'button';
+    const status = el('p', 'merch-status');
+    status.setAttribute('role', 'status');
+    const fit = el('p', 'merch-fit', note);
+    function paint() {
+      const open = drop01Open();
+      if (!open) {
+        buy.textContent = 'Drop closed';
+        buy.disabled = true;
+        buy.classList.remove('is-ready');
+        buy.setAttribute('aria-disabled', 'true');
+        return;
+      }
+      buy.disabled = !enabled;
+      if (!enabled) buy.textContent = 'Coming soon';
+      else if (!state.size) buy.textContent = 'Choose a size';
+      else buy.textContent = 'Add to cart';
+      const canAdd = enabled && Boolean(state.size);
+      buy.classList.toggle('is-ready', canAdd);
+      buy.setAttribute('aria-disabled', canAdd ? 'false' : 'true');
+    }
+    buy.addEventListener('click', () => {
+      if (!drop01Open()) {
+        status.textContent = 'Drop 01 is closed. Nothing has been charged.';
+        return;
+      }
+      if (!state.size) {
+        status.textContent = enabled ? 'Choose a size.' : 'Choose a size. Checkout is not open yet. Nothing has been charged.';
+        return;
+      }
+      if (!enabled) {
+        status.textContent = 'Coming soon. Nothing has been charged.';
+        return;
+      }
+      addLine(product, state);
+      status.textContent = 'Added to cart.';
+    });
+    body.append(sizeField);
+    if (enabled) body.append(qtyLabel);
+    if (viewButtons.length > 1) body.append(viewRow);
+    body.append(buy, status, fit);
+    article.append(photo, body);
+    paint();
+    article._dropPaint = paint;
+    return article;
+  }
+
+  const dropRoot = document.getElementById('drop01Shop');
+  if (dropRoot && Array.isArray(window.DROP01_PRODUCTS)) {
+    window.DROP01_PRODUCTS.forEach((product) => dropRoot.append(dropCard(product)));
+  }
+  paintDropCountdown();
+  setInterval(() => {
+    const open = paintDropCountdown();
+    document.querySelectorAll('.drop-card').forEach((card) => {
+      if (typeof card._dropPaint === 'function') card._dropPaint();
+    });
+    if (!open) renderCart();
+  }, 1000);
   renderCart();
 
   const params = new URLSearchParams(location.search);

@@ -17,6 +17,99 @@ window.MERCH_SHIPPING_CENTS = 995;
 window.MERCH_FREE_SHIPPING_OVER_CENTS = 10000;
 window.MERCH_SHIPPING_NOTE = 'A$9.95 flat AU shipping (free over A$100).';
 
+/* Drop 01 closes at this timestamp. Change this one constant to move the
+   countdown and to stop buying on the merch page. Default is 14 days after
+   go-live on 27 December 2026, Melbourne time. Keep the API constant
+   DROP01_ENDS_AT on the same instant. */
+window.DROP01_ENDS_AT = '2027-01-10T00:00:00+11:00';
+window.DROP01_SIZES = ['S', 'M', 'L', 'XL', '2XL'];
+window.DROP01_PRODUCTS = [
+  {
+    id: 'drop01-tee-1',
+    sku: 'drop01-tee-1',
+    drop: true,
+    category: 'Drop 01 · Tee',
+    name: 'STB Badge / From Spec to Street Tee',
+    summary: 'AS Colour black tee. STB badge on the chest, From Spec to Street on the back, and the sleeve band on both sleeves.',
+    priceCents: 5500,
+    sizes: window.DROP01_SIZES,
+    colours: ['black'],
+    images: {black: {front: 'merch/drop01/tee-1-front.webp', back: 'merch/drop01/tee-1-back.webp', sleeve: 'merch/drop01/tee-1-sleeve.webp'}}
+  },
+  {
+    id: 'drop01-tee-2',
+    sku: 'drop01-tee-2',
+    drop: true,
+    category: 'Drop 01 · Tee',
+    name: 'Build Spec Lockup Sleeve Tee',
+    summary: 'AS Colour black tee. Build Spec lockup on the chest and the sleeve band on both sleeves.',
+    priceCents: 5500,
+    sizes: window.DROP01_SIZES,
+    colours: ['black'],
+    images: {black: {front: 'merch/drop01/tee-2-front.webp', back: 'merch/drop01/tee-2-back.webp', sleeve: 'merch/drop01/tee-2-sleeve.webp'}}
+  },
+  {
+    id: 'drop01-tee-3',
+    sku: 'drop01-tee-3',
+    drop: true,
+    category: 'Drop 01 · Tee',
+    name: 'STB Minimal Tee',
+    summary: 'AS Colour black tee. Large STB type on the chest and the sleeve band on both sleeves.',
+    priceCents: 5500,
+    sizes: window.DROP01_SIZES,
+    colours: ['black'],
+    images: {black: {front: 'merch/drop01/tee-3-front.webp', back: 'merch/drop01/tee-3-back.webp', sleeve: 'merch/drop01/tee-3-sleeve.webp'}}
+  },
+  {
+    id: 'drop01-tee-5',
+    sku: 'drop01-tee-5',
+    drop: true,
+    category: 'Drop 01 · Tee',
+    name: 'Build Sheet Tee',
+    summary: 'AS Colour black tee. STB badge on the chest, Build Sheet on the back, and the sleeve band on both sleeves.',
+    priceCents: 5500,
+    sizes: window.DROP01_SIZES,
+    colours: ['black'],
+    images: {black: {front: 'merch/drop01/tee-5-front.webp', back: 'merch/drop01/tee-5-back.webp', sleeve: 'merch/drop01/tee-5-sleeve.webp'}}
+  },
+  {
+    id: 'drop01-jumper-1',
+    sku: 'drop01-jumper-1',
+    drop: true,
+    category: 'Drop 01 · Jumper',
+    name: 'STB From Spec to Street Hoodie',
+    summary: 'AS Colour black hoodie. STB on the chest and the From Spec to Street graphic on the back.',
+    priceCents: 7900,
+    sizes: window.DROP01_SIZES,
+    colours: ['black'],
+    images: {black: {front: 'merch/drop01/jumper-1-front.webp', back: 'merch/drop01/jumper-1-back.webp'}}
+  },
+  {
+    id: 'drop01-jumper-2',
+    sku: 'drop01-jumper-2',
+    drop: true,
+    category: 'Drop 01 · Jumper',
+    name: 'Build Spec Lockup Sleeve Hoodie',
+    summary: 'AS Colour black hoodie. Build Spec lockup on the chest and down both sleeves.',
+    priceCents: 8900,
+    sizes: window.DROP01_SIZES,
+    colours: ['black'],
+    images: {black: {front: 'merch/drop01/jumper-2-front.webp', back: 'merch/drop01/jumper-2-back.webp', sleeve: 'merch/drop01/jumper-2-sleeve.webp'}}
+  },
+  {
+    id: 'drop01-jumper-5',
+    sku: 'drop01-jumper-5',
+    drop: true,
+    category: 'Drop 01 · Jumper',
+    name: 'Build Sheet Hoodie',
+    summary: 'AS Colour black hoodie. STB badge on the chest and the Build Sheet graphic on the back.',
+    priceCents: 7900,
+    sizes: window.DROP01_SIZES,
+    colours: ['black'],
+    images: {black: {front: 'merch/drop01/jumper-5-front.webp', back: 'merch/drop01/jumper-5-back.webp'}}
+  }
+];
+
 window.MERCH_COLOURS = [
   {id: 'black', name: 'Black', swatch: '#2B2D31'},
   {id: 'navy', name: 'Navy', swatch: '#1A2330'},
