@@ -32,6 +32,19 @@
     return colour ? colour.name : id;
   }
 
+  function orderableColours(product) {
+    return Array.isArray(product.orderableColours) ? product.orderableColours : product.colours;
+  }
+
+  function isOrderable(product, colourId) {
+    return orderableColours(product).includes(colourId);
+  }
+
+  function defaultColour(product) {
+    const available = orderableColours(product);
+    return available[0] || product.colours[0];
+  }
+
   function priceOf(product, optionId) {
     if (product.options) {
       const option = product.options.find((item) => item.id === optionId);
@@ -45,7 +58,7 @@
   }
 
   function shippingFor(total) {
-    return total > freeOverCents ? 0 : shippingCents;
+    return total >= freeOverCents ? 0 : shippingCents;
   }
 
   function el(tag, className, text) {
@@ -84,6 +97,7 @@
 
   function addLine(product, state) {
     if (!enabled) return;
+    if (!isOrderable(product, state.colour)) return;
     if (product.sizes && !state.size) return;
     if (product.options && !state.option) return;
     const colour = colourName(state.colour);
@@ -112,6 +126,13 @@
 
   async function buy() {
     if (!enabled || !cart.length || !cartButton) return;
+    if (cart.some((line) => {
+      const product = window.MERCH_PRODUCTS.find((item) => (item.sku || item.id) === line.sku || item.id === line.sku);
+      return product && !isOrderable(product, line.colour);
+    })) {
+      if (cartStatus) cartStatus.textContent = 'A colour in the cart is coming soon. Remove it before checkout.';
+      return;
+    }
     cartButton.disabled = true;
     if (cartStatus) cartStatus.textContent = 'Opening Stripe Checkout…';
     const page = location.href.split('#')[0].split('?')[0];
@@ -187,7 +208,7 @@
 
   function card(product) {
     const state = {
-      colour: product.colours[0],
+      colour: defaultColour(product),
       size: '',
       option: '',
       quantity: 1,
@@ -345,19 +366,28 @@
 
     product.colours.forEach((id) => {
       const colour = colours.get(id) || {id: id, name: id, swatch: '#2B2D31'};
+      const wrap = el('div', 'merch-swatch');
       const button = document.createElement('button');
+      const comingSoon = !isOrderable(product, id);
       button.type = 'button';
-      button.title = colour.name;
+      button.title = comingSoon ? colour.name + ' · Coming soon' : colour.name;
       button.setAttribute('aria-label', colour.name);
       button.style.background = colour.swatch;
+      if (comingSoon) {
+        button.classList.add('is-coming-soon');
+        button.dataset.comingSoon = 'true';
+      }
       button.addEventListener('click', () => {
         state.colour = id;
         paint();
       });
-      swatches.append(button);
+      wrap.append(button);
+      if (comingSoon) wrap.append(el('span', 'merch-swatch-soon', 'Coming soon'));
+      swatches.append(wrap);
     });
 
     function ready() {
+      if (!isOrderable(product, state.colour)) return false;
       if (product.sizes && !state.size) return false;
       if (product.options && !state.option) return false;
       return true;
@@ -375,7 +405,9 @@
       swatches.querySelectorAll('button').forEach((button) => {
         button.setAttribute('aria-pressed', button.getAttribute('aria-label') === name ? 'true' : 'false');
       });
-      colourLegend.textContent = 'Colour · ' + name;
+      colourLegend.textContent = isOrderable(product, state.colour)
+        ? 'Colour · ' + name
+        : 'Colour · ' + name + ' · Coming soon';
       const cents = product.options
         ? (state.option ? priceOf(product, state.option) : Math.min(...product.options.map((item) => item.priceCents)))
         : product.priceCents;
@@ -383,14 +415,19 @@
       price.textContent = !enabled && previewCents[product.id] ? aud(previewCents[product.id]) : (product.options && !state.option ? 'From ' : '') + aud(cents);
       const canAdd = enabled && ready();
       if (!enabled) buy.textContent = 'Coming soon';
+      else if (!isOrderable(product, state.colour)) buy.textContent = 'Coming soon';
       else if (!ready()) buy.textContent = product.sizes ? 'Choose a size' : 'Choose an option';
       else buy.textContent = 'Add to cart';
-      buy.disabled = !enabled;
+      buy.disabled = !enabled || !isOrderable(product, state.colour);
       buy.classList.toggle('is-ready', canAdd);
       buy.setAttribute('aria-disabled', canAdd ? 'false' : 'true');
     }
 
     buy.addEventListener('click', () => {
+      if (!isOrderable(product, state.colour)) {
+        status.textContent = 'This colour is coming soon. Choose another colour to add to cart.';
+        return;
+      }
       if (product.sizes && !state.size) {
         status.textContent = enabled
           ? 'Choose a size.'

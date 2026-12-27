@@ -83,12 +83,20 @@ with sync_playwright() as pw:
         assert p.locator('#jumper .merch-sizes button').all_text_contents() == ['S', 'M', 'L', 'XL', 'XXL']
         assert p.locator('#tee .merch-sizes button').all_text_contents() == ['S', 'M', 'L', 'XL', 'XXL']
         assert p.locator('#cap .merch-sizes button').count() == 0
-        assert p.locator('#jumper img').first.get_attribute('src') == 'merch/jumper-baby-blue.webp'
-        assert p.locator('#tee img.is-front').get_attribute('src') == 'merch/tee-baby-blue-front.webp'
-        assert p.locator('#tee img.is-back').get_attribute('src') == 'merch/tee-baby-blue-back.webp'
-        assert p.locator('#cap img').first.get_attribute('src') == 'merch/cap-baby-blue.webp'
+        assert p.locator('#jumper img').first.get_attribute('src') == 'merch/jumper-black.webp'
+        assert p.locator('#tee img.is-front').get_attribute('src') == 'merch/tee-black-front.webp'
+        assert p.locator('#tee img.is-back').get_attribute('src') == 'merch/tee-black-back.webp'
+        assert p.locator('#cap img').first.get_attribute('src') == 'merch/cap-black.webp'
+        assert p.locator('#jumper .merch-swatch-soon').count() == 5
+        assert p.locator('#tee .merch-swatch-soon').count() == 5
+        assert p.locator('#cap .merch-swatch-soon').count() == 6
         p.locator('#jumper .merch-swatches button[aria-label="Sand"]').click()
         assert p.locator('#jumper img').first.get_attribute('src') == 'merch/jumper-sand.webp'
+        assert 'Coming soon' in p.locator('#jumper .merch-field legend').first.evaluate('el => el.textContent')
+        assert p.locator('#jumper .merch-buy').inner_text() == 'Coming soon'
+        assert p.locator('#jumper .merch-buy').is_disabled()
+        p.locator('#jumper .merch-swatches button[aria-label="Navy"]').click()
+        assert p.locator('#jumper img').first.get_attribute('src') == 'merch/jumper-navy.webp'
         p.locator('#tee .merch-swatches button[aria-label="Black"]').click()
         assert p.locator('#tee img.is-front').get_attribute('src') == 'merch/tee-black-front.webp'
         assert p.locator('#tee img.is-back').get_attribute('src') == 'merch/tee-black-back.webp'
@@ -128,6 +136,7 @@ with sync_playwright() as pw:
         assert 'Items A$104' in cart
         assert 'Shipping free' in cart
         assert 'Total A$104' in cart
+        p.locator('#cap .merch-swatches button[aria-label="Forest Green"]').click()
         p.locator('#cap .merch-buy').click()
         p.locator('#merchCheckout').click()
         p.wait_for_url('**/merch.html?merch=success')
@@ -135,9 +144,9 @@ with sync_playwright() as pw:
         payload = checkout_bodies[-1]
         assert set(payload) == {'items', 'successUrl', 'cancelUrl'}
         items = {(item['sku'], item['colour'], item['size'], item['option'], item['quantity']) for item in payload['items']}
-        assert ('jumper', 'sand', 'M', '', 1) in items
+        assert ('jumper', 'navy', 'M', '', 1) in items
         assert ('tee', 'black', 'L', '', 1) in items
-        assert ('cap', 'baby-blue', 'adjustable', '', 1) in items
+        assert ('cap', 'forest-green', 'adjustable', '', 1) in items
         assert payload['successUrl'].endswith('merch.html?merch=success')
         assert payload['cancelUrl'].endswith('merch.html?merch=cancelled')
         assert 'If Stripe took the payment' in p.locator('#merchBanner').inner_text()

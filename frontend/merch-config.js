@@ -11,7 +11,10 @@
 
    Baby Blue, White and Black use the original mockups. Grey Marle, Navy,
    Forest Green, Maroon, Sand and Volt Lime are the same garments recolored.
-   The graphite jumper, charcoal tee and black cap are sold as Black. */
+   The graphite jumper, charcoal tee and black cap are sold as Black.
+
+   orderableColours lists Printful colours that checkout can fulfil today.
+   Other swatches stay visible as Coming soon until a Printful variant exists. */
 window.MERCH_ENABLED = true;
 window.MERCH_API_BASE = 'https://api.shopthebuild.com.au';
 window.MERCH_SHIPPING_CENTS = 995;
@@ -41,6 +44,7 @@ window.MERCH_PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     frame: 'portrait',
     colours: ['baby-blue', 'white', 'black', 'grey-marle', 'navy', 'forest-green', 'maroon', 'sand', 'volt-lime'],
+    orderableColours: ['black', 'navy', 'forest-green', 'maroon'],
     images: {
       'baby-blue': {front: 'merch/jumper-baby-blue.webp'},
       white: {front: 'merch/jumper-white.webp'},
@@ -63,6 +67,7 @@ window.MERCH_PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     frame: 'portrait',
     colours: ['baby-blue', 'white', 'black', 'grey-marle', 'navy', 'forest-green', 'maroon', 'sand', 'volt-lime'],
+    orderableColours: ['black', 'navy', 'forest-green', 'maroon'],
     images: {
       'baby-blue': {front: 'merch/tee-baby-blue-front.webp', back: 'merch/tee-baby-blue-back.webp'},
       white: {front: 'merch/tee-white-front.webp', back: 'merch/tee-white-back.webp'},
@@ -85,6 +90,7 @@ window.MERCH_PRODUCTS = [
     adjustable: true,
     frame: 'square',
     colours: ['baby-blue', 'white', 'black', 'grey-marle', 'navy', 'forest-green', 'maroon', 'sand', 'volt-lime'],
+    orderableColours: ['black', 'navy', 'forest-green'],
     images: {
       'baby-blue': {front: 'merch/cap-baby-blue.webp'},
       white: {front: 'merch/cap-white.webp'},
