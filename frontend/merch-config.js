@@ -9,12 +9,8 @@
 
    Australian shipping is A$9.95 flat, free over A$100.
 
-   Baby Blue, White and Black use the original mockups. Grey Marle, Navy,
-   Forest Green, Maroon, Sand and Volt Lime are the same garments recolored.
-   The graphite jumper, charcoal tee and black cap are sold as Black.
-
-   orderableColours lists Printful colours that checkout can fulfil today.
-   Other swatches stay visible as Coming soon until a Printful variant exists. */
+   Each product lists only Printful colours that checkout can fulfil.
+   Lime is tee-only. Hoodie and cap have no Lime colour. */
 window.MERCH_ENABLED = true;
 window.MERCH_API_BASE = 'https://api.shopthebuild.com.au';
 window.MERCH_SHIPPING_CENTS = 995;
@@ -22,15 +18,19 @@ window.MERCH_FREE_SHIPPING_OVER_CENTS = 10000;
 window.MERCH_SHIPPING_NOTE = 'A$9.95 flat AU shipping (free over A$100).';
 
 window.MERCH_COLOURS = [
-  {id: 'baby-blue', name: 'Baby Blue', swatch: '#B5D4EA'},
-  {id: 'white', name: 'White', swatch: '#F4F5F2'},
   {id: 'black', name: 'Black', swatch: '#2B2D31'},
-  {id: 'grey-marle', name: 'Grey Marle', swatch: '#AEAEAC'},
-  {id: 'navy', name: 'Navy', swatch: '#182646'},
-  {id: 'forest-green', name: 'Forest Green', swatch: '#12382A'},
-  {id: 'maroon', name: 'Maroon', swatch: '#68202E'},
-  {id: 'sand', name: 'Sand', swatch: '#CCB496'},
-  {id: 'volt-lime', name: 'Volt Lime', swatch: '#C6FF00'}
+  {id: 'navy', name: 'Navy', swatch: '#1A2330'},
+  {id: 'forest-green', name: 'Forest Green', swatch: '#1A3B23'},
+  {id: 'spruce', name: 'Spruce', swatch: '#183A31'},
+  {id: 'maroon', name: 'Maroon', swatch: '#47001B'},
+  {id: 'white', name: 'White', swatch: '#F4F5F2'},
+  {id: 'light-blue', name: 'Light Blue', swatch: '#A1C5E1'},
+  {id: 'sport-grey', name: 'Sport Grey', swatch: '#9B969C'},
+  {id: 'sand', name: 'Sand', swatch: '#D6C0AB'},
+  {id: 'stone', name: 'Stone', swatch: '#D6BDAD'},
+  {id: 'dark-grey', name: 'Dark Grey', swatch: '#39353A'},
+  {id: 'cranberry', name: 'Cranberry', swatch: '#A3001B'},
+  {id: 'lime', name: 'Lime', swatch: '#A3E05A'}
 ];
 
 window.MERCH_PRODUCTS = [
@@ -43,18 +43,16 @@ window.MERCH_PRODUCTS = [
     priceCents: 6400,
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     frame: 'portrait',
-    colours: ['baby-blue', 'white', 'black', 'grey-marle', 'navy', 'forest-green', 'maroon', 'sand', 'volt-lime'],
-    orderableColours: ['black', 'navy', 'forest-green', 'maroon'],
+    colours: ['black', 'navy', 'forest-green', 'maroon', 'white', 'light-blue', 'sport-grey', 'sand'],
     images: {
-      'baby-blue': {front: 'merch/jumper-baby-blue.webp'},
-      white: {front: 'merch/jumper-white.webp'},
       black: {front: 'merch/jumper-black.webp'},
-      'grey-marle': {front: 'merch/jumper-grey-marle.webp'},
       navy: {front: 'merch/jumper-navy.webp'},
       'forest-green': {front: 'merch/jumper-forest-green.webp'},
       maroon: {front: 'merch/jumper-maroon.webp'},
-      sand: {front: 'merch/jumper-sand.webp'},
-      'volt-lime': {front: 'merch/jumper-volt-lime.webp'}
+      white: {front: 'merch/jumper-white.webp'},
+      'light-blue': {front: 'merch/jumper-baby-blue.webp'},
+      'sport-grey': {front: 'merch/jumper-grey-marle.webp'},
+      sand: {front: 'merch/jumper-sand.webp'}
     }
   },
   {
@@ -66,18 +64,17 @@ window.MERCH_PRODUCTS = [
     priceCents: 4000,
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     frame: 'portrait',
-    colours: ['baby-blue', 'white', 'black', 'grey-marle', 'navy', 'forest-green', 'maroon', 'sand', 'volt-lime'],
-    orderableColours: ['black', 'navy', 'forest-green', 'maroon'],
+    colours: ['black', 'navy', 'forest-green', 'maroon', 'white', 'light-blue', 'sport-grey', 'sand', 'lime'],
     images: {
-      'baby-blue': {front: 'merch/tee-baby-blue-front.webp', back: 'merch/tee-baby-blue-back.webp'},
-      white: {front: 'merch/tee-white-front.webp', back: 'merch/tee-white-back.webp'},
       black: {front: 'merch/tee-black-front.webp', back: 'merch/tee-black-back.webp'},
-      'grey-marle': {front: 'merch/tee-grey-marle-front.webp', back: 'merch/tee-grey-marle-back.webp'},
       navy: {front: 'merch/tee-navy-front.webp', back: 'merch/tee-navy-back.webp'},
       'forest-green': {front: 'merch/tee-forest-green-front.webp', back: 'merch/tee-forest-green-back.webp'},
       maroon: {front: 'merch/tee-maroon-front.webp', back: 'merch/tee-maroon-back.webp'},
+      white: {front: 'merch/tee-white-front.webp', back: 'merch/tee-white-back.webp'},
+      'light-blue': {front: 'merch/tee-baby-blue-front.webp', back: 'merch/tee-baby-blue-back.webp'},
+      'sport-grey': {front: 'merch/tee-grey-marle-front.webp', back: 'merch/tee-grey-marle-back.webp'},
       sand: {front: 'merch/tee-sand-front.webp', back: 'merch/tee-sand-back.webp'},
-      'volt-lime': {front: 'merch/tee-volt-lime-front.webp', back: 'merch/tee-volt-lime-back.webp'}
+      lime: {front: 'merch/tee-volt-lime-front.webp', back: 'merch/tee-volt-lime-back.webp'}
     }
   },
   {
@@ -89,18 +86,16 @@ window.MERCH_PRODUCTS = [
     priceCents: 3000,
     adjustable: true,
     frame: 'square',
-    colours: ['baby-blue', 'white', 'black', 'grey-marle', 'navy', 'forest-green', 'maroon', 'sand', 'volt-lime'],
-    orderableColours: ['black', 'navy', 'forest-green'],
+    colours: ['black', 'navy', 'spruce', 'white', 'light-blue', 'stone', 'dark-grey', 'cranberry'],
     images: {
-      'baby-blue': {front: 'merch/cap-baby-blue.webp'},
-      white: {front: 'merch/cap-white.webp'},
       black: {front: 'merch/cap-black.webp'},
-      'grey-marle': {front: 'merch/cap-grey-marle.webp'},
       navy: {front: 'merch/cap-navy.webp'},
-      'forest-green': {front: 'merch/cap-forest-green.webp'},
-      maroon: {front: 'merch/cap-maroon.webp'},
-      sand: {front: 'merch/cap-sand.webp'},
-      'volt-lime': {front: 'merch/cap-volt-lime.webp'}
+      spruce: {front: 'merch/cap-forest-green.webp'},
+      white: {front: 'merch/cap-white.webp'},
+      'light-blue': {front: 'merch/cap-baby-blue.webp'},
+      stone: {front: 'merch/cap-sand.webp'},
+      'dark-grey': {front: 'merch/cap-dark-grey.webp'},
+      cranberry: {front: 'merch/cap-cranberry.webp'}
     }
   },
   {
