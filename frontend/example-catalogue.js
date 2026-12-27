@@ -108,7 +108,7 @@
         <div class="cat-chips" role="list">${items.map((make) => (
           `<a href="${esc(base)}catalog.html#example-${esc(make.slug)}">${esc(make.name)}</a>`
         )).join('')}</div>
-        <p class="cat-status">${state.checked.length} checked products for Toyota, Nissan, Mazda, Subaru, Mitsubishi, Honda and Ford.</p>`;
+        <p class="cat-status">${state.checked.length} checked products for Toyota, Nissan, Mazda, Subaru, Mitsubishi, Honda, Ford, Holden, Hyundai, Volkswagen, Isuzu and Kia.</p>`;
     }
 
     function renderFull() {
