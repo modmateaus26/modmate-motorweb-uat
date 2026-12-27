@@ -45,6 +45,26 @@ CATALOG = (
     ('hoodie', 'maroon', 'L', 6400, 5744819077),
     ('hoodie', 'maroon', 'XL', 6400, 5744819104),
     ('hoodie', 'maroon', '2XL', 6400, 5744819152),
+    ('hoodie', 'white', 'S', 6400, 5744824228),
+    ('hoodie', 'white', 'M', 6400, 5744824395),
+    ('hoodie', 'white', 'L', 6400, 5744824438),
+    ('hoodie', 'white', 'XL', 6400, 5744824573),
+    ('hoodie', 'white', '2XL', 6400, 5744824606),
+    ('hoodie', 'light-blue', 'S', 6400, 5744824712),
+    ('hoodie', 'light-blue', 'M', 6400, 5744824794),
+    ('hoodie', 'light-blue', 'L', 6400, 5744824956),
+    ('hoodie', 'light-blue', 'XL', 6400, 5744825080),
+    ('hoodie', 'light-blue', '2XL', 6400, 5744825153),
+    ('hoodie', 'sport-grey', 'S', 6400, 5744825475),
+    ('hoodie', 'sport-grey', 'M', 6400, 5744825548),
+    ('hoodie', 'sport-grey', 'L', 6400, 5744825565),
+    ('hoodie', 'sport-grey', 'XL', 6400, 5744825654),
+    ('hoodie', 'sport-grey', '2XL', 6400, 5744825696),
+    ('hoodie', 'sand', 'S', 6400, 5744825790),
+    ('hoodie', 'sand', 'M', 6400, 5744825904),
+    ('hoodie', 'sand', 'L', 6400, 5744825920),
+    ('hoodie', 'sand', 'XL', 6400, 5744826102),
+    ('hoodie', 'sand', '2XL', 6400, 5744826526),
     ('tee', 'black', 'S', 4000, 5742930727),
     ('tee', 'black', 'M', 4000, 5742930728),
     ('tee', 'black', 'L', 4000, 5742930729),
@@ -65,9 +85,39 @@ CATALOG = (
     ('tee', 'maroon', 'L', 4000, 5744820956),
     ('tee', 'maroon', 'XL', 4000, 5744821214),
     ('tee', 'maroon', '2XL', 4000, 5744821235),
+    ('tee', 'white', 'S', 4000, 5744826548),
+    ('tee', 'white', 'M', 4000, 5744826663),
+    ('tee', 'white', 'L', 4000, 5744826893),
+    ('tee', 'white', 'XL', 4000, 5744826923),
+    ('tee', 'white', '2XL', 4000, 5744826956),
+    ('tee', 'light-blue', 'S', 4000, 5744827034),
+    ('tee', 'light-blue', 'M', 4000, 5744827104),
+    ('tee', 'light-blue', 'L', 4000, 5744827167),
+    ('tee', 'light-blue', 'XL', 4000, 5744827372),
+    ('tee', 'light-blue', '2XL', 4000, 5744827507),
+    ('tee', 'sport-grey', 'S', 4000, 5744827642),
+    ('tee', 'sport-grey', 'M', 4000, 5744827811),
+    ('tee', 'sport-grey', 'L', 4000, 5744827918),
+    ('tee', 'sport-grey', 'XL', 4000, 5744827990),
+    ('tee', 'sport-grey', '2XL', 4000, 5744828162),
+    ('tee', 'sand', 'S', 4000, 5744828211),
+    ('tee', 'sand', 'M', 4000, 5744828258),
+    ('tee', 'sand', 'L', 4000, 5744828486),
+    ('tee', 'sand', 'XL', 4000, 5744828737),
+    ('tee', 'sand', '2XL', 4000, 5744828766),
+    ('tee', 'lime', 'S', 4000, 5744832088),
+    ('tee', 'lime', 'M', 4000, 5744832299),
+    ('tee', 'lime', 'L', 4000, 5744832447),
+    ('tee', 'lime', 'XL', 4000, 5744832574),
+    ('tee', 'lime', '2XL', 4000, 5744832679),
     ('cap', 'black', 'one-size', 3000, 5742936769),
     ('cap', 'navy', 'one-size', 3000, 5744821479),
-    ('cap', 'forest-green', 'one-size', 3000, 5744821526),
+    ('cap', 'spruce', 'one-size', 3000, 5744821526),
+    ('cap', 'white', 'one-size', 3000, 5744828828),
+    ('cap', 'light-blue', 'one-size', 3000, 5744828947),
+    ('cap', 'stone', 'one-size', 3000, 5744828963),
+    ('cap', 'dark-grey', 'one-size', 3000, 5744830304),
+    ('cap', 'cranberry', 'one-size', 3000, 5744830476),
     ('sticker', 'white', '3x3', 700, 5742940247),
     ('sticker', 'white', '4x4', 700, 5742940250),
     ('mug', 'black', '11oz', 2400, 5742943591),
@@ -287,6 +337,9 @@ class MerchCheckoutTests(unittest.TestCase):
             {'sku': 'jumper', 'colour': 'navy', 'size': 'XXL', 'option': '', 'quantity': 1},
             {'sku': 'tee', 'colour': 'Forest Green', 'size': 'M', 'option': '', 'quantity': 1},
             {'sku': 'hats', 'colour': 'forest-green', 'size': 'adjustable', 'option': '', 'quantity': 1},
+            {'sku': 'jumper', 'colour': 'baby-blue', 'size': 'M', 'quantity': 1},
+            {'sku': 'tee', 'colour': 'grey-marle', 'size': 'L', 'quantity': 1},
+            {'sku': 'tee', 'colour': 'volt-lime', 'size': 'XL', 'quantity': 1},
             {'sku': 'sticker-sheet', 'colour': 'white', 'size': '4x4', 'quantity': 1},
         ])
         self.assertEqual(lines[0]['sku'], 'hoodie')
@@ -298,21 +351,29 @@ class MerchCheckoutTests(unittest.TestCase):
         self.assertEqual(lines[1]['sync_variant_id'], 5744820471)
         self.assertEqual(lines[1]['detail'], 'Forest Green, size M')
         self.assertEqual(lines[2]['sku'], 'cap')
+        self.assertEqual(lines[2]['colour'], 'spruce')
         self.assertEqual(lines[2]['sync_variant_id'], 5744821526)
-        self.assertEqual(lines[2]['detail'], 'Forest Green, one size')
-        self.assertEqual(lines[3]['sku'], 'sticker')
-        self.assertEqual(lines[3]['sync_variant_id'], 5742940250)
+        self.assertEqual(lines[2]['detail'], 'Spruce, one size')
+        self.assertEqual(lines[3]['colour'], 'light-blue')
+        self.assertEqual(lines[3]['sync_variant_id'], 5744824794)
+        self.assertEqual(lines[4]['colour'], 'sport-grey')
+        self.assertEqual(lines[4]['sync_variant_id'], 5744827918)
+        self.assertEqual(lines[5]['colour'], 'lime')
+        self.assertEqual(lines[5]['sync_variant_id'], 5744832574)
+        self.assertEqual(lines[5]['detail'], 'Lime, size XL')
+        self.assertEqual(lines[6]['sku'], 'sticker')
+        self.assertEqual(lines[6]['sync_variant_id'], 5742940250)
 
     def test_validation_errors(self):
         self._enable()
         cases = (
             ({'items': []}, 'Choose at least one item.'),
             ({'items': [{'sku': 'poster', 'colour': 'black', 'size': 'M'}]}, 'Unknown item.'),
-            ({'items': [{'sku': 'hoodie', 'colour': 'white', 'size': 'M'}]}, 'That colour is not available.'),
-            ({'items': [{'sku': 'hoodie', 'colour': 'baby-blue', 'size': 'M'}]}, 'That colour is not available.'),
-            ({'items': [{'sku': 'tee', 'colour': 'volt-lime', 'size': 'M'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'hoodie', 'colour': 'volt-lime', 'size': 'M'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'hoodie', 'colour': 'lime', 'size': 'M'}]}, 'That colour is not available.'),
             ({'items': [{'sku': 'cap', 'colour': 'maroon', 'size': 'adjustable'}]}, 'That colour is not available.'),
-            ({'items': [{'sku': 'cap', 'colour': 'grey-marle', 'size': 'adjustable'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'cap', 'colour': 'volt-lime', 'size': 'adjustable'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'cap', 'colour': 'lime', 'size': 'adjustable'}]}, 'That colour is not available.'),
             ({'items': [{'sku': 'tee', 'colour': 'black'}]}, 'Choose a size.'),
             ({'items': [{'sku': 'hoodie', 'colour': 'black', 'size': 'M', 'quantity': 0}]}, 'Quantity is not available.'),
             ({'items': [{'sku': 'hoodie', 'colour': 'black', 'size': 'M', 'quantity': 11}]}, 'Quantity is not available.'),

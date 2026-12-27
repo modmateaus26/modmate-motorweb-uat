@@ -699,7 +699,7 @@ class MerchTests(unittest.TestCase):
             'items': [
                 {'sku': 'jumper', 'colour': 'navy', 'size': 'XXL', 'option': '', 'quantity': 1},
                 {'sku': 'tee', 'colour': 'maroon', 'size': 'L', 'option': '', 'quantity': 1},
-                {'sku': 'cap', 'colour': 'forest-green', 'size': 'adjustable', 'option': '', 'quantity': 1},
+                {'sku': 'cap', 'colour': 'spruce', 'size': 'adjustable', 'option': '', 'quantity': 1},
             ],
             'successUrl': 'https://www.shopthebuild.com.au/merch.html?merch=success',
             'cancelUrl': 'https://www.shopthebuild.com.au/merch.html?merch=cancelled',
@@ -711,7 +711,7 @@ class MerchTests(unittest.TestCase):
         posted = urllib.parse.unquote_plus(urlopen.call_args.args[0].data.decode())
         self.assertIn('Navy, size 2XL', posted)
         self.assertIn('Maroon, size L', posted)
-        self.assertIn('Forest Green, one size', posted)
+        self.assertIn('Spruce, one size', posted)
         self.assertIn('metadata[printful_items]=5744817176:1|5744820956:1|5744821526:1', posted)
         self.assertIn('unit_amount]=6400', posted)
         self.assertIn('unit_amount]=4000', posted)

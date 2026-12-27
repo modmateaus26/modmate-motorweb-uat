@@ -34,6 +34,14 @@ COLOUR_NAMES = {
     'forest-green': 'Forest Green',
     'maroon': 'Maroon',
     'white': 'White',
+    'light-blue': 'Light Blue',
+    'sport-grey': 'Sport Grey',
+    'sand': 'Sand',
+    'spruce': 'Spruce',
+    'stone': 'Stone',
+    'dark-grey': 'Dark Grey',
+    'cranberry': 'Cranberry',
+    'lime': 'Lime',
 }
 
 
@@ -53,17 +61,31 @@ HOODIE_VARIANTS = {
     'navy': _garment_sizes(5744816824, 5744816932, 5744817048, 5744817151, 5744817176),
     'forest-green': _garment_sizes(5744817316, 5744817440, 5744817536, 5744817552, 5744817567),
     'maroon': _garment_sizes(5744818903, 5744819005, 5744819077, 5744819104, 5744819152),
+    'white': _garment_sizes(5744824228, 5744824395, 5744824438, 5744824573, 5744824606),
+    'light-blue': _garment_sizes(5744824712, 5744824794, 5744824956, 5744825080, 5744825153),
+    'sport-grey': _garment_sizes(5744825475, 5744825548, 5744825565, 5744825654, 5744825696),
+    'sand': _garment_sizes(5744825790, 5744825904, 5744825920, 5744826102, 5744826526),
 }
 TEE_VARIANTS = {
     'black': _garment_sizes(5742930727, 5742930728, 5742930729, 5742930730, 5742930731),
     'navy': _garment_sizes(5744819291, 5744819575, 5744819958, 5744820104, 5744820232),
     'forest-green': _garment_sizes(5744820427, 5744820471, 5744820496, 5744820562, 5744820656),
     'maroon': _garment_sizes(5744820788, 5744820857, 5744820956, 5744821214, 5744821235),
+    'white': _garment_sizes(5744826548, 5744826663, 5744826893, 5744826923, 5744826956),
+    'light-blue': _garment_sizes(5744827034, 5744827104, 5744827167, 5744827372, 5744827507),
+    'sport-grey': _garment_sizes(5744827642, 5744827811, 5744827918, 5744827990, 5744828162),
+    'sand': _garment_sizes(5744828211, 5744828258, 5744828486, 5744828737, 5744828766),
+    'lime': _garment_sizes(5744832088, 5744832299, 5744832447, 5744832574, 5744832679),
 }
 CAP_VARIANTS = {
     'black': {'one-size': 5742936769},
     'navy': {'one-size': 5744821479},
-    'forest-green': {'one-size': 5744821526},
+    'spruce': {'one-size': 5744821526},
+    'white': {'one-size': 5744828828},
+    'light-blue': {'one-size': 5744828947},
+    'stone': {'one-size': 5744828963},
+    'dark-grey': {'one-size': 5744830304},
+    'cranberry': {'one-size': 5744830476},
 }
 STICKER_VARIANTS = {
     'white': {
@@ -131,15 +153,33 @@ COLOUR_ALIASES = {
     'forestgreen': 'forest-green',
     'forest green': 'forest-green',
     'forest_green': 'forest-green',
-    'grey marle': 'grey-marle',
-    'grey_marle': 'grey-marle',
-    'greymarle': 'grey-marle',
-    'baby blue': 'baby-blue',
-    'baby_blue': 'baby-blue',
-    'babyblue': 'baby-blue',
-    'volt lime': 'volt-lime',
-    'volt_lime': 'volt-lime',
-    'voltlime': 'volt-lime',
+    'baby-blue': 'light-blue',
+    'baby blue': 'light-blue',
+    'baby_blue': 'light-blue',
+    'babyblue': 'light-blue',
+    'light blue': 'light-blue',
+    'light_blue': 'light-blue',
+    'lightblue': 'light-blue',
+    'grey-marle': 'sport-grey',
+    'grey marle': 'sport-grey',
+    'grey_marle': 'sport-grey',
+    'greymarle': 'sport-grey',
+    'sport grey': 'sport-grey',
+    'sport_grey': 'sport-grey',
+    'sportgrey': 'sport-grey',
+    'volt-lime': 'lime',
+    'volt lime': 'lime',
+    'volt_lime': 'lime',
+    'voltlime': 'lime',
+    'dark grey': 'dark-grey',
+    'dark_grey': 'dark-grey',
+    'darkgrey': 'dark-grey',
+}
+PRODUCT_COLOUR_ALIASES = {
+    'cap': {
+        'forest-green': 'spruce',
+        'sand': 'stone',
+    },
 }
 AU_STATE_CODES = {
     'ACT': 'ACT',
@@ -194,13 +234,15 @@ def _canonical_sku(value):
     return SKU_ALIASES.get(sku, sku)
 
 
-def _canonical_colour(value):
+def _canonical_colour(sku, value):
     colour = str(value or '').strip().lower().replace('_', '-')
     colour = ' '.join(colour.split())
     if colour in COLOUR_ALIASES:
-        return COLOUR_ALIASES[colour]
-    hyphenated = colour.replace(' ', '-')
-    return COLOUR_ALIASES.get(hyphenated, hyphenated)
+        colour = COLOUR_ALIASES[colour]
+    else:
+        hyphenated = colour.replace(' ', '-')
+        colour = COLOUR_ALIASES.get(hyphenated, hyphenated)
+    return PRODUCT_COLOUR_ALIASES.get(sku, {}).get(colour, colour)
 
 
 def _canonical_size(sku, value):
@@ -238,7 +280,7 @@ def normalise_items(items):
         product = PRODUCTS.get(sku)
         if product is None:
             raise ValueError('Unknown item.')
-        colour = _canonical_colour(raw.get('colour') or raw.get('color') or product['colour'])
+        colour = _canonical_colour(sku, raw.get('colour') or raw.get('color') or product['colour'])
         variants = product['variants'].get(colour)
         if variants is None:
             raise ValueError('That colour is not available.')
