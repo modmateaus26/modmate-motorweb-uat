@@ -10,6 +10,10 @@ root = Path(__file__).resolve().parents[1] / 'frontend'
 base = 'https://www.shopthebuild.com.au/'
 live = os.getenv('MERCH_LIVE_TEST') == '1'
 checkout_bodies = []
+COLOURS = [
+    'Baby Blue', 'White', 'Black', 'Grey Marle', 'Navy',
+    'Forest Green', 'Maroon', 'Sand', 'Volt Lime',
+]
 
 
 def route(r):
@@ -33,6 +37,11 @@ def route(r):
     return r.abort()
 
 
+def opacity(locator):
+    locator.page.wait_for_timeout(250)
+    return float(locator.evaluate('el => getComputedStyle(el).opacity'))
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome') or shutil.which('google-chrome-stable'))
     for width in (320, 390, 768, 1440):
@@ -47,57 +56,68 @@ with sync_playwright() as pw:
         if not link.is_visible():
             p.locator('#menuToggle').click()
         assert link.is_visible()
-        assert p.locator('.merch-teaser-grid a').count() == 5
+        assert p.locator('.merch-teaser-grid a').count() == 4
         teaser = p.locator('.merch-teaser').inner_text()
-        assert 'A$64' in teaser and 'A$40' in teaser and 'A$30' in teaser
-        assert 'A$7' in teaser and 'A$24' in teaser
+        assert 'A$30' in teaser and 'A$64' in teaser and 'A$40' in teaser
         assert 'A$9.95 flat AU shipping (free over A$100)' in teaser
-        assert 'Printful' in teaser
-        assert p.locator('.merch-teaser a[href="merch.html#pants"]').count() == 0
+        assert p.locator('.merch-teaser a[href="merch.html#pants"]').count() == 1
+        assert p.locator('.merch-teaser a[href="merch.html#jumper"]').count() == 1
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
         link.click()
-        p.locator('#hoodie').wait_for()
-        assert p.locator('.merch-card').count() == 5
-        assert p.locator('#pants').count() == 0
-        assert p.locator('#hoodie-designs').count() == 0
-        assert p.locator('#tee-designs').count() == 0
+        p.locator('#jumper').wait_for()
+        assert p.locator('.merch-card').count() == 4
+        assert p.locator('#pants').count() == 1
+        assert p.locator('#hoodie-designs').count() == 1
+        assert p.locator('#tee-designs').count() == 1
         page_text = p.locator('body').inner_text()
         assert 'A$9.95 flat AU shipping (free over A$100)' in page_text
-        assert 'Printed on demand and shipped straight to you via Printful.' in page_text
-        assert p.locator('#hoodie .merch-price').inner_text() == 'A$64'
+        assert p.locator('#jumper .merch-price').inner_text() == 'A$64'
         assert p.locator('#tee .merch-price').inner_text() == 'A$40'
         assert p.locator('#cap .merch-price').inner_text() == 'A$30'
-        assert p.locator('#sticker .merch-price').inner_text() == 'A$7'
-        assert p.locator('#mug .merch-price').inner_text() == 'A$24'
-        assert p.locator('#hoodie .merch-swatches button').count() == 1
-        assert p.locator('#tee .merch-swatches button').count() == 1
-        assert p.locator('#cap .merch-swatches button').count() == 1
-        assert p.locator('#sticker .merch-swatches button').count() == 1
-        assert p.locator('#mug .merch-swatches button').count() == 1
-        assert p.locator('#hoodie .merch-sizes button').all_text_contents() == ['S', 'M', 'L', 'XL', '2XL']
-        assert p.locator('#tee .merch-sizes button').all_text_contents() == ['S', 'M', 'L', 'XL', '2XL']
-        assert p.locator('#cap .merch-sizes button').all_text_contents() == ['One size']
-        assert p.locator('#sticker .merch-options button').all_text_contents() == ['3"×3"', '4"×4"']
-        assert p.locator('#mug .merch-options button').all_text_contents() == ['11oz', '15oz']
-        assert p.locator('.preview-size').count() == 0
-        assert p.locator('.preview-colour').count() == 0
-        assert p.locator('#hoodie img').first.get_attribute('src') == 'merch/jumper-black.webp'
-        assert p.locator('#tee img').first.get_attribute('src') == 'merch/tee-black-front.webp'
-        assert p.locator('#cap img').first.get_attribute('src') == 'merch/cap-black.webp'
-        assert p.locator('#sticker .merch-badge').count() == 1
-        assert p.locator('#mug .merch-badge').count() == 1
-        p.locator('#hoodie img').first.evaluate('img=>img.decode()')
-        p.locator('#tee img').first.evaluate('img=>img.decode()')
+        assert p.locator('#jumper .merch-swatches button').count() == 9
+        assert p.locator('#tee .merch-swatches button').count() == 9
+        assert p.locator('#cap .merch-swatches button').count() == 9
+        assert p.locator('#jumper .merch-swatches button').evaluate_all(
+            'els => els.map(el => el.getAttribute("aria-label"))'
+        ) == COLOURS
+        assert p.locator('#jumper .merch-sizes button').all_text_contents() == ['S', 'M', 'L', 'XL', 'XXL']
+        assert p.locator('#tee .merch-sizes button').all_text_contents() == ['S', 'M', 'L', 'XL', 'XXL']
+        assert p.locator('#cap .merch-sizes button').count() == 0
+        assert p.locator('#jumper img').first.get_attribute('src') == 'merch/jumper-baby-blue.webp'
+        assert p.locator('#tee img.is-front').get_attribute('src') == 'merch/tee-baby-blue-front.webp'
+        assert p.locator('#tee img.is-back').get_attribute('src') == 'merch/tee-baby-blue-back.webp'
+        assert p.locator('#cap img').first.get_attribute('src') == 'merch/cap-baby-blue.webp'
+        p.locator('#jumper .merch-swatches button[aria-label="Sand"]').click()
+        assert p.locator('#jumper img').first.get_attribute('src') == 'merch/jumper-sand.webp'
+        p.locator('#tee .merch-swatches button[aria-label="Black"]').click()
+        assert p.locator('#tee img.is-front').get_attribute('src') == 'merch/tee-black-front.webp'
+        assert p.locator('#tee img.is-back').get_attribute('src') == 'merch/tee-black-back.webp'
+        assert p.locator('#tee .merch-views button').nth(0).get_attribute('aria-pressed') == 'true'
+        assert p.locator('#tee .merch-views button').nth(1).get_attribute('aria-pressed') == 'false'
+        p.locator('#tee .merch-photo').hover()
+        assert opacity(p.locator('#tee img.is-front')) == 1
+        assert opacity(p.locator('#tee img.is-back')) == 0
+        p.locator('#tee .merch-views button', has_text='Back').click()
+        assert p.locator('#tee .merch-views button').nth(0).get_attribute('aria-pressed') == 'false'
+        assert p.locator('#tee .merch-views button').nth(1).get_attribute('aria-pressed') == 'true'
+        assert opacity(p.locator('#tee img.is-front')) == 0
+        assert opacity(p.locator('#tee img.is-back')) == 1
+        p.locator('#tee .merch-views button', has_text='Front').click()
+        assert opacity(p.locator('#tee img.is-front')) == 1
+        assert opacity(p.locator('#tee img.is-back')) == 0
+        p.locator('#jumper img').first.evaluate('img=>img.decode()')
+        p.locator('#tee img.is-front').evaluate('img=>img.decode()')
+        p.locator('#tee img.is-back').evaluate('img=>img.decode()')
         p.locator('#cap img').first.evaluate('img=>img.decode()')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
-        for ident in ('hoodie', 'tee', 'cap', 'sticker', 'mug'):
+        for ident in ('cap', 'jumper', 'hoodie-designs', 'pants', 'tee', 'tee-designs'):
             p.locator('.merch-links a[href="#' + ident + '"]').click()
             assert p.url.endswith('#' + ident)
-        p.locator('#hoodie .merch-sizes button[data-size="M"]').click()
-        p.locator('#hoodie .merch-buy').click()
+        p.locator('#jumper .merch-sizes button[data-size="M"]').click()
+        p.locator('#jumper .merch-buy').click()
         p.locator('#merchCart').wait_for()
         cart = p.locator('#merchCart').inner_text()
-        assert 'Build Spec Hoodie' in cart
+        assert 'Sleeve-print hoodie' in cart
         assert 'Items A$64' in cart
         assert 'Shipping A$9.95' in cart
         assert 'Total A$73.95' in cart
@@ -109,21 +129,15 @@ with sync_playwright() as pw:
         assert 'Shipping free' in cart
         assert 'Total A$104' in cart
         p.locator('#cap .merch-buy').click()
-        p.locator('#sticker .merch-options button[data-option="3x3"]').click()
-        p.locator('#sticker .merch-buy').click()
-        p.locator('#mug .merch-options button[data-option="15oz"]').click()
-        p.locator('#mug .merch-buy').click()
         p.locator('#merchCheckout').click()
         p.wait_for_url('**/merch.html?merch=success')
         assert checkout_bodies, 'checkout payload missing'
         payload = checkout_bodies[-1]
         assert set(payload) == {'items', 'successUrl', 'cancelUrl'}
         items = {(item['sku'], item['colour'], item['size'], item['option'], item['quantity']) for item in payload['items']}
-        assert ('hoodie', 'black', 'M', '', 1) in items
+        assert ('jumper', 'sand', 'M', '', 1) in items
         assert ('tee', 'black', 'L', '', 1) in items
-        assert ('cap', 'black', 'one-size', '', 1) in items
-        assert ('sticker', 'white', '3x3', '3x3', 1) in items
-        assert ('mug', 'black', '15oz', '15oz', 1) in items
+        assert ('cap', 'baby-blue', 'adjustable', '', 1) in items
         assert payload['successUrl'].endswith('merch.html?merch=success')
         assert payload['cancelUrl'].endswith('merch.html?merch=cancelled')
         assert 'If Stripe took the payment' in p.locator('#merchBanner').inner_text()
