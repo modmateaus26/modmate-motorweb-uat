@@ -10,8 +10,14 @@ function render(history) {
     card.textContent = [item.state,item.plate,offer].join(' · ');
     if (report) {
       const p = document.createElement('p');
-      p.textContent = report.parts.map(x => x.name+' '+x.part_number).join(', ')+
-        ' · A$'+(report.parts_total_cents/100).toFixed(2)+' in parts. '+report.notice;
+      if (report.guidance_mode) {
+        const recs = (report.recommendations || []).map(x => x.title+': '+x.detail).join(' ');
+        p.textContent = (report.summary ? report.summary+' ' : '') + recs +
+          (recs || report.summary ? ' ' : '') + (report.notice || '');
+      } else {
+        p.textContent = report.parts.map(x => x.name+' '+x.part_number).join(', ')+
+          ' · A$'+(report.parts_total_cents/100).toFixed(2)+' in parts. '+report.notice;
+      }
       card.append(p);
     }
     byId('reports').append(card);

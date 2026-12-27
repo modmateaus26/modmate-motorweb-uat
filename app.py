@@ -615,15 +615,21 @@ def build_query(params):
 
 
 def build_vehicle(reg):
+    from ai_build_policy import GUIDANCE_FIELDS, ai_guidance_mode
+    guidance = ai_guidance_mode()
+    confirmed = os.getenv('BUILD_PROVIDER_FIELDS_CONFIRMED') == 'true'
     if (not motorweb_active() or plate_allowlist_enabled()
             or motorweb_base_url() != 'https://robot.motorweb.com.au/b2b/autodescription/generate/xml/1.1'
             or reg.plate in {'PILOTGT','PILOTGTS'} or (reg.state,reg.plate) in TEST_VEHICLES
-            or os.getenv('BUILD_PROVIDER_FIELDS_CONFIRMED') != 'true'):
+            or (not confirmed and not guidance)):
         return None
     fields = ('make','model','year','variant','body-style','engine-code','transmission-code','drivetrain','vin')
     rows = read_vehicles(motorweb_base_url(),(('plate',reg.plate),('jurisdiction',reg.state)),fields)
     if len(rows)==1 and rows[0].get('vin') not in TEST_VEHICLES.values():
-        return rows[0]
+        record = rows[0]
+        if guidance and not all(str(record.get(name) or '').strip() for name in GUIDANCE_FIELDS):
+            return None
+        return record
 
 
 build_store = build_app = None
