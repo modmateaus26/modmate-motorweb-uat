@@ -162,13 +162,21 @@
         "Forester SG",
         "Forester SH",
         "Forester SJ",
-        "Forester SK"
+        "Forester SK",
+        "Impreza",
+        "Liberty",
+        "Outback",
+        "XV"
       ],
       "selectorModels": [
         "Forester SG",
         "Forester SH",
         "Forester SJ",
-        "Forester SK"
+        "Forester SK",
+        "Impreza",
+        "Liberty",
+        "Outback",
+        "XV"
       ],
       "groups": [
         "Intake",
@@ -239,7 +247,11 @@
         "Civic FK",
         "Civic FL",
         "Integra DC2",
-        "Integra DC5"
+        "Integra DC5",
+        "Civic EP3",
+        "S2000",
+        "Jazz",
+        "Accord Euro"
       ],
       "selectorModels": [
         "Civic EG",
@@ -249,7 +261,11 @@
         "Civic FK",
         "Civic FL",
         "Integra DC2",
-        "Integra DC5"
+        "Integra DC5",
+        "Civic EP3",
+        "S2000",
+        "Jazz",
+        "Accord Euro"
       ],
       "groups": [
         "Intake",
@@ -315,8 +331,8 @@
     }
   ],
   "partCount": 628,
-  "selectorCount": 59,
-  "modelCount": 92,
+  "selectorCount": 67,
+  "modelCount": 100,
   "groups": [
     "Intake",
     "Exhaust",

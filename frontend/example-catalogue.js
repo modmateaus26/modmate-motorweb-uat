@@ -104,7 +104,7 @@
     function renderTeaser() {
       const items = makes();
       root.innerHTML = `
-        <p class="disclosure-banner">Checked cards use the name, price and fitment read on the retailer page on 17 December 2026.</p>
+        <p class="disclosure-banner">Checked cards use the name, price and fitment read on the retailer page on the date in each price note.</p>
         <div class="cat-chips" role="list">${items.map((make) => (
           `<a href="${esc(base)}catalog.html#example-${esc(make.slug)}">${esc(make.name)}</a>`
         )).join('')}</div>
@@ -136,7 +136,7 @@
       )).join('');
       const makeLabel = state.model === 'All' ? make.name : `${make.name} ${state.model}`;
       root.innerHTML = `
-        <p class="disclosure-banner">Checked cards use the name, price and fitment read on the retailer page on 17 December 2026.</p>
+        <p class="disclosure-banner">Checked cards use the name, price and fitment read on the retailer page on the date in each price note.</p>
         <div class="cat-tools">
           <div>
             <p class="cat-kicker">Make</p>
