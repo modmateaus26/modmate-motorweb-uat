@@ -28,71 +28,118 @@ STANDARD_SHIPPING_CENTS = 995
 FREE_SHIPPING_THRESHOLD_CENTS = 10000
 
 GARMENT_SIZES = ('S', 'M', 'L', 'XL', '2XL')
+COLOUR_NAMES = {
+    'black': 'Black',
+    'navy': 'Navy',
+    'forest-green': 'Forest Green',
+    'maroon': 'Maroon',
+    'white': 'White',
+}
+
+
+def _garment_sizes(small, medium, large, extra_large, double_xl):
+    return {
+        'S': small,
+        'M': medium,
+        'L': large,
+        'XL': extra_large,
+        '2XL': double_xl,
+    }
+
+
+# Printful sync_variant_id by colour. Add a colour later with one mapping entry.
+HOODIE_VARIANTS = {
+    'black': _garment_sizes(5742930025, 5742930026, 5742930027, 5742930028, 5742930029),
+    'navy': _garment_sizes(5744816824, 5744816932, 5744817048, 5744817151, 5744817176),
+    'forest-green': _garment_sizes(5744817316, 5744817440, 5744817536, 5744817552, 5744817567),
+    'maroon': _garment_sizes(5744818903, 5744819005, 5744819077, 5744819104, 5744819152),
+}
+TEE_VARIANTS = {
+    'black': _garment_sizes(5742930727, 5742930728, 5742930729, 5742930730, 5742930731),
+    'navy': _garment_sizes(5744819291, 5744819575, 5744819958, 5744820104, 5744820232),
+    'forest-green': _garment_sizes(5744820427, 5744820471, 5744820496, 5744820562, 5744820656),
+    'maroon': _garment_sizes(5744820788, 5744820857, 5744820956, 5744821214, 5744821235),
+}
+CAP_VARIANTS = {
+    'black': {'one-size': 5742936769},
+    'navy': {'one-size': 5744821479},
+    'forest-green': {'one-size': 5744821526},
+}
+STICKER_VARIANTS = {
+    'white': {
+        '3x3': 5742940247,
+        '4x4': 5742940250,
+    },
+}
+MUG_VARIANTS = {
+    'black': {
+        '11oz': 5742943591,
+        '15oz': 5742943592,
+    },
+}
 PRODUCTS = {
     'hoodie': {
         'name': 'ShopTheBuild Build Spec Hoodie',
         'colour': 'black',
-        'colour_name': 'Black',
         'cents': HOODIE_CENTS,
-        'sizes': {
-            'S': 5742930025,
-            'M': 5742930026,
-            'L': 5742930027,
-            'XL': 5742930028,
-            '2XL': 5742930029,
-        },
+        'variants': HOODIE_VARIANTS,
     },
     'tee': {
         'name': 'ShopTheBuild Build Spec Tee',
         'colour': 'black',
-        'colour_name': 'Black',
         'cents': TEE_CENTS,
-        'sizes': {
-            'S': 5742930727,
-            'M': 5742930728,
-            'L': 5742930729,
-            'XL': 5742930730,
-            '2XL': 5742930731,
-        },
+        'variants': TEE_VARIANTS,
     },
     'cap': {
         'name': 'ShopTheBuild Build Spec Cap',
         'colour': 'black',
-        'colour_name': 'Black',
         'cents': CAP_CENTS,
-        'sizes': {
-            'one-size': 5742936769,
-        },
+        'variants': CAP_VARIANTS,
         'size_label': 'one size',
     },
     'sticker': {
         'name': 'ShopTheBuild Build Spec Sticker',
         'colour': 'white',
-        'colour_name': 'White',
         'cents': STICKER_CENTS,
-        'sizes': {
-            '3x3': 5742940247,
-            '4x4': 5742940250,
-        },
+        'variants': STICKER_VARIANTS,
     },
     'mug': {
         'name': 'ShopTheBuild Build Spec Mug',
         'colour': 'black',
-        'colour_name': 'Black',
         'cents': MUG_CENTS,
-        'sizes': {
-            '11oz': 5742943591,
-            '15oz': 5742943592,
-        },
+        'variants': MUG_VARIANTS,
     },
 }
 SKU_ALIASES = {
     'jumper': 'hoodie',
+    'hat': 'cap',
+    'hats': 'cap',
+    'stickers': 'sticker',
+    'sticker-sheet': 'sticker',
+    'sticker-pack': 'sticker',
+    'sheet': 'sticker',
+    'pack': 'sticker',
 }
 SIZE_ALIASES = {
     'XXL': '2XL',
     'xxl': '2XL',
     'adjustable': 'one-size',
+    'one size': 'one-size',
+    'onesize': 'one-size',
+}
+COLOUR_ALIASES = {
+    'forestgreen': 'forest-green',
+    'forest green': 'forest-green',
+    'forest_green': 'forest-green',
+    'grey marle': 'grey-marle',
+    'grey_marle': 'grey-marle',
+    'greymarle': 'grey-marle',
+    'baby blue': 'baby-blue',
+    'baby_blue': 'baby-blue',
+    'babyblue': 'baby-blue',
+    'volt lime': 'volt-lime',
+    'volt_lime': 'volt-lime',
+    'voltlime': 'volt-lime',
 }
 AU_STATE_CODES = {
     'ACT': 'ACT',
@@ -147,16 +194,34 @@ def _canonical_sku(value):
     return SKU_ALIASES.get(sku, sku)
 
 
+def _canonical_colour(value):
+    colour = str(value or '').strip().lower().replace('_', '-')
+    colour = ' '.join(colour.split())
+    if colour in COLOUR_ALIASES:
+        return COLOUR_ALIASES[colour]
+    hyphenated = colour.replace(' ', '-')
+    return COLOUR_ALIASES.get(hyphenated, hyphenated)
+
+
 def _canonical_size(sku, value):
     size = str(value or '').strip()
     if sku == 'cap' and not size:
         return 'one-size'
-    aliased = SIZE_ALIASES.get(size) or SIZE_ALIASES.get(size.upper())
+    aliased = SIZE_ALIASES.get(size) or SIZE_ALIASES.get(size.upper()) or SIZE_ALIASES.get(size.lower())
     if aliased:
         return aliased
     if size.upper() in GARMENT_SIZES:
         return size.upper()
+    compact = size.lower().replace(' ', '')
+    if sku == 'sticker' and compact in {'3x3', '4x4'}:
+        return compact
+    if sku == 'mug' and compact in {'11oz', '15oz'}:
+        return compact
     return size.lower() if size else ''
+
+
+def _colour_name(colour):
+    return COLOUR_NAMES.get(colour, colour.replace('-', ' ').title())
 
 
 def normalise_items(items):
@@ -173,22 +238,24 @@ def normalise_items(items):
         product = PRODUCTS.get(sku)
         if product is None:
             raise ValueError('Unknown item.')
-        colour = str(raw.get('colour') or raw.get('color') or product['colour']).strip().lower()
-        if colour != product['colour']:
-            raise ValueError('Choose a colour.')
+        colour = _canonical_colour(raw.get('colour') or raw.get('color') or product['colour'])
+        variants = product['variants'].get(colour)
+        if variants is None:
+            raise ValueError('That colour is not available.')
         quantity = _quantity(raw.get('quantity', 1))
         if quantity is None:
             raise ValueError('Quantity is not available.')
         size = _canonical_size(sku, raw.get('size') or raw.get('option'))
-        sync_variant_id = product['sizes'].get(size)
+        sync_variant_id = variants.get(size)
         if sync_variant_id is None:
             raise ValueError('Choose a size.')
+        colour_name = _colour_name(colour)
         if sku == 'cap':
-            detail = f"{product['colour_name']}, {product.get('size_label', 'one size')}"
+            detail = f"{colour_name}, {product.get('size_label', 'one size')}"
         elif sku in {'sticker', 'mug'}:
-            detail = f"{product['colour_name']}, {size}"
+            detail = f"{colour_name}, {size}"
         else:
-            detail = f"{product['colour_name']}, size {size}"
+            detail = f"{colour_name}, size {size}"
         lines.append({
             'sku': sku,
             'name': product['name'],

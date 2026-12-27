@@ -692,6 +692,31 @@ class MerchTests(unittest.TestCase):
         self.assertEqual(merch.STICKER_CENTS, 700)
         self.assertEqual(merch.MUG_CENTS, 2400)
 
+    def test_checkout_accepts_frontend_jumper_xxl_and_new_printful_colours(self):
+        os.environ['MERCH_ENABLED'] = 'true'
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+        payload = {
+            'items': [
+                {'sku': 'jumper', 'colour': 'navy', 'size': 'XXL', 'option': '', 'quantity': 1},
+                {'sku': 'tee', 'colour': 'maroon', 'size': 'L', 'option': '', 'quantity': 1},
+                {'sku': 'cap', 'colour': 'forest-green', 'size': 'adjustable', 'option': '', 'quantity': 1},
+            ],
+            'successUrl': 'https://www.shopthebuild.com.au/merch.html?merch=success',
+            'cancelUrl': 'https://www.shopthebuild.com.au/merch.html?merch=cancelled',
+        }
+        stripe_body = {'id': 'cs_test_colours', 'url': 'https://checkout.stripe.com/c/pay/cs_test_colours'}
+        with patch('app.urllib.request.urlopen', return_value=StripeResponse(stripe_body)) as urlopen:
+            status, _, body = self._post(payload)
+        self.assertEqual(status, '200 OK')
+        posted = urllib.parse.unquote_plus(urlopen.call_args.args[0].data.decode())
+        self.assertIn('Navy, size 2XL', posted)
+        self.assertIn('Maroon, size L', posted)
+        self.assertIn('Forest Green, one size', posted)
+        self.assertIn('metadata[printful_items]=5744817176:1|5744820956:1|5744821526:1', posted)
+        self.assertIn('unit_amount]=6400', posted)
+        self.assertIn('unit_amount]=4000', posted)
+        self.assertIn('unit_amount]=3000', posted)
+
     def test_size_and_colour_are_required_and_graphite_is_not_a_colour(self):
         os.environ['MERCH_ENABLED'] = 'true'
         os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
@@ -704,7 +729,7 @@ class MerchTests(unittest.TestCase):
             'successUrl': 'https://www.shopthebuild.com.au/merch.html',
             'cancelUrl': 'https://www.shopthebuild.com.au/merch.html'})
         self.assertEqual(graphite, '400 Bad Request')
-        self.assertEqual(json.loads(body)['error'], 'Choose a colour.')
+        self.assertEqual(json.loads(body)['error'], 'That colour is not available.')
         stripe_body = {'id': 'cs_test_cap', 'url': 'https://checkout.stripe.com/c/pay/cs_test_cap'}
         with patch('app.urllib.request.urlopen', return_value=StripeResponse(stripe_body)) as urlopen:
             cap, _, body = self._post({

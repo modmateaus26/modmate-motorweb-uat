@@ -30,12 +30,44 @@ CATALOG = (
     ('hoodie', 'black', 'L', 6400, 5742930027),
     ('hoodie', 'black', 'XL', 6400, 5742930028),
     ('hoodie', 'black', '2XL', 6400, 5742930029),
+    ('hoodie', 'navy', 'S', 6400, 5744816824),
+    ('hoodie', 'navy', 'M', 6400, 5744816932),
+    ('hoodie', 'navy', 'L', 6400, 5744817048),
+    ('hoodie', 'navy', 'XL', 6400, 5744817151),
+    ('hoodie', 'navy', '2XL', 6400, 5744817176),
+    ('hoodie', 'forest-green', 'S', 6400, 5744817316),
+    ('hoodie', 'forest-green', 'M', 6400, 5744817440),
+    ('hoodie', 'forest-green', 'L', 6400, 5744817536),
+    ('hoodie', 'forest-green', 'XL', 6400, 5744817552),
+    ('hoodie', 'forest-green', '2XL', 6400, 5744817567),
+    ('hoodie', 'maroon', 'S', 6400, 5744818903),
+    ('hoodie', 'maroon', 'M', 6400, 5744819005),
+    ('hoodie', 'maroon', 'L', 6400, 5744819077),
+    ('hoodie', 'maroon', 'XL', 6400, 5744819104),
+    ('hoodie', 'maroon', '2XL', 6400, 5744819152),
     ('tee', 'black', 'S', 4000, 5742930727),
     ('tee', 'black', 'M', 4000, 5742930728),
     ('tee', 'black', 'L', 4000, 5742930729),
     ('tee', 'black', 'XL', 4000, 5742930730),
     ('tee', 'black', '2XL', 4000, 5742930731),
+    ('tee', 'navy', 'S', 4000, 5744819291),
+    ('tee', 'navy', 'M', 4000, 5744819575),
+    ('tee', 'navy', 'L', 4000, 5744819958),
+    ('tee', 'navy', 'XL', 4000, 5744820104),
+    ('tee', 'navy', '2XL', 4000, 5744820232),
+    ('tee', 'forest-green', 'S', 4000, 5744820427),
+    ('tee', 'forest-green', 'M', 4000, 5744820471),
+    ('tee', 'forest-green', 'L', 4000, 5744820496),
+    ('tee', 'forest-green', 'XL', 4000, 5744820562),
+    ('tee', 'forest-green', '2XL', 4000, 5744820656),
+    ('tee', 'maroon', 'S', 4000, 5744820788),
+    ('tee', 'maroon', 'M', 4000, 5744820857),
+    ('tee', 'maroon', 'L', 4000, 5744820956),
+    ('tee', 'maroon', 'XL', 4000, 5744821214),
+    ('tee', 'maroon', '2XL', 4000, 5744821235),
     ('cap', 'black', 'one-size', 3000, 5742936769),
+    ('cap', 'navy', 'one-size', 3000, 5744821479),
+    ('cap', 'forest-green', 'one-size', 3000, 5744821526),
     ('sticker', 'white', '3x3', 700, 5742940247),
     ('sticker', 'white', '4x4', 700, 5742940250),
     ('mug', 'black', '11oz', 2400, 5742943591),
@@ -178,7 +210,7 @@ class MerchCheckoutTests(unittest.TestCase):
     def test_checkout_creates_a_session_for_every_printful_variant(self):
         self._enable()
         for sku, colour, size, cents, variant in CATALOG:
-            with self.subTest(sku=sku, size=size):
+            with self.subTest(sku=sku, colour=colour, size=size):
                 status, payload, posted, urlopen = self._checkout([
                     {'sku': sku, 'colour': colour, 'size': size, 'quantity': 1},
                 ])
@@ -250,12 +282,37 @@ class MerchCheckoutTests(unittest.TestCase):
         self.assertEqual(lines[2]['size'], 'one-size')
         self.assertEqual(lines[2]['sync_variant_id'], 5742936769)
 
+    def test_frontend_payload_aliases_and_new_colours(self):
+        lines = merch.normalise_items([
+            {'sku': 'jumper', 'colour': 'navy', 'size': 'XXL', 'option': '', 'quantity': 1},
+            {'sku': 'tee', 'colour': 'Forest Green', 'size': 'M', 'option': '', 'quantity': 1},
+            {'sku': 'hats', 'colour': 'forest-green', 'size': 'adjustable', 'option': '', 'quantity': 1},
+            {'sku': 'sticker-sheet', 'colour': 'white', 'size': '4x4', 'quantity': 1},
+        ])
+        self.assertEqual(lines[0]['sku'], 'hoodie')
+        self.assertEqual(lines[0]['colour'], 'navy')
+        self.assertEqual(lines[0]['size'], '2XL')
+        self.assertEqual(lines[0]['sync_variant_id'], 5744817176)
+        self.assertEqual(lines[0]['detail'], 'Navy, size 2XL')
+        self.assertEqual(lines[1]['colour'], 'forest-green')
+        self.assertEqual(lines[1]['sync_variant_id'], 5744820471)
+        self.assertEqual(lines[1]['detail'], 'Forest Green, size M')
+        self.assertEqual(lines[2]['sku'], 'cap')
+        self.assertEqual(lines[2]['sync_variant_id'], 5744821526)
+        self.assertEqual(lines[2]['detail'], 'Forest Green, one size')
+        self.assertEqual(lines[3]['sku'], 'sticker')
+        self.assertEqual(lines[3]['sync_variant_id'], 5742940250)
+
     def test_validation_errors(self):
         self._enable()
         cases = (
             ({'items': []}, 'Choose at least one item.'),
             ({'items': [{'sku': 'poster', 'colour': 'black', 'size': 'M'}]}, 'Unknown item.'),
-            ({'items': [{'sku': 'hoodie', 'colour': 'navy', 'size': 'M'}]}, 'Choose a colour.'),
+            ({'items': [{'sku': 'hoodie', 'colour': 'white', 'size': 'M'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'hoodie', 'colour': 'baby-blue', 'size': 'M'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'tee', 'colour': 'volt-lime', 'size': 'M'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'cap', 'colour': 'maroon', 'size': 'adjustable'}]}, 'That colour is not available.'),
+            ({'items': [{'sku': 'cap', 'colour': 'grey-marle', 'size': 'adjustable'}]}, 'That colour is not available.'),
             ({'items': [{'sku': 'tee', 'colour': 'black'}]}, 'Choose a size.'),
             ({'items': [{'sku': 'hoodie', 'colour': 'black', 'size': 'M', 'quantity': 0}]}, 'Quantity is not available.'),
             ({'items': [{'sku': 'hoodie', 'colour': 'black', 'size': 'M', 'quantity': 11}]}, 'Quantity is not available.'),
