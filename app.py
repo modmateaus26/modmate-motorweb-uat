@@ -27,6 +27,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization.pkcs12 import load_key_and_certificates
 
+import ebay_parts
 import merch
 
 ALLOWED_ORIGINS = {
@@ -668,7 +669,7 @@ def application(environ, start_response):
         if storage_probe is not None:
             result['build_database_ready_at_start'] = storage_probe['status']=='ready'
         return reply('200 OK', result)
-    if path in {CHECKOUT_PATH, UNLOCK_PATH, merch.PATH} and method == 'OPTIONS':
+    if path in {CHECKOUT_PATH, UNLOCK_PATH, merch.PATH, ebay_parts.PATH} and method == 'OPTIONS':
         return reply('204 No Content', {}, (
             ('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'),
             ('Access-Control-Allow-Headers', 'Content-Type'),
@@ -680,6 +681,8 @@ def application(environ, start_response):
         return create_checkout_response(environ, reply)
     if path == merch.PATH:
         return create_merch_checkout_response(environ, reply)
+    if path == ebay_parts.PATH:
+        return ebay_parts.handle(environ, reply, client_ip)
     if path == WEBHOOK_PATH:
         return stripe_webhook_response(environ, reply)
     if path == UNLOCK_PATH:
