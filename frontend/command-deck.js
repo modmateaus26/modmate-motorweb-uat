@@ -79,6 +79,12 @@
     });
   }
 
+  document.querySelectorAll('#report-banner a.btn-report').forEach((el) => {
+    el.addEventListener('click', () => {
+      el.setAttribute('aria-busy', 'true');
+    });
+  });
+
   document.querySelectorAll('[data-unlock-cta]').forEach((el) => {
     el.addEventListener('click', (event) => {
       const unlock = document.getElementById('unlockReport');

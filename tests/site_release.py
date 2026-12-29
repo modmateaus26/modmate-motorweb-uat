@@ -39,8 +39,8 @@ with sync_playwright() as pw:
             if str(path)=='index.html':
                 checkout=page.locator('a[href="https://api.shopthebuild.com.au/builds"]')
                 assert checkout.count()>=2
-                assert checkout.filter(has_text='Unlock build report').count()>=1
-                assert checkout.filter(has_text='Buy a build report').count()>=1
+                assert checkout.filter(has_text='A$1.10 for one report').count()>=1
+                assert checkout.filter(has_text='A$5 once for unlimited builds').count()>=1
                 assert page.locator('[data-report-hook]').count()>=2
                 assert page.locator('meta[property="og:image"]').get_attribute('content')==base+'photos/vf-ss.jpg'
                 if width<=390:
