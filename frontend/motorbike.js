@@ -90,7 +90,7 @@
     });
     statusEl.textContent = `Showing ${rows.length} of ${state.builders.length} builders.`;
     if (!rows.length) {
-      listEl.innerHTML = '<p class="catalog-empty">No builders match that search. Try another state, or <a href="#list-workshop">claim a free listing</a>.</p>';
+      listEl.innerHTML = '<p class="catalog-empty">No builders match that search. Try another state, or <a href="workshops.html#list-workshop">claim a free listing</a>.</p>';
       return;
     }
     listEl.innerHTML = `<ul class="builder-results">${rows.map((builder) => {

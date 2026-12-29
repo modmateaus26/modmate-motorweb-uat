@@ -88,7 +88,7 @@
         const hit = parts.find((part) => part.group === group);
         if (hit) picked.push(hit);
       });
-      root.innerHTML = `<div class="cat-grid">${picked.map(card).join('')}</div>
+      root.innerHTML = `<div class="cat-grid">${picked.slice(0, 3).map(card).join('')}</div>
         <p class="catalogue-more"><a class="buy-button" href="${esc(base)}catalog.html">Open the parts catalogue</a></p>`;
       bindImages(root);
       return;
