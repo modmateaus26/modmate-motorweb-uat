@@ -294,6 +294,15 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
   const form = document.getElementById('workshopApplication');
   if(!form) return;
   const statusEl = document.getElementById('applicationStatus');
+  document.querySelectorAll('.choose-plan').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const plan = document.getElementById('listingPlan');
+      const business = document.getElementById('listingBusiness');
+      if(plan) plan.value = btn.dataset.plan;
+      form.scrollIntoView({behavior:'smooth', block:'center'});
+      if(business) business.focus();
+    });
+  });
 
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -342,6 +351,7 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
 
   const initial = fromHash();
   if(initial) show(initial);
+  else if(document.querySelector('[data-panel="motorbike"]') && !document.querySelector('[data-panel="car"]')) show('motorbike');
   else show(document.documentElement.getAttribute('data-show') || 'car');
 
   window.addEventListener('hashchange', () => {

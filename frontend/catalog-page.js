@@ -14,6 +14,31 @@
     }[ch]));
   }
 
+  function media(part) {
+    const graphic = base + (part.graphic || 'catalog/graphics/engine.svg');
+    const photo = part.imageKind === 'retailer' && part.photo ? part.photo : graphic;
+    return { graphic, photo };
+  }
+
+  function teaserCard(part) {
+    const { graphic, photo } = media(part);
+    const href = base + 'catalog.html#part-' + part.id;
+    const buy = part.affiliateUrl
+      ? `<a class="buy-button" href="${esc(part.affiliateUrl)}" target="_blank" rel="sponsored noopener nofollow">View at ${esc(part.retailer || 'retailer')}</a>`
+      : `<a class="buy-button" href="${esc(href)}">View in catalogue</a>`;
+    return `<article class="cat-card cat-card-teaser" id="teaser-${esc(part.id)}" data-group="${esc(part.group)}">
+      <img src="${esc(photo)}" data-fallback="${esc(graphic)}" alt="" width="640" height="480" decoding="async">
+      <div class="cat-body">
+        <p class="cat-kicker">${esc(part.group)} · ${esc(part.brand || part.retailer || '')}</p>
+        <h3><a href="${esc(href)}">${esc(part.name)}</a></h3>
+        <p class="cat-fitment-line">${esc(part.fitment || 'Confirm the exact car before ordering.')}</p>
+        <p class="cat-price"><strong>${esc(part.priceLabel || 'Check price')}</strong></p>
+        <p class="cat-note">ShopTheBuild may earn a commission from some links. <a href="${esc(base)}affiliate-disclosure.html">Affiliate disclosure</a></p>
+        ${buy}
+      </div>
+    </article>`;
+  }
+
   function card(part) {
     const graphic = base + (part.graphic || 'catalog/graphics/engine.svg');
     const photo = part.imageKind === 'retailer' && part.photo ? part.photo : graphic;
@@ -73,10 +98,14 @@
 
   function bindImages(scope) {
     scope.querySelectorAll('img[data-fallback]').forEach((img) => {
-      img.addEventListener('error', () => {
+      const useFallback = () => {
         const fallback = img.getAttribute('data-fallback');
-        if (fallback && img.src !== fallback) img.src = fallback;
-      });
+        if (!fallback || img.dataset.fallbackApplied === '1') return;
+        img.dataset.fallbackApplied = '1';
+        img.src = fallback;
+      };
+      img.addEventListener('error', useFallback);
+      if (img.complete && img.naturalWidth === 0) useFallback();
     });
   }
 
@@ -88,8 +117,7 @@
         const hit = parts.find((part) => part.group === group);
         if (hit) picked.push(hit);
       });
-      root.innerHTML = `<div class="cat-grid">${picked.map(card).join('')}</div>
-        <p class="catalogue-more"><a class="buy-button" href="${esc(base)}catalog.html">Open the parts catalogue</a></p>`;
+      root.innerHTML = `<div class="cat-grid cat-grid-teaser">${picked.slice(0, 3).map(teaserCard).join('')}</div>`;
       bindImages(root);
       return;
     }
