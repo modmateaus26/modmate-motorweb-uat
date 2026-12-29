@@ -563,7 +563,11 @@ body.command-deck-page:has(#results:not(.hidden)) .live-preview{display:block}
 .command-deck .results .eyebrow{color:#C6FF00}
 .command-deck .price-note{color:#b9bdc4}
 .command-deck .mod-group-title{color:#F4F5F2}
-.command-deck .legal-alert{color:#F4F5F2}
+.command-deck .legal-alert{
+  color:#0B0B0C;
+  background:#FFF1EA;
+  border:1px solid #FF5A1F;
+}
 
 /* Bento */
 .bento{

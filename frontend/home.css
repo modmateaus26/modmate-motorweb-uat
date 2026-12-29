@@ -1,0 +1,274 @@
+/* Simplified homepage sections. Planner layout stays in command-deck.css. */
+
+.visually-hidden{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+
+body.command-deck-page .deck-hero{
+  grid-template-columns:minmax(0,1fr);
+}
+body.command-deck-page:has(#results:not(.hidden)) .deck-hero{
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+}
+body.command-deck-page .hero-stage:not(:has(.live-preview)){
+  display:none;
+}
+body.command-deck-page:not(:has(#results:not(.hidden))) .hero-stage{
+  display:none;
+}
+
+.home-block{
+  margin:12px 40px 28px;
+  padding:22px;
+  border-radius:22px;
+  background:#16171a;
+  border:1px solid #2B2D31;
+}
+.home-block h2{
+  margin:0 0 8px;
+  font-family:Archivo,Inter,system-ui,sans-serif;
+  font-style:italic;
+  font-stretch:125%;
+  font-weight:800;
+  letter-spacing:-0.03em;
+  font-size:clamp(1.7rem,2.6vw,2.4rem);
+}
+.home-block .parts-lead,
+.home-block p{
+  color:#D9DCE0;
+}
+.home-block .disclosure-banner{
+  margin:12px 0;
+}
+.home-block .parts-actions{
+  margin-top:16px;
+}
+.report-banner.home-block{
+  display:flex;
+  justify-content:space-between;
+  gap:22px;
+  align-items:center;
+  background:#C6FF00;
+  color:#0B0B0C;
+  border-color:#C6FF00;
+}
+.report-banner.home-block h2,
+.report-banner.home-block p,
+.report-banner.home-block .eyebrow{
+  color:#0B0B0C;
+}
+.report-banner.home-block a:not(.btn){
+  color:#0B0B0C;
+  font-weight:800;
+}
+.report-banner.home-block .btn-report,
+.report-banner.home-block a.btn-report{
+  background:#0B0B0C;
+  color:#C6FF00;
+  height:auto;
+  min-height:52px;
+  padding:12px 16px;
+  white-space:normal;
+  line-height:1.25;
+}
+.report-banner.home-block .btn-report:hover,
+.report-banner.home-block a.btn-report:hover{
+  background:#16171a;
+  color:#F4F5F2;
+}
+.report-banner.home-block .btn-report:focus-visible,
+.report-banner.home-block a.btn-report:focus-visible{
+  background:#16171a;
+  color:#C6FF00;
+  outline:2px solid #0B0B0C;
+  outline-offset:3px;
+}
+.report-banner.home-block .btn-report:disabled,
+.report-banner.home-block a.btn-report[aria-disabled="true"],
+.report-banner.home-block a.btn-report[aria-busy="true"]{
+  background:#2B2D31;
+  color:#C6FF00;
+  cursor:progress;
+}
+.report-banner.home-block .btn-report-secondary,
+.report-banner.home-block button.btn-report-secondary{
+  background:#0B0B0C;
+  color:#F4F5F2;
+  border:1px solid #0B0B0C;
+  height:auto;
+  min-height:52px;
+  padding:12px 16px;
+  white-space:normal;
+}
+.report-banner.home-block .btn-report-secondary:hover,
+.report-banner.home-block button.btn-report-secondary:hover{
+  background:#16171a;
+  color:#C6FF00;
+}
+.report-banner.home-block .btn-report-secondary:focus-visible,
+.report-banner.home-block button.btn-report-secondary:focus-visible{
+  background:#16171a;
+  color:#C6FF00;
+  outline:2px solid #0B0B0C;
+  outline-offset:3px;
+}
+.report-banner.home-block .btn-report-secondary:disabled,
+.report-banner.home-block button.btn-report-secondary:disabled{
+  background:#2B2D31;
+  color:#F4F5F2;
+  cursor:progress;
+}
+.command-deck .fine a,
+.command-deck .fine-link{
+  color:#C6FF00;
+  font-weight:700;
+}
+.command-deck .fine a:hover,
+.command-deck .fine a:focus-visible,
+.command-deck .fine-link:hover,
+.command-deck .fine-link:focus-visible{
+  color:#F4F5F2;
+}
+.report-banner.home-block .report-explainer,
+.report-banner.home-block .report-explainer p{
+  color:#F4F5F2;
+}
+.report-banner.home-block .report-explainer a{
+  color:#C6FF00;
+}
+.report-banner.home-block .report-checkout-note{
+  flex:1 0 100%;
+  margin:0;
+  color:#0B0B0C;
+  font-size:.86rem;
+  font-weight:700;
+  line-height:1.4;
+}
+.report-action{
+  flex-wrap:wrap;
+}
+.events-upcoming{
+  display:grid;
+  gap:8px;
+}
+.events-upcoming a{
+  display:grid;
+  gap:4px;
+  min-height:64px;
+  padding:12px 14px;
+  border-radius:12px;
+  background:#2B2D31;
+  color:#F4F5F2;
+  text-decoration:none;
+}
+.events-upcoming a:hover,
+.events-upcoming a:focus-visible{
+  color:#C6FF00;
+}
+.events-upcoming span{
+  color:#C6FF00;
+  font-size:.78rem;
+  letter-spacing:.08em;
+  font-weight:800;
+}
+.events-upcoming strong{
+  font-size:1rem;
+}
+.events-upcoming small{
+  color:#b9bdc4;
+}
+.home-more{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin:8px 40px 36px;
+  padding:16px 4px;
+}
+.home-more a{
+  color:#D9DCE0;
+  font-weight:800;
+  text-decoration:none;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+}
+.home-more a:hover,
+.home-more a:focus-visible{
+  color:#C6FF00;
+}
+
+.page-hero{
+  padding:36px 40px 12px;
+  background:
+    radial-gradient(720px 280px at 12% 0%, rgba(198,255,0,.12), transparent 60%),
+    #0B0B0C;
+}
+.page-hero h1{
+  margin:0 0 12px;
+  font-family:Archivo,Inter,system-ui,sans-serif;
+  font-style:italic;
+  font-stretch:125%;
+  font-weight:800;
+  letter-spacing:-0.03em;
+  font-size:clamp(2rem,4vw,3.2rem);
+  text-transform:uppercase;
+}
+.page-hero .lede,
+.page-hero p{
+  max-width:720px;
+  color:#b9bdc4;
+}
+.contact-intro h1{
+  font:italic 900 expanded clamp(1.9rem,3.4vw,3rem)/1.02 "Archivo",sans-serif;
+  text-transform:uppercase;
+  letter-spacing:-.02em;
+  margin:0 0 16px;
+}
+.page-main{
+  padding:8px 40px 48px;
+}
+.page-main .guide-list{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.page-main .component-photos{
+  margin-top:28px;
+}
+
+@media (max-width:1100px){
+  body.command-deck-page:has(#results:not(.hidden)) .deck-hero{
+    grid-template-columns:1fr;
+  }
+}
+@media (max-width:900px){
+  .home-block,
+  .home-more,
+  .page-hero,
+  .page-main{
+    margin-left:16px;
+    margin-right:16px;
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .home-block{margin-left:16px;margin-right:16px}
+  .page-hero,.page-main{margin-left:0;margin-right:0}
+  .page-main .guide-list{grid-template-columns:1fr}
+  .report-banner.home-block{flex-direction:column;align-items:stretch}
+}
+@media (max-width:640px){
+  .home-block{padding:16px}
+  .events-teaser-actions .btn,
+  .home-block .parts-actions .btn,
+  .report-action .btn,
+  .report-banner.home-block .btn-report,
+  .report-banner.home-block .btn-report-secondary{
+    width:100%;
+  }
+}

@@ -38,17 +38,11 @@ with sync_playwright() as pw:
             assert 'Example ·' not in body
             if str(path)=='index.html':
                 checkout=page.locator('a[href="https://api.shopthebuild.com.au/builds"]')
-                assert checkout.count()>=3
-                assert checkout.filter(has_text='Unlock build report').count()>=2
-                assert checkout.filter(has_text='Buy a build report').count()>=1
-                assert page.locator('[data-report-hook]').count()>=3
+                assert checkout.count()>=2
+                assert checkout.filter(has_text='A$1.10 for one report').count()>=1
+                assert checkout.filter(has_text='A$5 once for unlimited builds').count()>=1
+                assert page.locator('[data-report-hook]').count()>=2
                 assert page.locator('meta[property="og:image"]').get_attribute('content')==base+'photos/vf-ss.jpg'
-                photos=page.locator('.vf-photo img, .component-photos img')
-                assert photos.count()==3
-                for image in photos.all():
-                    image.scroll_into_view_if_needed()
-                    image.evaluate("img=>img.decode()")
-                    assert image.get_attribute('alt') and image.bounding_box()['width']>90
                 if width<=390:
                     page.locator('#menuToggle').click()
                     assert page.locator('#site-nav .nav-links a[href="catalog.html"]').is_visible()
@@ -60,15 +54,15 @@ with sync_playwright() as pw:
                 assert page.locator('.events-teaser a[href="events.html"]').count()>=1
                 assert page.locator('.events-teaser a[href="events.html#submit-event"]').count()==1
                 teaser=page.locator('.events-teaser').inner_text()
-                assert 'Launching our Australian events calendar' in teaser
-                assert 'Be first on the calendar' in teaser
+                assert 'Be first on the calendar' not in teaser
+                assert page.locator('#eventsUpcoming a').count()>=1
                 text=page.locator('body').text_content()
                 assert 'AI builds are coming soon' not in text
                 assert 'A$1.10' in text and 'A$5 once for unlimited' in text
-                page.locator('[data-report-hook]').first.click()
+                page.locator('#report-banner [data-report-hook]').first.click()
                 assert 'Look up the car first' in (page.locator('#paywallStatus').text_content() or '')
                 page.evaluate("async()=>{shopRememberReport('saved');await applyPaywall()}")
-                assert 'unlocked' in page.locator('[data-report-hook]').first.text_content()
+                assert 'unlocked' in page.locator('#report-banner [data-report-hook]').first.text_content()
                 page.evaluate('shopForgetReport()')
             if str(path)=='events.html':
                 events=page.locator('body').text_content() or ''

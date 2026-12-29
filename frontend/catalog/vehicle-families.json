@@ -105,7 +105,7 @@
         "MX-5 NC",
         "MX-5 ND",
         "RX-7 FC",
-        "RX-7 Series 6–8",
+        "RX-7 Series 6\u20138",
         "RX-8",
         "Mazda3 BK",
         "Mazda3 BL",
@@ -162,13 +162,21 @@
         "Forester SG",
         "Forester SH",
         "Forester SJ",
-        "Forester SK"
+        "Forester SK",
+        "Impreza",
+        "Liberty",
+        "Outback",
+        "XV"
       ],
       "selectorModels": [
         "Forester SG",
         "Forester SH",
         "Forester SJ",
-        "Forester SK"
+        "Forester SK",
+        "Impreza",
+        "Liberty",
+        "Outback",
+        "XV"
       ],
       "groups": [
         "Intake",
@@ -191,7 +199,7 @@
       "count": 72,
       "models": [
         "Lancer Evolution VI",
-        "Lancer Evolution VII–IX",
+        "Lancer Evolution VII\u2013IX",
         "Lancer Evolution X",
         "Triton ML",
         "Triton MN",
@@ -239,7 +247,11 @@
         "Civic FK",
         "Civic FL",
         "Integra DC2",
-        "Integra DC5"
+        "Integra DC5",
+        "Civic EP3",
+        "S2000",
+        "Jazz",
+        "Accord Euro"
       ],
       "selectorModels": [
         "Civic EG",
@@ -249,7 +261,11 @@
         "Civic FK",
         "Civic FL",
         "Integra DC2",
-        "Integra DC5"
+        "Integra DC5",
+        "Civic EP3",
+        "S2000",
+        "Jazz",
+        "Accord Euro"
       ],
       "groups": [
         "Intake",
@@ -312,11 +328,164 @@
         "Drivetrain",
         "Wheels"
       ]
+    },
+    {
+      "name": "Holden",
+      "slug": "holden",
+      "file": "vehicles/holden.json",
+      "section": "car",
+      "example": true,
+      "public": false,
+      "count": 0,
+      "models": [
+        "Commodore VE",
+        "Commodore VF",
+        "Colorado"
+      ],
+      "selectorModels": [
+        "Commodore VE",
+        "Commodore VF",
+        "Colorado"
+      ],
+      "groups": [
+        "Intake",
+        "Exhaust",
+        "Suspension",
+        "Brakes",
+        "Cooling",
+        "Engine",
+        "Wheels",
+        "Drivetrain",
+        "Interior",
+        "Exterior",
+        "Lighting",
+        "Filters"
+      ]
+    },
+    {
+      "name": "Hyundai",
+      "slug": "hyundai",
+      "file": "vehicles/hyundai.json",
+      "section": "car",
+      "example": true,
+      "public": false,
+      "count": 0,
+      "models": [
+        "i30 N"
+      ],
+      "selectorModels": [
+        "i30 N"
+      ],
+      "groups": [
+        "Intake",
+        "Exhaust",
+        "Suspension",
+        "Brakes",
+        "Cooling",
+        "Engine",
+        "Wheels",
+        "Drivetrain",
+        "Interior",
+        "Exterior",
+        "Lighting",
+        "Filters"
+      ]
+    },
+    {
+      "name": "Volkswagen",
+      "slug": "volkswagen",
+      "file": "vehicles/volkswagen.json",
+      "section": "car",
+      "example": true,
+      "public": false,
+      "count": 0,
+      "models": [
+        "Golf GTI",
+        "Golf R"
+      ],
+      "selectorModels": [
+        "Golf GTI",
+        "Golf R"
+      ],
+      "groups": [
+        "Intake",
+        "Exhaust",
+        "Suspension",
+        "Brakes",
+        "Cooling",
+        "Engine",
+        "Wheels",
+        "Drivetrain",
+        "Interior",
+        "Exterior",
+        "Lighting",
+        "Filters"
+      ]
+    },
+    {
+      "name": "Isuzu",
+      "slug": "isuzu",
+      "file": "vehicles/isuzu.json",
+      "section": "car",
+      "example": true,
+      "public": false,
+      "count": 0,
+      "models": [
+        "D-Max"
+      ],
+      "selectorModels": [
+        "D-Max"
+      ],
+      "groups": [
+        "Intake",
+        "Exhaust",
+        "Suspension",
+        "Brakes",
+        "Cooling",
+        "Engine",
+        "Wheels",
+        "Drivetrain",
+        "Interior",
+        "Exterior",
+        "Lighting",
+        "Filters"
+      ]
+    },
+    {
+      "name": "Kia",
+      "slug": "kia",
+      "file": "vehicles/kia.json",
+      "section": "car",
+      "example": true,
+      "public": false,
+      "count": 0,
+      "models": [
+        "Stinger",
+        "Cerato GT"
+      ],
+      "selectorModels": [
+        "Stinger",
+        "Cerato GT"
+      ],
+      "groups": [
+        "Intake",
+        "Exhaust",
+        "Suspension",
+        "Brakes",
+        "Cooling",
+        "Engine",
+        "Wheels",
+        "Drivetrain",
+        "Interior",
+        "Exterior",
+        "Lighting",
+        "Filters"
+      ]
     }
   ],
   "partCount": 628,
-  "selectorCount": 59,
-  "modelCount": 92,
+  "selectorCount": 76,
+  "modelCount": 109,
   "groups": [
     "Intake",
     "Exhaust",

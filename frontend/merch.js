@@ -32,6 +32,10 @@
     return colour ? colour.name : id;
   }
 
+  function defaultColour(product) {
+    return product.colours.includes('black') ? 'black' : product.colours[0];
+  }
+
   function priceOf(product, optionId) {
     if (product.options) {
       const option = product.options.find((item) => item.id === optionId);
@@ -45,7 +49,7 @@
   }
 
   function shippingFor(total) {
-    return total > freeOverCents ? 0 : shippingCents;
+    return total >= freeOverCents ? 0 : shippingCents;
   }
 
   function el(tag, className, text) {
@@ -187,7 +191,7 @@
 
   function card(product) {
     const state = {
-      colour: product.colours[0],
+      colour: defaultColour(product),
       size: '',
       option: '',
       quantity: 1,
