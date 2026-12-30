@@ -71,6 +71,23 @@ with sync_playwright() as pw:
         link.click()
         p.locator('#jumper').wait_for()
         assert p.locator('.merch-card').count() == 4
+        assert p.locator('.drop-card').count() == 7
+        drop_text = p.locator('#drop01').inner_text()
+        assert "Limited drop: once it's gone, it's gone" in drop_text
+        assert 'From Spec to Street' in drop_text
+        assert p.locator('#drop01Countdown').count() == 1
+        assert p.locator('#drop01Days').inner_text() != '--'
+        assert p.locator('#drop01').get_attribute('data-open') == 'true'
+        assert p.locator('#drop01-tee-1 .merch-price').inner_text() == 'A$55'
+        assert p.locator('#drop01-jumper-2 .merch-price').inner_text() == 'A$89'
+        assert p.locator('#drop01-tee-1 .merch-sizes button').all_text_contents() == ['S', 'M', 'L', 'XL', '2XL']
+        p.locator('#drop01-tee-1 img[data-view="front"]').evaluate('img=>img.decode()')
+        p.locator('#drop01-tee-1 .drop-views button', has_text='Back').click()
+        assert p.locator('#drop01-tee-1 img[data-view="back"]').evaluate('img=>img.classList.contains("is-active")')
+        p.locator('#drop01-tee-1 .drop-views button', has_text='Sleeve').click()
+        p.locator('#drop01-tee-1 img[data-view="sleeve"]').evaluate('img=>img.decode()')
+        p.locator('#drop01-jumper-1 img[data-view="front"]').evaluate('img=>img.decode()')
+        p.locator('#drop01-jumper-5 img[data-view="back"]').evaluate('img=>img.decode()')
         assert p.locator('#pants').count() == 1
         assert p.locator('#hoodie-designs').count() == 1
         assert p.locator('#tee-designs').count() == 1
@@ -135,7 +152,7 @@ with sync_playwright() as pw:
         p.locator('#tee img.is-back').evaluate('img=>img.decode()')
         p.locator('#cap img').first.evaluate('img=>img.decode()')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
-        for ident in ('cap', 'jumper', 'hoodie-designs', 'pants', 'tee', 'tee-designs'):
+        for ident in ('drop01', 'cap', 'jumper', 'hoodie-designs', 'pants', 'tee', 'tee-designs'):
             p.locator('.merch-links a[href="#' + ident + '"]').click()
             assert p.url.endswith('#' + ident)
         p.locator('#jumper .merch-sizes button[data-size="M"]').click()
@@ -168,6 +185,19 @@ with sync_playwright() as pw:
         assert payload['successUrl'].endswith('merch.html?merch=success')
         assert payload['cancelUrl'].endswith('merch.html?merch=cancelled')
         assert 'If Stripe took the payment' in p.locator('#merchBanner').inner_text()
+        p.goto(base + 'merch.html')
+        p.locator('#drop01-jumper-2').wait_for()
+        p.locator('#drop01-jumper-2 .merch-sizes button[data-size="L"]').click()
+        p.locator('#drop01-jumper-2 .merch-buy').click()
+        p.locator('#merchCart').wait_for()
+        drop_cart = p.locator('#merchCart').inner_text()
+        assert 'Build Spec Lockup Sleeve Hoodie' in drop_cart
+        assert 'Items A$89' in drop_cart
+        p.locator('#merchCheckout').click()
+        p.wait_for_url('**/merch.html?merch=success')
+        drop_payload = checkout_bodies[-1]
+        drop_items = {(item['sku'], item['colour'], item['size'], item['quantity']) for item in drop_payload['items']}
+        assert ('drop01-jumper-2', 'black', 'L', 1) in drop_items
         assert not errors, errors
         p.evaluate('scrollTo({top:0,behavior:"instant"})')
         p.screenshot(path='/tmp/merch-' + str(width) + '.png')

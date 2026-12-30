@@ -8,9 +8,10 @@
 .merch-hero,
 .merch-shop,
 .merch-cart,
-.merch-teaser {
-  padding-left: 40px;
-  padding-right: 40px;
+.merch-teaser,
+.drop01 {
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
 .merch-hero {
@@ -315,11 +316,23 @@
   outline-offset: 2px;
 }
 
+@media (min-width: 901px) {
+  .merch-hero,
+  .merch-shop,
+  .merch-cart,
+  .merch-teaser,
+  .drop01 {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+
 @media (max-width: 900px) {
   .merch-hero,
   .merch-shop,
   .merch-cart,
-  .merch-teaser {
+  .merch-teaser,
+  .drop01 {
     padding-left: 16px;
     padding-right: 16px;
   }
@@ -360,3 +373,197 @@
 .colour-sample {display:inline-block;width:24px;height:24px;vertical-align:middle;border:1px solid #aaa;border-radius:50%;margin-left:6px}
 .hoodie-range article,.merch-body,.preview-options label {min-width:0}
 @media(max-width:600px){.merch-links {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.drop01 {
+  padding-top: 28px;
+  padding-bottom: 12px;
+  background:
+    radial-gradient(640px 240px at 88% 0%, rgba(198, 255, 0, .14), transparent 62%),
+    #0B0B0C;
+  scroll-margin-top: 95px;
+}
+
+.drop01 h2,
+.drop-card h3 {
+  font-family: Archivo, Inter, system-ui, sans-serif;
+  font-style: italic;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.drop01 h2 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: .95;
+  color: #F4F5F2;
+}
+
+.drop01-limited {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #C6FF00;
+  color: #0B0B0C;
+  font-weight: 800;
+}
+
+.drop01-copy,
+.drop-card p {
+  max-width: 42rem;
+  color: #D9DCE0;
+}
+
+.drop01-countdown {
+  margin: 18px 0 8px;
+  padding: 16px;
+  border: 1px solid #2B2D31;
+  border-radius: 18px;
+  background: #2B2D31;
+}
+
+.drop01-countdown-label {
+  margin: 0 0 12px;
+  color: #C6FF00;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.drop01-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.drop01-countdown-grid div {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: #0B0B0C;
+  text-align: center;
+}
+
+.drop01-countdown-grid strong {
+  display: block;
+  color: #C6FF00;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.drop01-countdown-grid span {
+  color: #D9DCE0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.drop01-closed {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #C6FF00;
+  border-radius: 12px;
+  background: #2B2D31;
+  color: #C6FF00;
+  font-weight: 800;
+}
+
+.drop01.is-closed .drop01-countdown-grid strong {
+  color: #D9DCE0;
+}
+
+.drop01-shop {
+  display: grid;
+  gap: 20px;
+  padding-top: 22px;
+  padding-bottom: 28px;
+}
+
+.drop-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+  padding: 16px;
+  background: #16171a;
+  border: 1px solid #2B2D31;
+  border-radius: 22px;
+  scroll-margin-top: 100px;
+}
+
+.drop-card.is-closed {
+  opacity: .78;
+}
+
+.drop-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0B0B0C;
+  aspect-ratio: 1;
+}
+
+.drop-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.drop-photo img.is-active { opacity: 1; }
+
+.drop-card h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+}
+
+.drop-colour {
+  margin: 12px 0 0;
+  color: #D9DCE0;
+  font-weight: 700;
+}
+
+.drop-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.drop-views button,
+.drop-card .merch-sizes button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #3b3e44;
+  background: #2B2D31;
+  color: #F4F5F2;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.drop-views button[aria-pressed="true"],
+.drop-card .merch-sizes button[aria-pressed="true"] {
+  border-color: #C6FF00;
+}
+
+.drop-views button:focus-visible,
+.drop-card .merch-sizes button:focus-visible,
+.drop-card .merch-buy:focus-visible {
+  outline: 2px solid #C6FF00;
+  outline-offset: 2px;
+}
+
+@media (min-width: 901px) {
+  .drop-card {
+    grid-template-columns: minmax(240px, .9fr) minmax(0, 1.1fr);
+    gap: 28px;
+    padding: 18px;
+  }
+}
