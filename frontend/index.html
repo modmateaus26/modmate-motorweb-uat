@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="site-v2.css">
   <link rel="stylesheet" href="command-deck.css?v=5">
   <link rel="stylesheet" href="catalog-page.css">
-  <link rel="stylesheet" href="dyno.css?v=1">
+  <link rel="stylesheet" href="dyno.css?v=2">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
   (function () {
@@ -232,32 +232,46 @@
           <figcaption>Illustrative shape only. Highlights show selected systems only. Check actual ride height, clearance and fitment with your installer.</figcaption>
         </figure>
         <section id="dynoPanel" aria-labelledby="dynoTitle">
-          <h4 id="dynoTitle">Dyno simulator</h4>
+          <h4 id="dynoTitle">Dyno tune simulator</h4>
           <p><strong id="dynoVehicle"></strong> · Estimated scenario, not a real dyno run.</p>
           <p id="dynoBaseline"></p>
           <div class="dyno-controls">
             <label>Engine peak kW (optional) <input id="dynoBase" type="number" min="1" max="2000" step="any" placeholder="Catalogue default"></label>
-            <label>Net power change % (optional) <input id="dynoGain" type="number" min="-50" max="100" step="any" placeholder="From selected upgrades"></label>
+            <label>Simulation mode <select id="dynoMode"><option value="planner">Selected upgrades</option><option value="flat">Custom overall change</option><option value="zones">Custom RPM zones</option></select></label>
             <label>RPM limit (optional) <input id="dynoRpm" type="number" min="2500" max="12000" step="any" placeholder="Profile assumption"></label>
             <label>Drivetrain loss % <input id="dynoLoss" type="number" min="0" max="50" step="any" value="0"></label>
+          </div>
+          <div id="dynoFlatControls" hidden class="dyno-controls">
+            <label>Assumed overall power change % <input id="dynoGain" type="number" min="-50" max="100" step="any" placeholder="e.g. 10 or -5"></label>
+          </div>
+          <div id="dynoZoneControls" hidden>
+            <p>Shape the hypothetical curve. Enter positive gains or negative losses across the RPM range. These are not ECU settings or tuning instructions.</p>
+            <div class="dyno-controls">
+              <label>Low RPM change % <input id="dynoLow" type="number" min="-50" max="100" step="any" value="0"></label>
+              <label>Mid RPM change % <input id="dynoMid" type="number" min="-50" max="100" step="any" value="0"></label>
+              <label>High RPM change % <input id="dynoHigh" type="number" min="-50" max="100" step="any" value="0"></label>
+            </div>
           </div>
           <p id="dynoEmpty" role="status"></p>
           <div id="dynoOutput" hidden>
             <div class="dyno-metrics">
               <div><small>Stock peak</small><strong id="dynoStock"></strong></div>
-              <div><small>Modified midpoint</small><strong id="dynoModified"></strong></div>
+              <div><small>Modified peak (estimate)</small><strong id="dynoModified"></strong></div>
               <div><small>Difference</small><strong id="dynoDelta"></strong></div>
-              <div><small>Modelled peak torque</small><strong id="dynoTorque"></strong></div>
+              <div><small>Modelled peak torque</small><strong id="dynoTorque"></strong></div><div><small>Peak power RPM</small><strong id="dynoPeakRpm"></strong></div>
             </div>
             <p id="dynoRange"></p><p id="dynoBasis"></p>
             <label>Graph measurement <select id="dynoUnit"><option value="kw">Power (kW)</option><option value="hp">Power (hp)</option><option value="nm">Torque (Nm)</option></select></label>
-            <div class="dyno-legend"><span class="stock">Stock estimate</span><span class="mod">Modified midpoint &amp; range</span></div>
+            <div class="dyno-legend"><span class="stock">Stock estimate</span><span class="mod">Modified estimate &amp; range</span><span id="dynoSavedLegend"></span></div>
             <div class="dyno-chart"><canvas id="dynoCanvas" role="img">See accessible comparison table below.</canvas></div>
+            <label>Inspect RPM <input id="dynoRpmCursor" type="range" min="0" max="60" step="1" value="0"></label>
+            <p id="dynoReadout" class="dyno-readout"></p>
+            <button id="dynoRun" type="button">Run dyno simulation</button><button id="dynoCsv" type="button" class="dyno-secondary">Export simulated CSV</button>
             <details><summary>View RPM comparison table</summary><div class="dyno-table-wrap"><table><thead><tr><th>RPM</th><th>Stock kW</th><th>Mod kW</th><th>Stock Nm</th><th>Mod Nm</th></tr></thead><tbody id="dynoTable"></tbody></table></div></details>
-            <div class="dyno-metrics"><div><small>Fitted parts budget</small><strong id="dynoCost"></strong></div><div><small>Cost per estimated hp</small><strong id="dynoValue"></strong></div></div>
-            <button id="dynoSave" type="button">Compare scenario</button><button id="dynoClear" type="button" hidden>Clear comparisons</button>
+            <div class="dyno-metrics"><div><small>Selected upgrades budget</small><strong id="dynoCost"></strong></div><div><small>Cost per estimated hp (planner)</small><strong id="dynoValue"></strong></div></div>
+            <button id="dynoSave" type="button">Save comparison</button><button id="dynoClear" type="button" hidden>Clear comparisons</button>
             <ol id="dynoSaved"></ol>
-            <p>Comparisons are kept for this page session only.</p>
+            <p>Up to four comparisons are saved for this page session. Only matching vehicle, stock power, RPM limit and loss assumptions are overlaid.</p>
           </div>
           <p>Curves use generic engine-type shapes and assumed RPM limits, not manufacturer torque maps. Fuel, tune, heat, existing modifications and vehicle condition can change results. Negative net changes can be modelled manually. No fitment, road legality, mechanical safety or performance is guaranteed. Verify with a qualified workshop and measured dyno.</p>
         </section>
@@ -540,7 +554,7 @@
   <script src="fitment-config.js"></script>
   <script src="affiliate-config.js?v=1"></script>
   <script src="visual-garage.js?v=2"></script>
-  <script src="dyno.js?v=1"></script>
+  <script src="dyno.js?v=2"></script>
   <script src="app.js?v=10"></script>
   <script src="part-card.js?v=2"></script>
   <script src="catalog-data.js?v=1"></script>
@@ -559,3 +573,4 @@
   <script src="command-deck.js?v=3"></script>
 </body>
 </html>
+
