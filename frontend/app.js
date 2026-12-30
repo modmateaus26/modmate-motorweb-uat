@@ -327,6 +327,10 @@ function renderMods(){
 function gainEstimate(mods){const powerMods=mods.map(m=>({mod:m,pct:m.g.match(/(\d+)–(\d+)%/)})).filter(x=>x.pct).sort((a,b)=>Number(b.pct[2])-Number(a.pct[2]));if(!powerMods.length)return 'No direct power estimate';const [_,lo,hi]=powerMods[0].pct;const base=factoryHp();if(!base)return 'Confirm exact engine before estimating power';return `Up to ${lo}–${hi}% · +${Math.round(base*Number(lo)/100)}–${Math.round(base*Number(hi)/100)} hp*`}
 function renderBuild(){
  const mods=currentMods.filter(m=>selectedMods.has(m.n)),parts=mods.reduce((n,m)=>n+moneyMid(m.parts),0),fitted=mods.reduce((n,m)=>n+moneyMid(m.fitted),0);
+ const factoryRecord=vehicles[make.value]?.[model.value]?.[year.value];
+ const fittedAmounts=mods.map(m=>moneyNums(m.fitted));
+ const fittedCost=fittedAmounts.every(Boolean)?fitted:null;
+ window.shopUpdateDyno?.({key:JSON.stringify([make.value,model.value,year.value,engine.value,currentVehicle]),name:currentVehicle,kw:factoryRecord&&!factoryRecord[2]?.identityOnly&&Number.isFinite(factoryRecord[1])?factoryRecord[1]:null,profile:currentType,mods,fitted:money(fitted),cost:fittedCost});
  $('buildCount').textContent=mods.length;$('partsTotal').textContent=money(parts);$('fittedTotal').textContent=money(fitted);$('gainTotal').textContent=mods.length?gainEstimate(mods):'Start selecting';
  $('buildOrder').innerHTML=mods.length?mods.sort((a,b)=>{const rank=x=>x.s==='support'?0:Number(x.s);return rank(a)-rank(b)}).map((m,i)=>`<li><span>${i+1}</span><div><strong>${m.n}</strong><small>${m.s==='support'?'Foundation / supporting upgrade':`Stage ${m.s} upgrade`}</small></div></li>`).join(''):'<li>Add upgrades below to create a recommended install order.</li>';
  $('legalAlert').textContent=stateRules[$('state').value];
