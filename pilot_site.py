@@ -11,6 +11,7 @@ from pilot_payments import ORIGIN
 from pilot_metrics import gain_note
 from report_catalogue_adapter import report_catalogue
 from stripe_build_webhook import verified_event
+from dyno_preview import is_preview_path, preview as dyno_preview
 
 ROOT = Path(__file__).parent / 'frontend'
 ASSETS = {'/':'pilot.html','/pilot.js':'pilot.js','/visual-garage.js':'visual-garage.js',
@@ -33,6 +34,8 @@ def display_report(report):
 def storefront(sessions, garage, payments, resolver, generator):
     def app(env, start):
         url, method = env.get('PATH_INFO'), env.get('REQUEST_METHOD')
+        if is_preview_path(url):
+            return dyno_preview(env, start)
 
         def reply(status, value):
             start(status, HEADERS+[('Content-Type','application/json')])
@@ -163,3 +166,4 @@ def fulfill_report(payments, garage, generator, account, v, request, parts):
         garage.save(account,v,report)
     print('STB pilot report saved', active[1], flush=True)
     return report
+
