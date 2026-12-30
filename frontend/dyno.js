@@ -40,7 +40,11 @@ function model({kw,profile='na',mods=[],manual=null,zones=null,loss=0,maxRpm}){
   const peakRpm=key=>rows.reduce((a,b)=>b[key]>a[key]?b:a).rpm;
   return {rows,low,high,middle,stock:peak('base'),modified:peak('modified'),lowPeak:peak('low'),highPeak:peak('high'),stockNm:peak('nm'),modifiedNm:peak('modifiedNm'),stockRpm:peakRpm('base'),modifiedRpm:peakRpm('modified'),end,loss,kw,profile};
 }
-const api={model,gainRange,zoneChange,HP,RAD};
+function formatCsv(m){
+  return ['Simulated RPM,Stock kW,Modified kW,Stock Nm,Modified Nm,Assumed change percent,Assumed drivetrain loss percent',
+    ...m.rows.map(r=>[r.rpm,r.base,r.modified,r.nm,r.modifiedNm,r.change,m.loss].map(v=>v.toFixed(3)).join(','))].join('\n')+'\n';
+}
+const api={model,gainRange,zoneChange,formatCsv,HP,RAD};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root.document)return;
 let current=null, latest=null, unit='kw', saved=[], serial=0, frame=0, progress=1, marker=0;
@@ -95,10 +99,9 @@ function runPull(){
 }
 function exportCsv(){
   if(!latest)return;
-  const rows=['Simulated RPM,Stock kW,Modified kW,Stock Nm,Modified Nm,Assumed change percent',
-    ...latest.rows.map(r=>[r.rpm,r.base,r.modified,r.nm,r.modifiedNm,r.change].map(v=>v.toFixed(3)).join(','))];
-  const blob=new Blob([rows.join('\n')+'\n'],{type:'text/csv;charset=utf-8'});
-  const link=root.document.createElement('a');link.href=URL.createObjectURL(blob);link.download='ShopTheBuild-simulated-dyno.csv';link.click();root.setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  const blob=new Blob([formatCsv(latest)],{type:'text/csv;charset=utf-8'});
+  const link=root.document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download='ShopTheBuild-simulated-dyno.csv';link.hidden=true;
+  root.document.body.append(link);link.click();link.remove();root.setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 function renderSaved(){
   const table=$('dynoSaved');table.replaceChildren();$('dynoSavedLegend').replaceChildren();
