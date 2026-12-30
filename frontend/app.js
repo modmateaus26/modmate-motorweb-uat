@@ -348,6 +348,10 @@ function gainEstimate(mods){const powerMods=mods.map(m=>({mod:m,pct:m.g.match(/(
 function renderBuild(){
  const mods=currentMods.filter(m=>selectedMods.has(m.n));
  window.updateVisualGarage(mods, currentVehicle, window.__shopMatch?.body);
+ const factoryRecord=vehicles[make.value]?.[model.value]?.[year.value];
+ const fittedAmounts=mods.map(m=>moneyNums(m.fitted));
+ const fittedCost=fittedAmounts.every(Boolean)?fittedAmounts.reduce((sum,[lo,hi])=>sum+Math.round((lo+hi)/2),0):null;
+ window.shopUpdateDyno?.({key:JSON.stringify([make.value,model.value,year.value,engine.value,currentVehicle]),name:currentVehicle,kw:factoryRecord&&!factoryRecord[2]?.identityOnly&&Number.isFinite(factoryRecord[1])?factoryRecord[1]:null,profile:currentType,mods,fitted:estimate(mods,"fitted"),cost:fittedCost});
  $('buildCount').textContent=mods.length;$('partsTotal').textContent=estimate(mods,"parts");$('fittedTotal').textContent=estimate(mods,"fitted");$('gainTotal').textContent=mods.length?gainEstimate(mods):'Start selecting';
  $('buildOrder').innerHTML=mods.length?mods.sort((a,b)=>{const rank=x=>x.s==='support'?0:Number(x.s);return rank(a)-rank(b)}).map((m,i)=>`<li><span>${i+1}</span><div><strong>${m.n}</strong><small>${m.s==='support'?'Foundation / supporting upgrade':`Stage ${m.s} upgrade`}</small></div></li>`).join(''):'<li>Add upgrades below to create a recommended install order.</li>';
  $('legalAlert').textContent=stateRules[$('state').value];
