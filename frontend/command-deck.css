@@ -1017,3 +1017,145 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
  .command-deck .intro h1{font-size:min(9.5vw,3.4rem)!important}
  .command-deck .intro .eyebrow{font-size:clamp(.65rem,2.85vw,.78rem)}
 }
+
+/* Keep planner, catalogue and directory text readable on the carbon shell. */
+#results,#builder,.planner-head{scroll-margin-top:92px}
+
+.command-deck .results .mod-card,
+.command-deck .results .feature-card{
+  background:#fff;
+  color:#2B2D31;
+}
+.command-deck .results .mod-card h3,
+.command-deck .results .feature-card h3,
+.command-deck .results .mod-meta strong,
+.command-deck .results .hp-gain,
+.command-deck .results .hp-gain strong{
+  color:#0B0B0C;
+}
+.command-deck .results .mod-card p,
+.command-deck .results .mod-meta small,
+.command-deck .results .feature-card,
+.command-deck .results .feature-card label,
+.command-deck .results .empty-state,
+.command-deck .results .local-note,
+.command-deck .results .feature-card .eyebrow{
+  color:#2B2D31;
+}
+.command-deck .results .stage-tabs button{
+  background:#2B2D31;
+  color:#F4F5F2;
+  border:1px solid #5a5e66;
+}
+.command-deck .results .stage-tabs button:hover,
+.command-deck .results .stage-tabs button:focus-visible{
+  background:#3a3d42;
+  color:#F4F5F2;
+  border-color:#C6FF00;
+}
+.command-deck .results .stage-tabs button.active,
+.command-deck .results .stage-tabs button.active:hover,
+.command-deck .results .stage-tabs button.active:focus-visible{
+  background:#C6FF00;
+  color:#0B0B0C;
+  border-color:#C6FF00;
+}
+.command-deck .results .stage-tabs button:disabled{
+  background:#2B2D31;
+  color:#D9DCE0;
+  border-color:#5a5e66;
+}
+.command-deck .results .stage-tabs button:focus-visible{
+  outline:2px solid #C6FF00;
+  outline-offset:2px;
+}
+
+[data-panel="motorbike"] .builder-toolbar .stage-tabs button,
+[data-panel="motorbike"] .catalog-app .stage-tabs button{
+  background:#2B2D31;
+  color:#F4F5F2;
+  border:1px solid #5a5e66;
+}
+[data-panel="motorbike"] .builder-toolbar .stage-tabs button:hover,
+[data-panel="motorbike"] .builder-toolbar .stage-tabs button:focus-visible,
+[data-panel="motorbike"] .catalog-app .stage-tabs button:hover,
+[data-panel="motorbike"] .catalog-app .stage-tabs button:focus-visible{
+  background:#3a3d42;
+  color:#F4F5F2;
+  border-color:#C6FF00;
+}
+[data-panel="motorbike"] .builder-toolbar .stage-tabs button.active,
+[data-panel="motorbike"] .builder-toolbar .stage-tabs button.active:hover,
+[data-panel="motorbike"] .builder-toolbar .stage-tabs button.active:focus-visible,
+[data-panel="motorbike"] .catalog-app .stage-tabs button.active,
+[data-panel="motorbike"] .catalog-app .stage-tabs button.active:hover,
+[data-panel="motorbike"] .catalog-app .stage-tabs button.active:focus-visible{
+  background:#C6FF00;
+  color:#0B0B0C;
+  border-color:#C6FF00;
+}
+[data-panel="motorbike"] .builder-toolbar .stage-tabs button:disabled,
+[data-panel="motorbike"] .catalog-app .stage-tabs button:disabled{
+  background:#2B2D31;
+  color:#D9DCE0;
+}
+[data-panel="motorbike"] .catalog-status,
+[data-panel="motorbike"] .catalog-empty,
+[data-panel="motorbike"] .catalog-empty a{
+  color:#D9DCE0;
+}
+[data-panel="motorbike"] .catalog-empty a:hover,
+[data-panel="motorbike"] .catalog-empty a:focus-visible{
+  color:#C6FF00;
+}
+[data-panel="motorbike"] .builder-card,
+[data-panel="motorbike"] .builder-card h3,
+[data-panel="motorbike"] .builder-card p,
+[data-panel="motorbike"] .builder-owner,
+[data-panel="motorbike"] .builder-card .directory-meta{
+  color:#2B2D31;
+}
+[data-panel="motorbike"] .builder-card a,
+[data-panel="motorbike"] .builder-facts a{
+  color:#0B0B0C;
+}
+[data-panel="motorbike"] .builder-card a:hover,
+[data-panel="motorbike"] .builder-card a:focus-visible,
+[data-panel="motorbike"] .builder-facts a:hover,
+[data-panel="motorbike"] .builder-facts a:focus-visible{
+  color:#2B2D31;
+}
+
+.shop-group-card,
+.shop-group-card h3,
+.shop-group-card p,
+.shop-group-card .directory-meta{
+  color:#2B2D31;
+}
+.listing-plan small,
+.listing-plan h3 small,
+.contact-form .optional{
+  color:#2B2D31;
+}
+.command-deck .results .order-badge,
+.command-deck .results .brand-picker small,
+.command-deck .results .brand-picker label,
+.command-deck .results .reality-check h3,
+.command-deck .results .reality-check p{
+  color:#2B2D31;
+}
+.command-deck .results .brand-picker select:disabled{
+  color:#2B2D31;
+  background:#F4F5F2;
+}
+[data-panel="motorbike"] .placeholder-price-note,
+[data-panel="motorbike"] .bike-planner .placeholder-price-note{
+  color:#D9DCE0;
+}
+.events-submit a{
+  color:#C6FF00;
+}
+.events-submit a:hover,
+.events-submit a:focus-visible{
+  color:#F4F5F2;
+}
