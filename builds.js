@@ -1,6 +1,12 @@
 'use strict';
 const byId = id => document.getElementById(id);
-const message = text => { byId('status').textContent = text; };
+const CHECKOUT_FAIL = 'Checkout could not start and you have not been charged. Please try again shortly.';
+const REQUEST_FAIL = 'The request could not be completed. Please try again shortly.';
+const message = (text, isError) => {
+  const status = byId('status');
+  status.textContent = text;
+  status.classList.toggle('error', !!isError);
+};
 function render(history) {
   byId('reports').replaceChildren();
   for (const item of history) {
@@ -24,16 +30,31 @@ function render(history) {
   }
 }
 async function call(payload) {
-  const response = await fetch('/api/builds', {cache:'no-store', signal:AbortSignal.timeout(45000),
-    ...(payload ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)} : {})});
+  const checkout = payload?.action === 'checkout';
+  let response;
+  try {
+    response = await fetch('/api/builds', {cache:'no-store', signal:AbortSignal.timeout(45000),
+      ...(payload ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)} : {})});
+  } catch (err) {
+    throw Error(checkout ? CHECKOUT_FAIL : REQUEST_FAIL);
+  }
   if (response.status === 401) {
     render([]);
     byId('account').hidden = byId('logout').hidden = true;
     byId('login').hidden = false;
     throw Error('Sign in to see your account and saved builds.');
   }
-  const result = await response.json();
-  if (!response.ok) throw Error(result.error);
+  let result;
+  try {
+    result = await response.json();
+  } catch (err) {
+    throw Error(checkout ? CHECKOUT_FAIL : REQUEST_FAIL);
+  }
+  if (!response.ok) {
+    if (checkout && response.status !== 400 && response.status !== 403 && response.status !== 429)
+      throw Error(CHECKOUT_FAIL);
+    throw Error(result.error || (checkout ? CHECKOUT_FAIL : REQUEST_FAIL));
+  }
   return result;
 }
 async function run(data) {
@@ -56,7 +77,10 @@ async function run(data) {
       result.phase === 'pending' ? 'Payment pending. Resume the original offer or recover purchases.' :
       result.phase === 'paid' ? 'Already paid. Generate with existing access.' :
       data?.action === 'generate' ? 'Report saved.' : 'Signed in. Your saved builds appear below.');
-  } catch (err) { message(err.message || 'Recover purchases before retrying.'); }
+  } catch (err) {
+    const checkout = data?.action === 'checkout';
+    message(err.message || (checkout ? CHECKOUT_FAIL : REQUEST_FAIL), true);
+  }
   finally {
     buttons.forEach(b => { b.disabled = false; });
     byId('status').scrollIntoView({block:'nearest'});

@@ -4,10 +4,13 @@ import io
 import json
 import os
 import tempfile
+import time
 import unittest
 from unittest.mock import Mock, patch
+from build_database import connect
 from build_service import Store
-from commercial import Stripe, ORIGIN, PURPOSE, OFFERS
+from commercial import (Stripe, StripeAPIError, ORIGIN, PURPOSE, OFFERS,
+                        sanitise_log_text, LOG_PREFIX)
 from ai_build_policy import vehicle_key
 
 ROW = dict(vin='A'*17,make='Example',model='Sample',variant='Series',year='2019',
@@ -38,6 +41,17 @@ class FakeStripe:
 
     def retrieve(self,sid):
         return self.data[sid]
+
+    def expire(self, sid):
+        session = self.data[sid]
+        if session['status'] == 'open' and session['payment_status'] != 'paid':
+            session['status'] = 'expired'
+        return session
+
+    def sessions_for_order(self, oid, created):
+        return [session for session in self.data.values()
+                if session.get('client_reference_id') == oid
+                or (session.get('metadata') or {}).get('order') == oid]
 
 
 def fixture(path):
@@ -227,3 +241,224 @@ class Payments(unittest.TestCase):
             os.environ['MOTORWEB_BASE_URL']=app.DEFAULT_BASE_URL.replace('robot.uat.','robot.')
             self.assertIsNone(app.build_vehicle(vehicle_key('VIC','PILOTGT')))
             lookup.assert_not_called()
+
+
+class FakeResponse:
+    def __init__(self, status, payload=None, headers=None, text=''):
+        self.status_code = status
+        self._payload = payload
+        self.headers = headers or {}
+        self.text = text
+
+    def json(self):
+        if self._payload is None:
+            raise ValueError()
+        return self._payload
+
+
+def pending_order(store, owner='owner'):
+    with connect(store.ledger.path) as db:
+        return db.execute("""SELECT id,offer,created,sid,phase FROM commercial_orders
+            WHERE owner=? AND phase='pending'""", (owner,)).fetchone()
+
+
+def post_checkout(store, owner, body):
+    token = store.sessions.issue(owner)
+    payload = json.dumps(body).encode()
+    status = []
+    raw = b''.join(store(dict(PATH_INFO='/api/builds', REQUEST_METHOD='POST', HTTP_ORIGIN=ORIGIN,
+                              HTTP_COOKIE='__Host-stb_session=' + token,
+                              CONTENT_TYPE='application/json', CONTENT_LENGTH=len(payload),
+                              **{'wsgi.input': io.BytesIO(payload)}),
+                         lambda code, headers: status.append(code)))
+    return status[0], json.loads(raw.decode())
+
+
+@patch.dict(os.environ, BUILD_SALES_OPEN='true')
+class CheckoutRecovery(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.s = fixture(folder.name + '/recover.db')
+        self.p = self.s.ledger.provider
+        self.s.throttle = lambda owner: True
+
+    def test_successful_create_for_both_offers(self):
+        for offer, amount in (('single', 110), ('unlimited', 500)):
+            store = fixture(self.s.ledger.path + offer)
+            result = store.action('owner', dict(BODY, offer=offer, plate='OK' + offer[:3].upper()))
+            sid = result['url'].split('/')[-1]
+            session = store.ledger.provider.data[sid]
+            self.assertEqual(session['amount_total'], amount)
+            self.assertEqual(session['currency'], 'aud')
+            self.assertEqual(OFFERS[offer][1], session['line_items']['data'][0]['price']['id'])
+
+    def test_retry_same_offer_after_create_failure(self):
+        self.p.create = Mock(side_effect=StripeAPIError(403, 'invalid_request_error',
+                                                        'resource_missing', 'line_items[0][price]',
+                                                        'req_fail', 'No such price'))
+        with self.assertRaises(StripeAPIError):
+            self.s.action('owner', BODY)
+        row = pending_order(self.s)
+        self.assertIsNone(row[3])
+        self.p.create = FakeStripe.create.__get__(self.p, FakeStripe)
+        result = self.s.action('owner', BODY)
+        self.assertTrue(result['url'].startswith('https://checkout.stripe.com/'))
+        self.assertEqual(len(self.p.data), 1)
+
+    def test_switch_offer_after_failure(self):
+        self.p.create = Mock(side_effect=StripeAPIError(400, 'invalid_request_error',
+                                                        'parameter_invalid', 'line_items[0][price]',
+                                                        'req_switch', 'bad price'))
+        with self.assertRaises(StripeAPIError):
+            self.s.action('owner', BODY)
+        self.p.create = FakeStripe.create.__get__(self.p, FakeStripe)
+        result = self.s.action('owner', dict(BODY, offer='unlimited'))
+        sid = result['url'].split('/')[-1]
+        self.assertEqual(self.p.data[sid]['amount_total'], 500)
+        self.assertEqual(len([s for s in self.p.data.values() if s['status'] == 'open']), 1)
+
+    def test_timeout_after_possible_creation_reuses_session(self):
+        real_create = self.p.create
+
+        def create_then_timeout(oid, offer):
+            real_create(oid, offer)
+            raise TimeoutError()
+
+        self.p.create = create_then_timeout
+        try:
+            first = self.s.action('owner', BODY)
+        except TimeoutError:
+            first = None
+        self.assertEqual(len(self.p.data), 1)
+        self.p.create = real_create
+        result = first or self.s.action('owner', BODY)
+        retried = self.s.action('owner', BODY)
+        self.assertEqual(result['url'].split('/')[-1], next(iter(self.p.data)))
+        self.assertEqual(retried['url'], result['url'])
+        self.assertEqual(len(self.p.data), 1)
+
+        hidden = fixture(self.s.ledger.path + 'hidden-timeout')
+        real_create = hidden.ledger.provider.create
+
+        def create_then_timeout(oid, offer):
+            real_create(oid, offer)
+            raise TimeoutError()
+
+        hidden.ledger.provider.create = create_then_timeout
+        hidden.ledger.provider.sessions_for_order = lambda oid, created: []
+        with self.assertRaises(TimeoutError):
+            hidden.action('owner', dict(BODY, plate='HID123'))
+        self.assertEqual(len(hidden.ledger.provider.data), 1)
+        hidden.ledger.provider.create = real_create
+        hidden.ledger.provider.sessions_for_order = FakeStripe.sessions_for_order.__get__(
+            hidden.ledger.provider, FakeStripe)
+        recovered = hidden.action('owner', dict(BODY, plate='HID123'))
+        self.assertEqual(recovered['url'].split('/')[-1], next(iter(hidden.ledger.provider.data)))
+        self.assertEqual(len(hidden.ledger.provider.data), 1)
+
+    def test_old_stuck_order_can_retry_or_switch(self):
+        self.p.create = Mock(side_effect=StripeAPIError(401, 'invalid_request_error',
+                                                        'api_key_invalid', '', 'req_old',
+                                                        'Invalid API Key provided'))
+        with self.assertRaises(StripeAPIError):
+            self.s.action('owner', BODY)
+        oid = pending_order(self.s)[0]
+        with connect(self.s.ledger.path) as db, db:
+            db.execute('UPDATE commercial_orders SET created=? WHERE id=?',
+                       (int(time.time()) - 90000, oid))
+        self.p.create = FakeStripe.create.__get__(self.p, FakeStripe)
+        switched = self.s.action('owner', dict(BODY, offer='unlimited'))
+        self.assertEqual(self.p.data[switched['url'].split('/')[-1]]['amount_total'], 500)
+
+        other = fixture(self.s.ledger.path + 'old-same')
+        other.ledger.provider.create = Mock(side_effect=TimeoutError())
+        with self.assertRaises(TimeoutError):
+            other.action('owner', dict(BODY, plate='OLD123'))
+        oid = pending_order(other)[0]
+        with connect(other.ledger.path) as db, db:
+            db.execute('UPDATE commercial_orders SET created=? WHERE id=?',
+                       (int(time.time()) - 90000, oid))
+        other.ledger.provider.create = FakeStripe.create.__get__(other.ledger.provider, FakeStripe)
+        retried = other.action('owner', dict(BODY, plate='OLD123'))
+        self.assertTrue(retried['url'].startswith('https://checkout.stripe.com/'))
+
+    def test_open_session_can_be_resumed_or_safely_switched(self):
+        first = self.s.action('owner', BODY)
+        resumed = self.s.action('owner', BODY)
+        self.assertEqual(first['url'], resumed['url'])
+        switched = self.s.action('owner', dict(BODY, offer='unlimited'))
+        self.assertNotEqual(first['url'], switched['url'])
+        self.assertEqual(self.p.data[first['url'].split('/')[-1]]['status'], 'expired')
+        self.assertEqual(self.p.data[switched['url'].split('/')[-1]]['amount_total'], 500)
+        self.assertEqual(len([s for s in self.p.data.values() if s['status'] == 'open']), 1)
+
+    def test_paid_order_is_never_replaced(self):
+        sid = self.s.action('owner', BODY)['url'].split('/')[-1]
+        self.p.data[sid].update(status='complete', payment_status='paid')
+        self.s.webhook(dict(type='checkout.session.completed', livemode=True,
+                            data=dict(object=self.p.data[sid])))
+        result = self.s.action('owner', dict(BODY, offer='unlimited'))
+        self.assertEqual(result['phase'], 'paid')
+        self.assertEqual(len(self.p.data), 1)
+
+    def test_stripe_http_errors_and_whitespace_key(self):
+        client = Stripe()
+        payload = {'error': {'type': 'invalid_request_error', 'code': 'resource_missing',
+                             'param': 'line_items[0][price]',
+                             'message': 'No such price; Invalid API Key provided: rk_live_abc123XYZ'}}
+        with patch.dict(os.environ, STRIPE_SECRET_KEY='  rk_live_fixture_key  \n'):
+            with patch('commercial.requests.request', return_value=FakeResponse(
+                    403, payload, {'Request-Id': 'req_4xx'})) as mocked:
+                with self.assertRaises(StripeAPIError) as raised:
+                    client.create('a' * 32, 'single')
+                self.assertEqual(mocked.call_args.kwargs['headers']['Authorization'],
+                                 'Bearer rk_live_fixture_key')
+                self.assertEqual(raised.exception.status, 403)
+                self.assertEqual(raised.exception.code, 'resource_missing')
+                self.assertEqual(raised.exception.param, 'line_items[0][price]')
+                self.assertEqual(raised.exception.request_id, 'req_4xx')
+                self.assertNotIn('rk_live_', raised.exception.safe_message)
+            with patch('commercial.requests.request', return_value=FakeResponse(
+                    502, {'error': {'type': 'api_error', 'message': 'upstream'}},
+                    {'Request-Id': 'req_5xx'})):
+                with self.assertRaises(StripeAPIError) as raised:
+                    client.create('b' * 32, 'unlimited')
+                self.assertEqual(raised.exception.status, 502)
+                self.assertEqual(raised.exception.request_id, 'req_5xx')
+
+    def test_error_response_is_json_500_and_logs_are_redacted(self):
+        secret = 'rk_live_should_not_leak_value'
+        self.p.create = Mock(side_effect=StripeAPIError(
+            403, 'invalid_request_error', 'resource_missing', 'line_items[0][price]', 'req_log',
+            'Invalid API Key provided: %s buyer@example.com VIN %s' % (secret, 'A' * 17)))
+        captured = io.StringIO()
+        with patch('sys.stderr', captured):
+            status, body = post_checkout(self.s, 'owner', BODY)
+        self.assertEqual(status, '500 Internal Server Error')
+        self.assertEqual(body['error'], 'The request could not be completed. Please try again shortly.')
+        logged = captured.getvalue()
+        self.assertIn(LOG_PREFIX, logged)
+        self.assertIn('class=StripeAPIError', logged)
+        self.assertIn('status=403', logged)
+        self.assertIn('code=resource_missing', logged)
+        self.assertIn('param=line_items[0][price]', logged)
+        self.assertIn('request_id=req_log', logged)
+        self.assertNotIn(secret, logged)
+        self.assertNotIn('rk_live_', logged)
+        self.assertNotIn('buyer@example.com', logged)
+        self.assertNotIn('A' * 17, logged)
+        self.assertNotIn('FIX123', logged)
+        self.assertNotIn('should_not_leak', logged)
+        self.assertNotIn('should_not_leak', sanitise_log_text(secret))
+
+    def test_builds_js_handles_non_json_checkout_failures(self):
+        root = os.path.join(os.path.dirname(__file__), '..')
+        with open(os.path.join(root, 'builds.js'), encoding='utf-8') as handle:
+            source = handle.read()
+        self.assertIn('Checkout could not start and you have not been charged. Please try again shortly.', source)
+        self.assertIn('response.json()', source)
+        self.assertIn('AbortSignal.timeout', source)
+        with open(os.path.join(root, 'builds.css'), encoding='utf-8') as handle:
+            css = handle.read()
+        self.assertIn('#status.error', css)
