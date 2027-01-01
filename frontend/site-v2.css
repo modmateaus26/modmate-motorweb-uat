@@ -46,7 +46,7 @@
 .menu-toggle[aria-expanded="true"] .menu-toggle-bars:before{top:0;transform:rotate(45deg)}
 .menu-toggle[aria-expanded="true"] .menu-toggle-bars:after{top:0;transform:rotate(-45deg)}
 
-@media(min-width:851px){
+@media(min-width:1025px){
   .menu-toggle{display:none !important}
   nav#site-nav{
     display:flex !important;
@@ -62,7 +62,7 @@
   }
 }
 
-@media(max-width:850px){
+@media(max-width:1024px){
   .topbar{
     flex-wrap:nowrap !important;
     height:64px !important;
@@ -489,3 +489,23 @@ footer a[href^="tel:"]{white-space:nowrap}
     max-width:100%;
   }
 }
+
+
+/* Business intake: visible fallback, useful status and safe form wrapping. */
+.intake-note{font-size:.82rem;line-height:1.45}
+.intake-email{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.intake-email:focus-visible,.choose-plan:focus-visible,.application-submit:focus-visible{outline:3px solid #8fbf00;outline-offset:2px}
+.application-submit:disabled,.contact-submit:disabled,.intake-email:disabled{opacity:.6;cursor:not-allowed}
+.business-actions{display:flex;flex-wrap:wrap;gap:12px}
+.founding-offer .choose-plan{flex:none;margin:0}
+.founding-offer{flex-wrap:wrap}
+.founding-offer strong{white-space:normal}
+.workshop-application .form-pair>*{min-width:0}
+.directory-paid{display:inline-block;color:inherit;font-size:.8rem;font-weight:700}
+.directory-actions{display:flex;flex-wrap:wrap;gap:12px}
+.directory-logo{max-width:120px;max-height:80px;object-fit:contain}
+.directory-photos{display:flex;flex-wrap:wrap;gap:8px}
+.directory-photos img{width:min(160px,100%);object-fit:cover;aspect-ratio:4/3;border-radius:8px}
+.directory-card a{overflow-wrap:anywhere}
+@media(max-width:1024px){nav#site-nav{max-height:calc(100dvh - 64px);overflow-y:auto !important;overscroll-behavior:contain}}
+@media(max-width:560px){.founding-offer .choose-plan{width:100%;white-space:normal}.business-actions a{width:100%}}

@@ -23,8 +23,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800;1,125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="site-v2.css">
-  <link rel="stylesheet" href="command-deck.css?v=mobile1">
+  <link rel="stylesheet" href="site-v2.css?v=business1">
+  <link rel="stylesheet" href="command-deck.css?v=mobile-business1">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
   (function () {
@@ -53,6 +53,7 @@
         <a href="workshops.html">Workshops</a>
         <a href="guides.html">Build guides</a>
         <a href="merch.html">Merch</a>
+        <a href="business.html">Business Portal</a>
         <a href="contact.html" aria-current="page">Contact</a>
       </div>
     </nav>
@@ -62,10 +63,10 @@
       <div class="contact-intro">
         <p class="eyebrow">GET IN TOUCH</p>
         <h1>Send a message to ShopTheBuild.</h1>
-        <p>ShopTheBuild, Melbourne, VIC. Questions from drivers, workshop enquiries, or a reply to an invitation — use this form and we will come back to you at the email you provide. You can also write to <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a> or call <a href="tel:+61411125773">0411 125 773</a>.</p>
+        <p>ShopTheBuild, Melbourne, VIC. Questions from drivers, workshop enquiries, supplier partnerships, sponsorships, or a reply to an invitation — use this form and we will come back to you at the email you provide. You can also write to <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a> or call <a href="tel:+61411125773">0411 125 773</a>.</p>
         <!-- ABN: owner to supply. Do not display a placeholder number. -->
       </div>
-      <form class="contact-form" id="contactForm" novalidate>
+      <form class="contact-form" id="contactForm" method="post" novalidate>
         <div class="hp-field" aria-hidden="true">
           <label for="contactCompany">Company website<input type="text" id="contactCompany" name="company_website" tabindex="-1" autocomplete="off"></label>
         </div>
@@ -86,15 +87,24 @@
           <select id="contactType" name="enquiryType">
             <option value="">Select (optional)</option>
             <option value="driver">Driver</option>
-            <option value="workshop">Workshop</option>
+            <option value="workshop">Workshop listing</option>
+            <option value="supplier">Parts supplier partnership</option>
+            <option value="catalogue">Product catalogue integration</option>
+            <option value="advertising">Advertising and sponsorship</option>
+            <option value="business">General business enquiry</option>
+            <option value="support">Customer support</option>
           </select>
         </div>
         <div class="field">
           <label for="contactMessage">Message</label>
           <textarea id="contactMessage" name="message" maxlength="2000" required placeholder="How can we help?"></textarea>
           <p class="field-error" id="contactMessageError" hidden></p>
+          <p class="intake-note" id="contactTypeHint" aria-live="polite"></p>
         </div>
-        <button type="submit" class="contact-submit" id="contactSubmit">Send message <span>→</span></button>
+        <p class="intake-note" id="contactMode" aria-live="polite"></p><noscript><p>Online forms require JavaScript. Please email <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a> instead.</p></noscript>
+        <button type="submit" class="contact-submit" id="contactSubmit" disabled>Send message <span>→</span></button>
+        <button type="button" id="contactEmailDraft" disabled class="intake-email">Prepare email instead</button>
+        <p class="intake-note">We use your details to respond. See our <a href="privacy.html">privacy policy</a>.</p>
         <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
       </form>
     </section>
@@ -122,6 +132,8 @@
     <p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="events.html">Events</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="contact.html">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p>
   </footer>
   <script src="analytics-config.js"></script>
-  <script src="site-v2.js?v=12"></script>
+  <script src="business-intake-config.js?v=1"></script>
+  <script src="site-v2.js?v=13-business"></script>
 </body>
 </html>
+

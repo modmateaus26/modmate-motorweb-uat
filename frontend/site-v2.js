@@ -1,7 +1,4 @@
-/* ShopTheBuild: mobile menu, workshop directory, contact + workshop apply submit.
-   Do not point FORM_ENDPOINT at a live service until Shannon confirms. */
-
-const FORM_ENDPOINT = '';
+/* ShopTheBuild: mobile menu, approved workshop directory and business intake. */
 const FORM_MAILTO = 'hello@shopthebuild.com.au';
 
 (function analytics(){
@@ -27,7 +24,7 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
   const nav = document.getElementById('site-nav');
   if(!toggle || !nav) return;
 
-  const mq = window.matchMedia('(max-width: 1180px)');
+  const mq = window.matchMedia(document.body.classList.contains('command-deck-page') ? '(max-width: 1360px)' : '(max-width: 1024px)');
 
   function isOpen(){ return toggle.getAttribute('aria-expanded') === 'true'; }
 
@@ -102,6 +99,28 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
   let workshops = [];
   let mode = 'placeholder';
 
+  // workshops.json is an operator-curated, opt-in public dataset. Intake records
+  // must never be published directly. Paid fields need an explicit approved tier.
+  function tier(w){
+    if(w.approved !== true) return 'basic';
+    return ['featured','premium'].includes(w.tier) ? w.tier : 'basic';
+  }
+  const rank={premium:2,featured:1,basic:0};
+  function safeUrl(value, image=false){
+    if(typeof value!=='string'||!value.trim())return null;
+    try{
+      const u=new URL(value,location.href);
+      if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return null;
+      if(image && (u.origin!==location.origin || !u.pathname.startsWith('/photos/')))return null;
+      return u.href;
+    }catch(e){return null;}
+  }
+  function addAction(container,label,href){
+    if(!href)return;
+    const a=document.createElement('a');a.textContent=label;a.href=href;
+    if(href.startsWith('http')){a.target='_blank';a.rel='noopener noreferrer';}
+    container.appendChild(a);
+  }
   function textOf(w){
     return [w.name, w.suburb, w.state, w.postcode, w.specialty, w.summary].join(' ').toLowerCase();
   }
@@ -116,7 +135,7 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
       const suburbOk = !suburb || suburbHay.includes(suburb) || textOf(w).includes(suburb);
       const specOk = !specialty || specHay === specialty;
       return suburbOk && specOk;
-    });
+    }).sort((a,b)=>rank[tier(b)]-rank[tier(a)]);
     results.replaceChildren();
     matched.forEach(w => {
       const li = document.createElement('li');
@@ -126,6 +145,30 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
       li.querySelector('h3').textContent = w.name || 'Workshop';
       li.querySelector('.directory-meta').textContent = [loc, w.specialty].filter(Boolean).join(' · ');
       li.querySelector('.directory-summary').textContent = w.summary || '';
+      const level=tier(w);
+      if(level!=='basic'){
+        const badge=document.createElement('p');badge.className='directory-paid';
+        badge.textContent=(level==='premium'?'Premium Workshop':'Featured Workshop')+' · Paid placement';li.appendChild(badge);
+        const actions=document.createElement('div');actions.className='directory-actions';
+        const phone=typeof w.phone==='string' ? w.phone.trim() : '';
+        if(/^[+0-9 ()-]{7,24}$/.test(phone))addAction(actions,'Call '+phone,'tel:'+phone.replace(/[^+0-9]/g,''));
+        addAction(actions,'Website',safeUrl(w.website));
+        addAction(actions,'Book an appointment',safeUrl(w.booking));
+        if(actions.children.length)li.appendChild(actions);
+        if(level==='premium'){
+          const logo=safeUrl(w.logo,true);
+          if(logo){const img=document.createElement('img');img.className='directory-logo';img.src=logo;img.alt=(w.name||'Workshop')+' logo';img.loading='lazy';li.appendChild(img);}
+          if(typeof w.description==='string' && w.description.trim()){
+            const p=document.createElement('p');p.textContent=w.description;li.appendChild(p);
+          }
+          const photos=document.createElement('div');photos.className='directory-photos';
+          for(const raw of (Array.isArray(w.photos)?w.photos:[]).slice(0,4)){
+            const src=safeUrl(raw,true);if(!src)continue;
+            const img=document.createElement('img');img.src=src;img.alt=(w.name||'Workshop')+' photo';img.loading='lazy';photos.appendChild(img);
+          }
+          if(photos.children.length)li.appendChild(photos);
+        }
+      }
       results.appendChild(li);
     });
     results.hidden = matched.length === 0;
@@ -144,7 +187,7 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
   }
 
   function showListings(data){
-    workshops = Array.isArray(data.workshops) ? data.workshops : [];
+    workshops = Array.isArray(data.workshops) ? data.workshops.filter(w=>w && typeof w==='object' && w.approved!==false && !['pending','rejected','unapproved','suspended'].includes(String(w.status||'').toLowerCase())) : [];
     if(!workshops.length){ showPlaceholder(); return; }
     mode = data.status === 'sample' ? 'sample' : 'live';
     placeholder.hidden = true;
@@ -206,29 +249,79 @@ function setStatus(el, type, text){
   el.textContent = text;
 }
 
-async function submitPayload({ payload, subject, body, statusEl, honeypotFilled }){
-  if(honeypotFilled){
-    setStatus(statusEl, 'success', 'Thanks — your message has been prepared.');
-    return { ok: true, skipped: true };
+const INTAKE_ENDPOINT = String(window.STB_BUSINESS_INTAKE_ENDPOINT || '').trim();
+const PLAN_LABELS = Object.freeze({
+  basic: 'Basic — Free',
+  featured_founding: 'Founding Featured — A$49/month for six months, then A$79/month; subject to approval',
+  featured: 'Featured — A$79/month',
+  premium: 'Premium — A$149/month'
+});
+const ENQUIRY_TYPES = Object.freeze({
+  general: 'General enquiry', driver: 'Driver', workshop: 'Workshop listing', supplier: 'Parts supplier partnership',
+  catalogue: 'Product catalogue integration', advertising: 'Advertising and sponsorship',
+  business: 'General business enquiry', support: 'Customer support'
+});
+function requestId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  if (!window.crypto || !crypto.getRandomValues) throw new Error('Secure browser required');
+  return Array.from(crypto.getRandomValues(new Uint8Array(24)), x=>x.toString(16).padStart(2,'0')).join('');
+}
+function intakeForm({form, button, emailButton, statusEl, modeEl, prepare, validate, honeypot}){
+  let sending = false, previous = '', id = '';
+  const enabled = !!INTAKE_ENDPOINT;
+  function controls(){
+    button.disabled = sending || !enabled;
+    emailButton.disabled = sending;
+    form.setAttribute('aria-busy', sending ? 'true' : 'false');
+    for(const control of form.querySelectorAll('input, select, textarea')) control.disabled=sending;
   }
-  if(FORM_ENDPOINT){
-    try{
-      const response = await fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if(!response.ok) throw new Error('Request failed');
-      setStatus(statusEl, 'success', 'Thanks — your message has been sent. We will reply by email.');
-      return { ok: true };
-    }catch(err){
-      setStatus(statusEl, 'error', 'We could not send that just now. Please email hello@shopthebuild.com.au or try again.');
-      return { ok: false };
+  if(!enabled && modeEl) modeEl.textContent = 'Online submissions are not connected yet. Prepare an email with your details, then review and send it from your email app.';
+  controls();
+  function ready(){
+    if(!validate()) return false;
+    if(honeypot && honeypot.value){
+      setStatus(statusEl,'error','The form could not pass the spam check. Reload the page or use the business email address.');
+      return false;
     }
+    return true;
   }
-  openMailto(subject, body);
-  setStatus(statusEl, 'success', 'Your email app will open with the message. Review it, then press Send. If it does not open, email hello@shopthebuild.com.au.');
-  return { ok: true, mailto: true };
+  emailButton.addEventListener('click', ()=>{
+    if(sending || !ready()) return;
+    const {subject,body} = prepare();
+    openMailto(subject,body);
+    setStatus(statusEl, null, 'Email draft opened if your email app is configured. Nothing has been sent by this website. Review and press Send in your email app; your details are still here.');
+  });
+  form.addEventListener('submit', async e=>{
+    e.preventDefault();
+    if(sending || !ready()) return;
+    if(!enabled){
+      setStatus(statusEl,'error','Online submissions are unavailable. Use Prepare email instead.');
+      return;
+    }
+    const {payload} = prepare();
+    const fingerprint = JSON.stringify(payload);
+    sending = true;
+    controls();
+    setStatus(statusEl,null,'Submitting securely…');
+    try{
+      if(fingerprint !== previous || !id){id=requestId();previous=fingerprint;}
+      const response = await fetch(INTAKE_ENDPOINT, {
+        method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+        credentials:'omit',body:JSON.stringify({...payload,request_id:id,honeypot:honeypot?.value||''}),
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
+      });
+      const receipt=await response.json().catch(()=>null);
+      if(!response.ok || !receipt || receipt.accepted!==true || !/^STB-[A-F0-9]{24}$/.test(receipt.reference||'')){
+        throw new Error('No confirmed receipt');
+      }
+      form.reset();previous='';id='';
+      setStatus(statusEl,'success','Received by ShopTheBuild. Your reference is '+receipt.reference+'. Keep this for follow-up. No payment has been taken.');
+    }catch(err){
+      setStatus(statusEl,'error','We could not confirm receipt. Your details have been retained. Retry or prepare an email instead.');
+    }finally{
+      sending=false;controls();
+    }
+  });
 }
 
 (function contactForm(){
@@ -238,92 +331,93 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
   const emailInput = document.getElementById('contactEmail');
   const typeInput = document.getElementById('contactType');
   const messageInput = document.getElementById('contactMessage');
-  const honey = document.getElementById('contactCompany');
   const statusEl = document.getElementById('contactStatus');
-  const nameError = document.getElementById('contactNameError');
-  const emailError = document.getElementById('contactEmailError');
-  const messageError = document.getElementById('contactMessageError');
-
+  const initialType = new URLSearchParams(location.search).get('type');
+  if(Object.hasOwn(ENQUIRY_TYPES, initialType||'')) typeInput.value=initialType;
+  function typeHint(){
+    const hints={
+      supplier:'Include your business name, website, brands or product ranges, Australian pricing/stock, and whether catalogue data and images may be used with your permission.',
+      catalogue:'Include your catalogue format or feed, part numbers, Australian fitment evidence, price/stock update process and data/image permissions. Do not include login credentials.',
+      advertising:'Include your business name, website, campaign or sponsorship idea, audience, and preferred timeframe.'
+    };
+    const hint=document.getElementById('contactTypeHint');
+    if(hint)hint.textContent=hints[typeInput.value]||'';
+  }
+  typeInput.addEventListener('change',typeHint);form.addEventListener('reset',()=>window.setTimeout(typeHint,0));typeHint();
   function validate(){
     let ok = true;
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const message = messageInput.value.trim();
-    if(!name){ setFieldError(nameInput, nameError, 'Please enter your name.'); ok = false; }
-    else setFieldError(nameInput, nameError, '');
-    if(!email){ setFieldError(emailInput, emailError, 'Please enter your email address.'); ok = false; }
-    else if(!isValidEmail(email)){ setFieldError(emailInput, emailError, 'Please enter a valid email address.'); ok = false; }
-    else setFieldError(emailInput, emailError, '');
-    if(!message){ setFieldError(messageInput, messageError, 'Please enter a message.'); ok = false; }
-    else setFieldError(messageInput, messageError, '');
-    if(!ok) setStatus(statusEl, 'error', 'Please fix the highlighted fields and try again.');
-    else setStatus(statusEl, '', '');
+    const messages=[
+      [nameInput,'contactNameError',!nameInput.value.trim() ? 'Please enter your name.' : nameInput.value.trim().length>80 ? 'Please use 80 characters or fewer.' : ''],
+      [emailInput,'contactEmailError',!isValidEmail(emailInput.value.trim()) || emailInput.value.trim().length>120 ? 'Please enter a valid email address.' : ''],
+      [messageInput,'contactMessageError',!messageInput.value.trim() ? 'Please enter a message.' : messageInput.value.trim().length>2000 ? 'Please use 2000 characters or fewer.' : '']
+    ];
+    for(const [input,errorId,message] of messages){
+      setFieldError(input,document.getElementById(errorId),message);
+      if(message) ok=false;
+    }
+    if(!ok){
+      setStatus(statusEl,'error','Please fix the highlighted fields and try again.');
+      form.querySelector('[aria-invalid="true"]')?.focus();
+    }
     return ok;
   }
-
-  [nameInput, emailInput, messageInput].forEach(input => {
-    input.addEventListener('input', () => {
-      if(input.getAttribute('aria-invalid') === 'true') validate();
-    });
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if(!validate()){
-      const first = form.querySelector('[aria-invalid="true"]');
-      if(first) first.focus();
-      return;
-    }
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const enquiryType = typeInput.value;
-    const message = messageInput.value.trim();
-    const payload = { source: 'shopthebuild-contact', name, email, enquiryType, message, sentAt: new Date().toISOString() };
-    const typeLabel = enquiryType ? ` (${enquiryType})` : '';
-    const subject = `ShopTheBuild enquiry${typeLabel} — ${name}`;
-    const body = `CONTACT FORM\n\nName: ${name}\nEmail: ${email}\nEnquiry type: ${enquiryType || 'Not specified'}\n\nMessage:\n${message}\n`;
-    const result = await submitPayload({
-      payload, subject, body, statusEl,
-      honeypotFilled: !!(honey && honey.value.trim())
-    });
-    if(result.ok) form.reset();
-  });
+  function prepare(){
+    const name=nameInput.value.trim(), email=emailInput.value.trim(), message=messageInput.value.trim();
+    const enquiryType=Object.hasOwn(ENQUIRY_TYPES,typeInput.value) ? typeInput.value : 'general';
+    const label=ENQUIRY_TYPES[enquiryType];
+    return {
+      payload:{source:'contact', name, email, enquiry_type:enquiryType,message},
+      subject:'ShopTheBuild enquiry ('+label+')',
+      body:'CONTACT FORM\n\nName: '+name+'\nEmail: '+email+'\nEnquiry type: '+label+'\n\nMessage:\n'+message
+    };
+  }
+  intakeForm({form,button:document.getElementById('contactSubmit'),emailButton:document.getElementById('contactEmailDraft'),
+    modeEl:document.getElementById('contactMode'),statusEl,prepare,validate,honeypot:document.getElementById('contactCompany')});
 })();
-
 (function workshopApplication(){
   const form = document.getElementById('workshopApplication');
   if(!form) return;
-  const statusEl = document.getElementById('applicationStatus');
-  document.querySelectorAll('.choose-plan').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const plan = document.getElementById('listingPlan');
-      const business = document.getElementById('listingBusiness');
-      if(plan) plan.value = btn.dataset.plan;
-      form.scrollIntoView({behavior:'smooth', block:'center'});
-      if(business) business.focus();
+  const statusEl=document.getElementById('applicationStatus');
+  const field=id=>document.getElementById(id);
+  document.querySelectorAll('.choose-plan').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(!Object.hasOwn(PLAN_LABELS,btn.dataset.plan))return;
+      field('listingPlan').value=btn.dataset.plan;
+      form.scrollIntoView({behavior:'smooth',block:'center'});
+      field('listingBusiness').focus();
     });
   });
-
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    if(!form.reportValidity()) return;
-    const values = {
-      plan: document.getElementById('listingPlan').value,
-      business: document.getElementById('listingBusiness').value.trim(),
-      contact: document.getElementById('listingContact').value.trim(),
-      email: document.getElementById('listingEmail').value.trim(),
-      phone: document.getElementById('listingPhone').value.trim(),
-      location: document.getElementById('listingLocation').value.trim(),
-      website: document.getElementById('listingWebsite').value.trim() || 'Not supplied',
-      specialty: document.getElementById('listingSpecialty').value,
-      details: document.getElementById('listingDetails').value.trim()
+  function validate(){
+    if(!form.reportValidity() || !field('listingConfirm').checked)return false;
+    if(!Object.hasOwn(PLAN_LABELS,field('listingPlan').value)){
+      setStatus(statusEl,'error','Please select a listing plan.');return false;
+    }
+    for(const id of ['listingBusiness','listingContact','listingEmail','listingPhone','listingLocation','listingDetails']){
+      if(!field(id).value.trim()){
+        field(id).focus();setStatus(statusEl,'error','Please complete all required fields.');return false;
+      }
+    }
+    if(!isValidEmail(field('listingEmail').value.trim())){
+      field('listingEmail').focus();setStatus(statusEl,'error','Please enter a valid email.');return false;
+    }
+    return true;
+  }
+  function prepare(){
+    const values={
+      plan:field('listingPlan').value,business:field('listingBusiness').value.trim(),
+      contact:field('listingContact').value.trim(),email:field('listingEmail').value.trim(),phone:field('listingPhone').value.trim(),
+      location:field('listingLocation').value.trim(),website:field('listingWebsite').value.trim(),
+      specialty:field('listingSpecialty').value,details:field('listingDetails').value.trim(),
+      confirmation:field('listingConfirm').checked
     };
-    const payload = { source: 'shopthebuild-workshop-application', ...values, sentAt: new Date().toISOString() };
-    const subject = `ShopTheBuild workshop application — ${values.business}`;
-    const body = `WORKSHOP LISTING APPLICATION\n\nPreferred plan: ${values.plan}\nWorkshop: ${values.business}\nContact: ${values.contact}\nEmail: ${values.email}\nPhone: ${values.phone}\nLocation: ${values.location}\nWebsite/social: ${values.website}\nSpecialty: ${values.specialty}\n\nVehicles and services:\n${values.details}\n\nI confirm these details are accurate and I am authorised to submit this workshop.`;
-    const result = await submitPayload({ payload, subject, body, statusEl, honeypotFilled: false });
-    if(result.ok && !result.mailto) form.reset();
-  };
+    const body='WORKSHOP LISTING APPLICATION\n\nPreferred plan: '+PLAN_LABELS[values.plan]+
+      '\nWorkshop: '+values.business+'\nContact: '+values.contact+'\nEmail: '+values.email+'\nPhone: '+values.phone+
+      '\nLocation: '+values.location+'\nWebsite/social: '+(values.website||'Not supplied')+'\nSpecialty: '+values.specialty+
+      '\n\nVehicles and services:\n'+values.details+'\n\nI confirm these details are accurate and I am authorised to submit this workshop.';
+    return {payload:{source:'workshop',...values},subject:'ShopTheBuild workshop application',body};
+  }
+  intakeForm({form,button:field('applicationSubmit'),emailButton:field('applicationEmail'),statusEl,modeEl:field('applicationMode'),
+    prepare,validate,honeypot:field('listingHoneypot')});
 })();
 
 /* Motorbike / Car section switch. Contact and listing stay visible in both modes.
@@ -586,3 +680,4 @@ async function submitPayload({ payload, subject, body, statusEl, honeypotFilled 
   window.addEventListener('touchmove', userTookOver, { passive: true });
   window.addEventListener('keydown', userTookOver);
 })();
+

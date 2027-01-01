@@ -901,7 +901,8 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
 [data-panel="motorbike"] .directory-note a{color:#C6FF00}
 [data-panel="motorbike"] .guide-section{padding-top:12px}
 
-@media (max-width:1180px){
+@media (max-width:1360px){
+  body.command-deck-page.menu-open{overflow:hidden}
   body.command-deck-page .menu-toggle{display:inline-flex !important}
   body.command-deck-page .topbar{gap:12px;padding:0 16px !important}
   body.command-deck-page nav#site-nav{
@@ -919,6 +920,7 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
     border-bottom:1px solid #30363b !important;
     box-shadow:0 18px 40px #0009 !important;
     max-height:calc(100vh - 68px);
+    max-height:calc(100dvh - 68px);
     overflow:auto;
     z-index:50;
   }
@@ -1017,3 +1019,4 @@ body.command-deck-page .catalog-app .stage-tabs button:focus-visible{
  .command-deck .intro h1{font-size:min(9.5vw,3.4rem)!important}
  .command-deck .intro .eyebrow{font-size:clamp(.65rem,2.85vw,.78rem)}
 }
+

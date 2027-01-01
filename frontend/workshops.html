@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="workshops.css">
   <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="site-v2.css">
-  <link rel="stylesheet" href="command-deck.css?v=mobile1">
+  <link rel="stylesheet" href="site-v2.css?v=business1">
+  <link rel="stylesheet" href="command-deck.css?v=mobile-business1">
   <link rel="stylesheet" href="home.css?v=1">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
@@ -34,7 +34,19 @@
     var id = '';
     try { id = decodeURIComponent(raw.replace(/^#/, '')); }
     catch (error) { id = raw.replace(/^#/, ''); }
-    if (id === "list-workshop") { location.replace("business.html#list-workshop"); return; }
+    function redirectListing() {
+      var hash = location.hash || '';
+      try { hash = decodeURIComponent(hash.slice(1)); } catch (error) { hash = hash.slice(1); }
+      if (hash !== 'list-workshop') return false;
+      var target = new URL('business.html#list-workshop', location.href);
+      new URLSearchParams(location.search).forEach(function(value,key) {
+        if (/^utm_[a-z0-9_]+$/i.test(key) || ['gclid','fbclid','msclkid'].includes(key)) target.searchParams.append(key,value);
+      });
+      location.replace(target.href);
+      return true;
+    }
+    if (redirectListing()) return;
+    window.addEventListener('hashchange', redirectListing);
     if (!id) return;
     window.__stbPendingHash = id;
     try {
@@ -96,6 +108,7 @@
     <p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="events.html">Events</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="contact.html">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p>
   </footer>
   <script src="analytics-config.js"></script>
-  <script src="site-v2.js?v=12"></script>
+  <script src="site-v2.js?v=13-business"></script>
 </body>
 </html>
+
