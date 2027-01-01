@@ -11,7 +11,7 @@ from ai_build_engine import generate_build, generate_guidance
 from ai_build_policy import (AI_GUIDANCE_NOTICE, ai_guidance_mode, build_request,
                              motorweb_guidance_identity, vehicle_key)
 from build_database import connect
-from commercial import Ledger, Stripe, eligible, ORIGIN, PURPOSE
+from commercial import Ledger, Stripe, eligible, log_failure, stripe_secret, ORIGIN, PURPOSE
 from customer_auth import wrap_auth
 
 GUIDANCE_PAGE = (
@@ -172,8 +172,10 @@ class Store:
             return reply('403 Forbidden',{'error':'No verified fitment or purchase access. Check My builds before paying.'})
         except (KeyError,ValueError,TypeError):
             return reply('400 Bad Request',{'error':'Check registration, goal and budget. No report was saved.'})
-        except Exception:
-            return reply('503 Service Unavailable',{'error':'Service unavailable. Recover purchases before retrying.'})
+        except Exception as exc:
+            log_failure(exc)
+            return reply('500 Internal Server Error',
+                         {'error':'The request could not be completed. Please try again shortly.'})
 
 
 def configure(lookup):
@@ -187,7 +189,7 @@ def configure(lookup):
     if os.environ.get('BUILD_SALES_OPEN')=='true':
         if not (os.getenv('AI_BUILD_ENABLED')=='true' and os.getenv('OPENAI_API_KEY')
                 and os.getenv('AI_BUILD_MODEL') and os.getenv('STRIPE_WEBHOOK_SECRET')
-                and os.getenv('STRIPE_SECRET_KEY','').startswith(('sk_live_','rk_live_'))):
+                and stripe_secret().startswith(('sk_live_','rk_live_'))):
             raise RuntimeError('Missing commercial configuration')
     inventory = json.loads(os.getenv('BUILD_APPROVED_INVENTORY','{}'))
     store = Store(path,Stripe(),lookup,inventory)

@@ -3,10 +3,12 @@ import hashlib
 import json
 import os
 import re
+import sys
+import threading
 import time
 import uuid
 from contextlib import closing
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import requests
 
@@ -21,6 +23,73 @@ OFFERS = {
     'unlimited': (500, 'price_1Upnwp3nVpsGbVT5hsjRsURj'),
 }
 PURPOSE = 'stb_au_build_v1'
+LOG_PREFIX = 'shopthebuild_checkout_failure'
+# Stripe idempotency keys last 24 hours. Stay inside that window before treating a
+# missing local session id as safe to recreate without a provider lookup.
+IDEMPOTENCY_WINDOW = 82800
+SESSION_ID = re.compile(r'cs_live_[a-zA-Z0-9]+')
+ORDER_ID = re.compile(r'[0-9a-f]{32}')
+_KEY_RE = re.compile(
+    r'(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9*_=-]+|whsec_[A-Za-z0-9_]+|'
+    r'(?:sk|rk|pk)_(?:live|test)_+|Bearer\s+\S+',
+    re.I)
+_EMAIL_RE = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+_VIN_RE = re.compile(r'\b[A-HJ-NPR-Z0-9]{17}\b')
+_TOKEN_RE = re.compile(
+    r'(?:__Host-stb_session|cookie|token|authorization)[=:\s]+\S+', re.I)
+_CHECKOUT_LOCKS = {}
+_CHECKOUT_GUARD = threading.Lock()
+
+
+def stripe_secret():
+    return (os.environ.get('STRIPE_SECRET_KEY') or '').strip()
+
+
+def sanitise_log_text(value):
+    text = ' '.join(str(value or '').split())
+    text = _KEY_RE.sub('[redacted]', text)
+    text = _EMAIL_RE.sub('[redacted]', text)
+    text = _VIN_RE.sub('[redacted]', text)
+    text = _TOKEN_RE.sub('[redacted]', text)
+    return text[:240]
+
+
+def log_failure(exc):
+    """Write a host-visible failure line. Never include secrets or request bodies."""
+    parts = [LOG_PREFIX, 'class=' + type(exc).__name__]
+    status = getattr(exc, 'status', None)
+    if status is not None:
+        parts.append('status=' + sanitise_log_text(status))
+        parts.append('type=' + sanitise_log_text(getattr(exc, 'error_type', '') or '-'))
+        parts.append('code=' + sanitise_log_text(getattr(exc, 'code', '') or '-'))
+        parts.append('param=' + sanitise_log_text(getattr(exc, 'param', '') or '-'))
+        parts.append('request_id=' + sanitise_log_text(getattr(exc, 'request_id', '') or '-'))
+        parts.append('message=' + sanitise_log_text(getattr(exc, 'safe_message', '') or str(exc)))
+    elif isinstance(exc, requests.HTTPError) and getattr(exc, 'response', None) is not None:
+        parts.append('status=' + sanitise_log_text(exc.response.status_code))
+        parts.append('request_id=' + sanitise_log_text(
+            exc.response.headers.get('Request-Id') or exc.response.headers.get('request-id') or '-'))
+    print(' '.join(parts), file=sys.stderr, flush=True)
+
+
+def checkout_lock(scope):
+    with _CHECKOUT_GUARD:
+        lock = _CHECKOUT_LOCKS.get(scope)
+        if lock is None:
+            lock = threading.Lock()
+            _CHECKOUT_LOCKS[scope] = lock
+        return lock
+
+
+class StripeAPIError(Exception):
+    def __init__(self, status, error_type='', code='', param='', request_id='', message=''):
+        self.status = status
+        self.error_type = error_type or ''
+        self.code = code or ''
+        self.param = param or ''
+        self.request_id = request_id or ''
+        self.safe_message = sanitise_log_text(message)
+        super().__init__('Stripe request failed')
 
 
 def eligible(record, sheets, catalogue, state, mode, budget):
@@ -52,16 +121,30 @@ def eligible(record, sheets, catalogue, state, mode, budget):
 
 class Stripe:
     def request(self, route, form=None, key=None):
-        secret = os.environ['STRIPE_SECRET_KEY']
+        secret = stripe_secret()
         if not secret.startswith(('sk_live_', 'rk_live_')):
             raise RuntimeError('Production Stripe configuration required')
         headers = {'Authorization': 'Bearer ' + secret}
         if key:
             headers['Idempotency-Key'] = key
-        response = requests.request('POST' if form else 'GET',
+        response = requests.request('POST' if form is not None else 'GET',
             'https://api.stripe.com/v1/' + route, headers=headers, data=form,
-            timeout=12, allow_redirects=False)
-        response.raise_for_status()
+            timeout=8, allow_redirects=False)
+        request_id = response.headers.get('Request-Id') or response.headers.get('request-id') or ''
+        if response.status_code >= 400:
+            error_type = code = param = message = ''
+            try:
+                payload = response.json()
+                err = payload.get('error') if isinstance(payload, dict) else None
+                if isinstance(err, dict):
+                    error_type = err.get('type') or ''
+                    code = err.get('code') or ''
+                    param = err.get('param') or ''
+                    message = err.get('message') or ''
+                    request_id = err.get('request_id') or request_id
+            except ValueError:
+                message = ''
+            raise StripeAPIError(response.status_code, error_type, code, param, request_id, message)
         return response.json()
 
     def create(self, oid, offer):
@@ -74,9 +157,41 @@ class Stripe:
         }, PURCHASE_KEY + oid)
 
     def retrieve(self, sid):
-        if not re.fullmatch('cs_live_[a-zA-Z0-9]+', sid):
+        if not SESSION_ID.fullmatch(sid or ''):
             raise ValueError()
         return self.request('checkout/sessions/'+sid+'?expand[]=line_items')
+
+    def expire(self, sid):
+        if not SESSION_ID.fullmatch(sid or ''):
+            raise ValueError()
+        return self.request('checkout/sessions/'+sid+'/expire', {})
+
+    def sessions_for_order(self, oid, created):
+        if not ORDER_ID.fullmatch(oid or ''):
+            raise ValueError()
+        found = []
+        starting_after = None
+        gte = max(0, int(created) - 120)
+        for _ in range(10):
+            route = 'checkout/sessions?limit=100&created[gte]=%d' % gte
+            if starting_after:
+                route += '&starting_after=' + quote(starting_after, safe='')
+            page = self.request(route)
+            rows = page.get('data') if isinstance(page, dict) else None
+            if not isinstance(rows, list):
+                raise RuntimeError('Stripe session list was incomplete')
+            for session in rows:
+                if not isinstance(session, dict):
+                    continue
+                meta = session.get('metadata') if isinstance(session.get('metadata'), dict) else {}
+                if session.get('client_reference_id') == oid or meta.get('order') == oid:
+                    found.append(session)
+            if not page.get('has_more'):
+                return found
+            if not rows or not rows[-1].get('id'):
+                raise RuntimeError('Stripe session list was incomplete')
+            starting_after = rows[-1]['id']
+        raise RuntimeError('Stripe session list was incomplete')
 
 
 PURCHASE_KEY = 'build-once-'
@@ -98,13 +213,15 @@ class Ledger:
 
     def reconcile(self, oid, owner=None):
         with closing(connect(self.path)) as db:
-            row = db.execute('SELECT owner,offer,sid,phase FROM commercial_orders WHERE id=?',
+            row = db.execute('SELECT owner,offer,sid,phase,created FROM commercial_orders WHERE id=?',
                              (oid,)).fetchone()
         if not row or (owner is not None and row[0] != owner):
             raise PermissionError()
-        account, offer, sid, phase = row
+        account, offer, sid, phase, created = row
         if phase != 'pending':
             return phase
+        if not sid:
+            sid = self._attach_listed_session(oid, offer, created)
         if not sid:
             raise RuntimeError('Checkout still being prepared')
         s = self.provider.retrieve(sid)
@@ -141,31 +258,127 @@ class Ledger:
             raise ValueError()
         vehicle = hashlib.sha256(v.vin.encode()).hexdigest()
         scope = (owner,v.state,v.plate)
+        with checkout_lock(scope):
+            return self._checkout_locked(owner, v, offer, vehicle, scope)
+
+    def _checkout_locked(self, owner, v, offer, vehicle, scope):
         with closing(connect(self.path)) as db, db:
-            db.execute("""INSERT INTO commercial_orders(id,owner,state,plate,vehicle,offer,created,phase)
+            inserted = db.execute("""INSERT INTO commercial_orders(id,owner,state,plate,vehicle,offer,created,phase)
                 VALUES (?,?,?,?,?,?,?,'pending') ON CONFLICT DO NOTHING""",
-                (uuid.uuid4().hex,*scope,vehicle,offer,int(time.time())))
+                (uuid.uuid4().hex,*scope,vehicle,offer,int(time.time()))).rowcount == 1
             oid,vin,original,created,sid,phase = db.execute("""SELECT id,vehicle,offer,created,sid,phase
                 FROM commercial_orders WHERE owner=? AND state=? AND plate=?
                 AND phase IN ('paid','pending')""",scope).fetchone()
         if vin != vehicle:
             raise PermissionError()
-        if sid:
-            phase = self.reconcile(oid, owner)
-        if phase != 'pending' or original != offer:
+        if phase == 'paid':
+            return dict(phase=phase,offer=original)
+        if phase != 'pending':
             return dict(phase=phase,offer=original)
         if not sid:
-            if time.time()-created > 82800:
-                raise RuntimeError('Manual checkout reconciliation required')
-            session = self.provider.create(oid, offer)
-            sid = session['id']
-            if not re.fullmatch('cs_live_[A-Za-z0-9]+',sid) or session['livemode'] is not True:
-                raise PermissionError()
-            with closing(connect(self.path)) as db, db:
-                db.execute('UPDATE commercial_orders SET sid=? WHERE id=? AND sid IS NULL',(sid,oid))
-        else:
+            sid = self._recover_missing_session(oid, original, created, inserted)
+        if sid:
+            phase = self.reconcile(oid, owner)
+            if phase == 'paid':
+                return dict(phase='paid',offer=original)
+            if phase == 'expired':
+                return self._checkout_locked(owner, v, offer, vehicle, scope)
+            if phase != 'pending':
+                return dict(phase=phase,offer=original)
             session = self.provider.retrieve(sid)
+            if original != offer:
+                released = self._release_unpaid_session(oid, owner, sid, session)
+                if not released:
+                    return dict(phase='paid', offer=original)
+                return self._checkout_locked(owner, v, offer, vehicle, scope)
+            return self._checkout_url(oid, original, session)
+        if original != offer:
+            self._abandon_unconfirmed_order(oid)
+            return self._checkout_locked(owner, v, offer, vehicle, scope)
+        session = self._create_session(oid, original, created)
+        return self._checkout_url(oid, original, session)
+
+    def _recover_missing_session(self, oid, offer, created, inserted):
+        if inserted:
+            return None
+        attached = self._attach_listed_session(oid, offer, created)
+        if attached:
+            return attached
+        if time.time() - created > IDEMPOTENCY_WINDOW:
+            return None
+        try:
+            session = self.provider.create(oid, offer)
+        except StripeAPIError as exc:
+            attached = self._attach_listed_session(oid, offer, created)
+            if attached:
+                return attached
+            if 400 <= int(exc.status) < 500 and int(exc.status) != 409:
+                return None
+            raise
+        except Exception:
+            attached = self._attach_listed_session(oid, offer, created)
+            if attached:
+                return attached
+            raise
+        return self._store_session(oid, session)
+
+    def _attach_listed_session(self, oid, offer, created):
+        finder = getattr(self.provider, 'sessions_for_order', None)
+        if finder is None:
+            return None
+        sessions = finder(oid, created)
+        chosen = self._choose_session(sessions, oid, offer)
+        if not chosen:
+            return None
+        return self._store_session(oid, chosen)
+
+    def _choose_session(self, sessions, oid, offer):
+        ranked = []
+        for session in sessions or []:
+            if not isinstance(session, dict):
+                continue
+            sid = session.get('id')
+            if not SESSION_ID.fullmatch(str(sid or '')):
+                continue
+            if session.get('client_reference_id') not in (None, oid) and (
+                    (session.get('metadata') or {}).get('order') != oid):
+                continue
+            status = session.get('status')
+            paid = session.get('payment_status') == 'paid' and status == 'complete'
+            rank = 0 if paid else 1 if status == 'open' else 2 if status == 'expired' else 3
+            ranked.append((rank, session))
+        if not ranked:
+            return None
+        ranked.sort(key=lambda item: item[0])
+        return ranked[0][1]
+
+    def _create_session(self, oid, offer, created):
+        try:
+            session = self.provider.create(oid, offer)
+        except Exception:
+            attached = self._attach_listed_session(oid, offer, created)
+            if attached:
+                return self.provider.retrieve(attached)
+            raise
+        self._store_session(oid, session)
+        return session
+
+    def _store_session(self, oid, session):
+        sid = session.get('id') if isinstance(session, dict) else None
+        if not SESSION_ID.fullmatch(str(sid or '')) or session.get('livemode') is not True:
+            raise PermissionError()
+        with closing(connect(self.path)) as db, db:
+            db.execute('UPDATE commercial_orders SET sid=? WHERE id=? AND sid IS NULL AND phase=?',
+                       (sid, oid, 'pending'))
+            row = db.execute('SELECT sid,phase FROM commercial_orders WHERE id=?', (oid,)).fetchone()
+        if not row or row[1] == 'paid':
+            raise PermissionError()
+        return row[0]
+
+    def _checkout_url(self, oid, offer, session):
         if session['status'] != 'open':
+            if session['status'] == 'expired' and session.get('payment_status') == 'unpaid':
+                return dict(phase='expired')
             return dict(phase='pending')
         if (session['mode']!='payment' or session['currency']!='aud'
                 or session['amount_total']!=OFFERS[offer][0]
@@ -173,6 +386,41 @@ class Ledger:
                 or urlsplit(session['url'])[:2] != ('https','checkout.stripe.com')):
             raise PermissionError()
         return dict(url=session['url'])
+
+    def _release_unpaid_session(self, oid, owner, sid, session):
+        status = session.get('status')
+        payment_status = session.get('payment_status')
+        if status == 'complete' and payment_status == 'paid':
+            self.reconcile(oid, owner)
+            return False
+        if status == 'open' and payment_status != 'paid':
+            expired = self.provider.expire(sid)
+            if expired.get('status') == 'complete' or expired.get('payment_status') == 'paid':
+                self.reconcile(oid, owner)
+                return False
+            if expired.get('status') != 'expired':
+                raise RuntimeError('Open checkout could not be replaced')
+        elif status not in ('expired', 'complete'):
+            raise RuntimeError('Open checkout could not be replaced')
+        with closing(connect(self.path)) as db, db:
+            db.execute("""UPDATE commercial_orders SET phase='expired'
+                          WHERE id=? AND owner=? AND phase='pending'""", (oid, owner))
+        return True
+
+    def _abandon_unconfirmed_order(self, oid):
+        with closing(connect(self.path)) as db:
+            row = db.execute('SELECT sid,phase,created,offer FROM commercial_orders WHERE id=?',
+                             (oid,)).fetchone()
+        if not row or row[1] != 'pending' or row[0]:
+            return
+        if getattr(self.provider, 'sessions_for_order', None) is None:
+            raise RuntimeError('Checkout still being prepared')
+        attached = self._attach_listed_session(oid, row[3], row[2])
+        if attached:
+            return
+        with closing(connect(self.path)) as db, db:
+            db.execute("""UPDATE commercial_orders SET phase='expired'
+                          WHERE id=? AND sid IS NULL AND phase='pending'""", (oid,))
 
     def history(self, owner):
         with closing(connect(self.path)) as db:
