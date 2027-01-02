@@ -45,30 +45,6 @@ window.MERCH_PRODUCTS = [
     }
   },
   {
-    "id": "tee",
-    "sku": "stb-tee",
-    "category": "Tees",
-    "name": "STB Premium Tee",
-    "summary": "AS Colour 5001T tee with STB artwork. Sizes 2XL and 3XL are currently out of stock.",
-    "priceCents": 5500,
-    "frame": "square",
-    "colours": [
-      "black"
-    ],
-    "images": {
-      "black": {
-        "front": "merch/new-range/tee.webp"
-      }
-    },
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ]
-  },
-  {
     "id": "pants",
     "sku": "stb-leggings",
     "category": "Leggings",

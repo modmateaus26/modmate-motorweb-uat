@@ -40,20 +40,19 @@ def exercise(browser, width):
     page.route('**/*', serve)
     page.goto(HOME + '/merch.html')
     loc = page.locator
-    expect(loc('.merch-card')).to_have_count(6)
+    expect(loc('.merch-card')).to_have_count(5)
     assert loc('#merchShop img').evaluate_all('images => images.every(image => image.complete && image.naturalWidth)')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    expect(loc('#tee [data-size="2XL"]')).to_have_count(0)
-    expect(loc('#tee [data-size="3XL"]')).to_have_count(0)
-    expect(loc('#tee .merch-price')).to_have_text('A$55')
-    loc('#tee [data-size="M"]').click()
-    loc('#tee .merch-buy').click()
-    expect(loc('#merchCartTotal')).to_have_text('Total A$64.95')
+    expect(loc('#tee')).to_have_count(0)
+    expect(loc('#pants .merch-price')).to_have_text('A$61.50')
+    loc('#pants [data-size="M"]').click()
+    loc('#pants .merch-buy').click()
+    expect(loc('#merchCartTotal')).to_have_text('Total A$71.45')
     expect(loc('#jumper .merch-price')).to_have_text('From A$82.50')
     loc('#jumper [data-size="5XL"]').click()
     expect(loc('#jumper .merch-price')).to_have_text('A$94.50')
     loc('#jumper .merch-buy').click()
-    expect(loc('#merchCartTotal')).to_have_text('Total A$149.50')
+    expect(loc('#merchCartTotal')).to_have_text('Total A$156')
     expect(loc('#merchCartShipping')).to_have_text('Shipping free')
     loc('#beanie .merch-buy').click()
     expect(loc('#merchCartList li')).to_have_count(3)
@@ -64,7 +63,7 @@ def exercise(browser, width):
     page.wait_for_url(CHECKOUT)
     assert BASKETS[-1] == {
         'items': [
-            {'sku': 'stb-tee', 'colour': 'black', 'size': 'M', 'option': '', 'quantity': 1},
+            {'sku': 'stb-leggings', 'colour': 'black', 'size': 'M', 'option': '', 'quantity': 1},
             {'sku': 'stb-hoodie', 'colour': 'black', 'size': '5XL', 'option': '', 'quantity': 1},
         ],
         'successUrl': HOME + '/merch.html?merch=success',
