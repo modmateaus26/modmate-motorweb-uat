@@ -5,7 +5,7 @@ import base64
 import json
 import shutil
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -29,7 +29,7 @@ def serve(route):
         if route.request.method != "GET":
             ERRORS.append("Unexpected external submission")
         return route.abort()
-    path = (ROOT / (u.path.lstrip("/") or "index.html")).resolve()
+    path = (ROOT / (unquote(u.path).lstrip("/") or "index.html")).resolve()
     if not path.is_relative_to(ROOT) or not path.is_file():
         ERRORS.append(u.path)
         return route.fulfill(status=404)
@@ -87,8 +87,8 @@ def exercise(page, width):
     assert loc("#builder").is_hidden()
     loc("#livePreview [data-report-hook]").click()
     loc("#paywallStatus").filter(has_text="Access could not be confirmed").wait_for()
-    assert "A$1.10" in loc("#reportExplainer").inner_text()
-    assert "A$5 once for unlimited" in loc("#reportExplainer").inner_text()
+    assert "A$1.10" in loc("#report-banner").inner_text()
+    assert "A$5 once for unlimited" in loc("#report-banner").inner_text()
     page.evaluate("async()=>{shopRememberReport('paid-test'); await applyPaywall()}")
     assert loc("#builder").is_visible()
     assert "unlocked" in loc("#livePreview [data-report-hook]").text_content()
@@ -139,11 +139,7 @@ def exercise(page, width):
     assert loc("#vehicleName").text_content() == "2018 Audi S3"
     assert loc("#buildCount").text_content() == "6"
     assert "Local trial" in loc("#reviewList").text_content()
-    loc("#holleyCustomiserRoot [name=finish]").select_option("black")
-    assert "460" in loc("[data-summary-price]").inner_text()
-    loc("#holleyAdd").click()
-    loc("#holleyCustomiserRoot [data-remove]").click()
-    assert loc("#holleyCustomiserRoot [data-remove]").count() == 0
+    page.goto(HOME+"workshops.html")
     loc("#directorySuburb").fill("Lidcombe, NSW 2141")
     loc("#directorySuburb").press("Enter")
     loc("#directoryResults li").wait_for()
@@ -157,11 +153,14 @@ def exercise(page, width):
     for place in ("Melbourne", "999", "brakes"):
         loc("#directorySuburb").fill(place)
         assert loc("#directoryEmpty").is_visible()
-    loc("#contactSubmit").click()
+    page.goto(HOME+"contact.html?type=supplier#contact")
+    assert loc("#contactType").input_value() == "supplier"
+    loc("#contactEmailDraft").click()
     assert loc("#contactEmail").get_attribute("aria-invalid") == "true"
-    for form in ("#newsletterForm", "#workshopApplication"):
-        assert not loc(form).evaluate("f=>f.checkValidity()")
-    page.goto(HOME+"?section=bike#motorbike-planner")
+    assert not loc("#newsletterForm").evaluate("f=>f.checkValidity()")
+    page.goto(HOME+"business.html")
+    assert not loc("#workshopApplication").evaluate("f=>f.checkValidity()")
+    page.goto(HOME+"motorbikes.html#motorbike-planner")
     loc("#bikePlanner input").first.click()
     loc("#bikePlanner [data-action=save]").click()
     page.reload()

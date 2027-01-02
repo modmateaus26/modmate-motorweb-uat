@@ -152,7 +152,9 @@ body.command-deck-page:not(:has(#results:not(.hidden))) .hero-stage{
   font-weight:700;
   line-height:1.4;
 }
-.report-action{
+.report-banner.home-block .report-action{
+  min-width:0;
+  flex:0 1 56%;
   flex-wrap:wrap;
 }
 .events-upcoming{
