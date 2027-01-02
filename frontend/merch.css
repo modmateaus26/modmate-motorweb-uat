@@ -8,6 +8,22 @@
 .merch-hero,
 .merch-shop,
 .merch-cart,
+.merch-cart .merch-remove {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #5a5e66;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.merch-cart .merch-remove:focus-visible {
+  outline: 2px solid #C6FF00;
+  outline-offset: 2px;
+}
+
 .merch-teaser {
   padding-left: 40px;
   padding-right: 40px;
@@ -257,8 +273,9 @@
 }
 
 .merch-cart li {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
   gap: 12px;
   padding: 8px 0;
   border-top: 1px solid #3b3e44;
