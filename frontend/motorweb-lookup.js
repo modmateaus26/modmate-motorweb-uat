@@ -5,10 +5,6 @@
   const state = document.getElementById('regoState');
   const button = document.getElementById('regoLookup');
   const status = document.getElementById('regoStatus');
-  plate.maxLength = 32;
-  plate.parentNode.firstChild.textContent = 'Registration or VIN';
-  button.textContent = 'Look up vehicle';
-  status.textContent = 'Enter your registration or VIN and choose your state.';
   let sequence = 0, active;
   function clearResults() {
     sequence++;
@@ -23,14 +19,14 @@
   button.onclick = async () => {
     clearResults();
     const value = plate.value.trim().toUpperCase();
-    if (!value) { status.textContent = 'Enter your registration or VIN.'; plate.focus(); return; }
-    if (!/^[A-Z0-9]{1,10}$/.test(value) && !/^[A-HJ-NPR-Z0-9]{17}$/.test(value)) {
-      status.textContent = 'Enter a registration of up to 10 characters or a 17-character VIN without I, O or Q.';
+    if (!value) { status.textContent = 'Enter your registration.'; plate.focus(); return; }
+    if (!/^[A-Z0-9]{1,10}$/.test(value)) {
+      status.textContent = 'Enter a registration of up to 10 letters and numbers.';
       return;
     }
     const id = ++sequence;
     const url = new URL(endpoint);
-    url.search = new URLSearchParams(value.length === 17 ? {vin:value} : {plate:value,jurisdiction:state.value});
+    url.search = new URLSearchParams({plate:value,jurisdiction:state.value});
     status.textContent = 'Looking up vehicle…';
     button.disabled = true;
     const controller = active = new AbortController();
@@ -39,8 +35,8 @@
       const response = await fetch(url, {credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer', signal:controller.signal});
       if (!response.ok) {
         if (id === sequence) status.textContent = ({
-          400:'Check your registration and state or enter a valid VIN.',
-          404:'No match. Check your state or try the VIN.',
+          400:'Check your registration and state.',
+          404:'No match. Check your registration and state, or choose a make and model.',
           429:'Too many lookups. Wait a minute and retry.',
           504:'Lookup timed out. Retry or enter the vehicle manually.'
         })[response.status] || 'Lookup temporarily unavailable. Retry or use manual entry.';

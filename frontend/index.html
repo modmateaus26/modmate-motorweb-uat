@@ -133,7 +133,7 @@
             <div class="finder-tabs" role="tablist" aria-label="Choose how to find your car"><button type="button" class="finder-tab active" data-finder-tab="rego" aria-selected="true">Plate</button><button type="button" class="finder-tab" data-finder-tab="manual" aria-selected="false">Make &amp; model</button></div>
           </div>
           <div class="rego-panel" id="regoPanel">
-            <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
+            <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
             <button type="button" class="rego-submit" id="regoLookup">Look up vehicle</button>
             <div class="rego-footnote">
               <p class="rego-status" id="regoStatus" aria-live="polite">Enter your registration and choose your state.</p>
@@ -149,7 +149,7 @@
             </div>
             <button type="submit">SHOW MY MODS <span>→</span></button>
           </div>
-          <p class="fine">Australian-market guide. Factory output can vary by build date and trim; confirm your VIN and engine before buying parts.</p>
+          <p class="fine">Australian-market guide. Factory output can vary by build date and trim; confirm your exact vehicle and engine before buying parts.</p>
           <p class="fine">Modified doesn’t automatically mean road legal. Check your registration authority and tell your insurer before fitting parts. <a class="fine-link" href="about.html#legal">Road-use notes</a>.</p>
         </form>
         <p class="visually-hidden"><strong id="vehicleCount">350+</strong> Model and year groups</p>
@@ -311,7 +311,7 @@
     <nav class="home-more" aria-label="More on ShopTheBuild">
       <a href="motorbikes.html">Motorbikes</a>
       <a href="workshops.html">Workshops</a>
-      
+
       <a href="guides.html">Build guides</a>
       <a href="merch.html">Merch</a>
       <a href="about.html">About</a>
@@ -327,23 +327,22 @@
   </footer>
   <script src="vehicle-catalogue.js"></script>
   <script src="vehicle-generations.js"></script>
-  <script src="fitment.js?v=4"></script>
+  <script src="fitment.js?v=5"></script>
   <script src="analytics-config.js"></script>
   <script src="fitment-config.js"></script>
   <script src="affiliate-config.js?v=1"></script>
   <script src="visual-garage.js?v=2"></script>
   <script src="dyno.js?v=3"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
   <script src="catalog-page.js?v=3"></script>
   <script src="paywall-config.js?v=6"></script>
   <script src="paywall.js?v=7"></script>
-  <script src="vehicle-entry.js?v=8"></script>
+  <script src="vehicle-entry.js?v=9"></script>
   <script src="motorweb-config.js?v=3"></script>
-  <script src="motorweb-lookup.js?v=7"></script>
+  <script src="motorweb-lookup.js?v=8"></script>
   <script src="events-data.js?v=2"></script>
   <script src="homepage-events.js?v=1"></script>
   <script src="site-v2.js?v=13-business"></script>
   <script src="command-deck.js?v=3"></script>
 </body>
 </html>
-

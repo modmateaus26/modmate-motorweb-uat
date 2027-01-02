@@ -690,4 +690,3 @@ function intakeForm({form, button, emailButton, statusEl, modeEl, prepare, valid
   window.addEventListener('touchmove', userTookOver, { passive: true });
   window.addEventListener('keydown', userTookOver);
 })();
-

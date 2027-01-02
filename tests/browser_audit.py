@@ -56,13 +56,11 @@ def exercise(page, width):
         assert loc("#menuToggle").get_attribute("aria-expanded") == "true"
         page.keyboard.press("Escape")
         assert loc("#menuToggle").get_attribute("aria-expanded") == "false"
-    for value, expected in [("cb-03", {"plate": ["CB03"], "jurisdiction": ["QLD"]}),
-                            ("6G1FF4EP0FL101726", {"vin": ["6G1FF4EP0FL101726"]})]:
-        loc("#regoState").select_option("QLD")
-        loc("#regoNumber").fill(value)
-        loc("#regoNumber").press("Enter")
-        loc("#regoStatus button").wait_for()
-        assert LOOKUPS[-1] == expected
+    loc("#regoState").select_option("QLD")
+    loc("#regoNumber").fill("cb-03")
+    loc("#regoNumber").press("Enter")
+    loc("#regoStatus button").wait_for()
+    assert LOOKUPS[-1] == {"plate": ["CB03"], "jurisdiction": ["QLD"]}
     loc("#regoStatus button").click()
     assert loc("#modsGrid .add-mod").count() == 0
     assert "Confirm exact engine" in loc("#baseline").text_content()
@@ -71,7 +69,7 @@ def exercise(page, width):
     for bad in ("I"*17, "A"*16, "A"*18):
         loc("#regoNumber").fill(bad)
         loc("#regoLookup").click()
-        assert "17-character" in loc("#regoStatus").inner_text()
+        assert "up to 10" in loc("#regoStatus").inner_text()
     assert len(LOOKUPS) == before
     for change in ({"year":2000}, {"engine":"diesel"}, {"model":"S"}, {"variant":"RS3"}):
         assert not page.evaluate("""change => resolveShopVehicle({

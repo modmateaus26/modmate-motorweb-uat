@@ -13,9 +13,14 @@ from report_catalogue_adapter import report_catalogue
 from stripe_build_webhook import verified_event
 from dyno_preview import is_preview_path, preview as dyno_preview
 
-ROOT = Path(__file__).parent / 'frontend'
-ASSETS = {'/':'pilot.html','/pilot.js':'pilot.js','/visual-garage.js':'visual-garage.js',
-          '/workshops.json':'workshops.json','/brand-lockup.svg':'brand-lockup.svg'}
+ROOT = Path(__file__).parent
+ASSETS = {
+    '/': ROOT / 'staging_assets' / 'pilot.html',
+    '/pilot.js': ROOT / 'staging_assets' / 'pilot.js',
+    '/visual-garage.js': ROOT / 'frontend' / 'visual-garage.js',
+    '/workshops.json': ROOT / 'frontend' / 'workshops.json',
+    '/brand-lockup.svg': ROOT / 'frontend' / 'brand-lockup.svg',
+}
 HEADERS = [('Cache-Control','no-store'),('Referrer-Policy','same-origin'),
            ('X-Content-Type-Options','nosniff'),('X-Robots-Tag','noindex'),
            ('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")]
@@ -46,7 +51,7 @@ def storefront(sessions, garage, payments, resolver, generator):
 
         try:
             if method == 'GET' and url in ASSETS:
-                path = ROOT / ASSETS[url]
+                path = ASSETS[url]
                 mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript',
                         '.json':'application/json','.svg':'image/svg+xml'}[path.suffix]
                 data = path.read_bytes()
