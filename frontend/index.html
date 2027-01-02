@@ -2,6 +2,7 @@
 <html lang="en-AU">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0B0B0C">
   <meta name="commission-factory-verification" content="a8dcc88a6d534359819592212bf9a743">
@@ -25,11 +26,11 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mod-links.css">
   <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="site-v2.css">
-  <link rel="stylesheet" href="command-deck.css?v=contrast1">
-  <link rel="stylesheet" href="catalog-page.css?v=contrast1">
+  <link rel="stylesheet" href="site-v2.css?v=business1">
+  <link rel="stylesheet" href="command-deck.css?v=portal-contrast1">
+  <link rel="stylesheet" href="catalog-page.css?v=portal-contrast1">
   <link rel="stylesheet" href="events.css?v=2">
-  <link rel="stylesheet" href="home.css?v=2">
+  <link rel="stylesheet" href="home.css?v=3">
   <link rel="stylesheet" href="dyno.css?v=2">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
@@ -45,7 +46,7 @@
       'motorbike-guides': 'motorbikes.html#motorbike-guides',
       'motorbike-planner': 'motorbikes.html#motorbike-planner',
       workshops: 'workshops.html#workshops',
-      'list-workshop': 'workshops.html#list-workshop',
+      'list-workshop': 'business.html#list-workshop',
       guides: 'guides.html',
       contact: 'contact.html',
       newsletter: 'contact.html#newsletter',
@@ -73,7 +74,11 @@
     function redirectMoved() {
       var id = hashId();
       if (id && moved[id]) {
-        location.replace(moved[id]);
+        var target = new URL(moved[id], location.href);
+        new URLSearchParams(location.search).forEach(function(value,key) {
+          if (/^utm_[a-z0-9_]+$/i.test(key) || ['gclid','fbclid','msclkid'].includes(key)) target.searchParams.append(key,value);
+        });
+        location.replace(target.href);
         return true;
       }
       return false;
@@ -103,6 +108,7 @@
         <a href="guides.html">Build guides</a>
         <a href="merch.html">Merch</a>
         <a href="contact.html">Contact</a>
+        <a href="business.html">Business Portal</a>
       </div>
       <div class="nav-spacer"></div>
       <a class="nav-cta" href="catalog.html">Parts catalogue</a>
@@ -110,6 +116,9 @@
   </header>
 
   <main id="top">
+    <div class="stb-home-banner" style="max-width:1440px;margin:0 auto;">
+      <img src="photos/STB%20Neon%20Garage%20Showcase.png" alt="ShopTheBuild Australia — The Build Never Ends" style="display:block;width:100%;height:auto;">
+    </div>
     <div id="car" class="command-deck">
     <section class="deck-hero" id="finder">
       <div class="hero-left">
@@ -124,14 +133,14 @@
             <div class="finder-tabs" role="tablist" aria-label="Choose how to find your car"><button type="button" class="finder-tab active" data-finder-tab="rego" aria-selected="true">Plate</button><button type="button" class="finder-tab" data-finder-tab="manual" aria-selected="false">Make &amp; model</button></div>
           </div>
           <div class="rego-panel" id="regoPanel">
-            <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
+            <div class="rego-fields"><label>State<select id="regoState"><option value="VIC">VIC</option><option value="NSW">NSW</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label><label>Registration<input id="regoNumber" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label></div>
             <button type="button" class="rego-submit" id="regoLookup">Look up vehicle</button>
             <div class="rego-footnote">
-              <p class="rego-status" id="regoStatus" aria-live="polite">Enter your registration or VIN and choose your state.</p>
+              <p class="rego-status" id="regoStatus" aria-live="polite">Enter your registration and choose your state.</p>
               <button type="button" class="missing-car" id="showManual">Car missing? Enter any make, model and year</button>
             </div>
           </div>
-          <div class="manual-panel hidden" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Toyota" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. 86 ZN6 or Falcon BA" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
+          <div class="manual-panel hidden" id="manualPanel"><details class="vehicle-entry"><summary>Car missing? Enter any make, model and year</summary><p>Use your registration or build plate. Manual details identify your car; they do not confirm part fitment.</p><div class="entry-grid"><label>Make<input data-entry="make" maxlength="60" placeholder="e.g. Toyota" autocomplete="off"></label><label>Model / series / badge<input data-entry="model" maxlength="100" placeholder="e.g. 86 ZN6 or Falcon BA" autocomplete="off"></label><label>Build year<input data-entry="year" type="number" min="1886" max="2027" placeholder="2017"></label><label>Body style<select data-entry="body"><option value="">Confirm body style</option><option>Sportback</option><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Coupe</option><option>Convertible</option><option>Ute</option><option>Dual-cab ute</option><option>SUV / 4WD</option><option>Van</option></select></label></div><button type="button" class="use-vehicle">Use this vehicle</button><p class="entry-status" role="status"></p></details>
             <label>Make<select id="make" required><option value="">Select make</option></select></label>
             <label>Model<select id="model" required disabled><option value="">Select model</option></select></label>
             <div class="split">
@@ -140,7 +149,7 @@
             </div>
             <button type="submit">SHOW MY MODS <span>→</span></button>
           </div>
-          <p class="fine">Australian-market guide. Factory output can vary by build date and trim; confirm your VIN and engine before buying parts.</p>
+          <p class="fine">Australian-market guide. Factory output can vary by build date and trim; confirm your exact vehicle and engine before buying parts.</p>
           <p class="fine">Modified doesn’t automatically mean road legal. Check your registration authority and tell your insurer before fitting parts. <a class="fine-link" href="about.html#legal">Road-use notes</a>.</p>
         </form>
         <p class="visually-hidden"><strong id="vehicleCount">350+</strong> Model and year groups</p>
@@ -178,7 +187,7 @@
         <div class="planner-head">
           <div><p class="eyebrow">BUILD PLANNER</p><h3>Plan it before you buy it.</h3></div>
           <div class="planner-controls">
-            <label>Maximum fitted budget<select id="budget"><option value="999999">Any budget</option><option value="2000">Under $2,000</option><option value="5000">Under $5,000</option><option value="10000">Under $10,000</option><option value="20000">Under $20,000</option></select></label>
+            <label>Fitted budget per upgrade<select id="budget"><option value="999999">Any budget</option><option value="2000">Under $2,000</option><option value="5000">Under $5,000</option><option value="10000">Under $10,000</option><option value="20000">Under $20,000</option></select></label>
             <label>Your state<select id="state"><option value="VIC">Victoria</option><option value="NSW">New South Wales</option><option value="QLD">Queensland</option><option value="SA">South Australia</option><option value="WA">Western Australia</option><option value="TAS">Tasmania</option><option value="ACT">ACT</option><option value="NT">Northern Territory</option></select></label>
           </div>
         </div>
@@ -189,6 +198,13 @@
           <div><small>Indicative gain</small><strong id="gainTotal">Start selecting</strong></div>
           <div class="planner-actions"><button id="saveBuild" type="button">Save to garage</button><button id="shareBuild" class="outline" type="button">Share build</button></div>
         </div>
+        <figure id="visualGarage">
+          <header><h4>Visual Garage</h4><button type="button" aria-pressed="false" disabled>Show stock</button></header>
+          <strong class="vg-vehicle"></strong>
+          <svg viewBox="0 0 600 212" role="img" aria-label="Illustrative side view of a generic coupe"></svg>
+          <output aria-live="polite"></output>
+          <figcaption>Illustrative shape only. Highlights show selected systems only. Check actual ride height, clearance and fitment with your installer.</figcaption>
+        </figure>
         <section id="dynoPanel" aria-labelledby="dynoTitle">
           <h4 id="dynoTitle">Dyno tune simulator</h4>
           <p><strong id="dynoVehicle"></strong> · Estimated scenario, not a real dyno run.</p>
@@ -236,7 +252,7 @@
         <p class="legal-alert" id="legalAlert"></p>
         <ol class="build-order" id="buildOrder"><li>Add upgrades below to create a recommended install order.</li></ol>
       </section>
-      <p class="price-note">Every applicable upgrade is listed below, grouped by category. The stage chips only narrow that list. Confirm exact year, trim and part number before ordering.</p>
+      <p class="price-note">Planning options are grouped by category. A listing does not confirm compatibility. The stage chips only narrow that list. Confirm exact year, trim and part number before ordering.</p>
       <div class="stage-tabs" role="tablist" aria-label="Optional stage filter"><button class="active" data-stage="all">All upgrades</button><button data-stage="1">Stage 1</button><button data-stage="2">Stage 2</button><button data-stage="support">Supporting</button></div>
       <p class="price-note"><strong>Australian price guide:</strong> typical retail and workshop ranges in AUD. Exact quotes vary by vehicle, brand, location and condition.</p>
       <p class="price-note"><strong>Horsepower guide:</strong> individual rough estimates use the listed factory output. Gains from multiple parts overlap and must not be added together. Actual gains and wheel horsepower vary with fuel, tune, parts, condition and dyno.</p>
@@ -295,7 +311,7 @@
     <nav class="home-more" aria-label="More on ShopTheBuild">
       <a href="motorbikes.html">Motorbikes</a>
       <a href="workshops.html">Workshops</a>
-      <a href="workshops.html#list-workshop">List your workshop</a>
+
       <a href="guides.html">Build guides</a>
       <a href="merch.html">Merch</a>
       <a href="about.html">About</a>
@@ -307,25 +323,26 @@
     <a class="brand" href="index.html" aria-label="ShopTheBuild home"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></a>
     <p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a> · <a href="tel:+61411125773">0411 125 773</a></p>
     <p>Planning aid. Not mechanical, engineering or legal advice.</p>
-    <p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="events.html">Events</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="contact.html">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p>
+    <p><a href="business.html">Business Portal</a> · <a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="events.html">Events</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="contact.html">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p>
   </footer>
   <script src="vehicle-catalogue.js"></script>
   <script src="vehicle-generations.js"></script>
-  <script src="fitment.js?v=4"></script>
+  <script src="fitment.js?v=5"></script>
   <script src="analytics-config.js"></script>
   <script src="fitment-config.js"></script>
   <script src="affiliate-config.js?v=1"></script>
+  <script src="visual-garage.js?v=2"></script>
   <script src="dyno.js?v=3"></script>
-  <script src="app.js?v=8-dyno1"></script>
+  <script src="app.js?v=12"></script>
   <script src="catalog-page.js?v=3"></script>
   <script src="paywall-config.js?v=6"></script>
   <script src="paywall.js?v=7"></script>
-  <script src="vehicle-entry.js?v=7"></script>
+  <script src="vehicle-entry.js?v=9"></script>
   <script src="motorweb-config.js?v=3"></script>
-  <script src="motorweb-lookup.js?v=6"></script>
+  <script src="motorweb-lookup.js?v=8"></script>
   <script src="events-data.js?v=2"></script>
   <script src="homepage-events.js?v=1"></script>
-  <script src="site-v2.js?v=12"></script>
+  <script src="site-v2.js?v=13-business"></script>
   <script src="command-deck.js?v=3"></script>
 </body>
 </html>
