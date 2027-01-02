@@ -121,18 +121,18 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
     if(href.startsWith('http')){a.target='_blank';a.rel='noopener noreferrer';}
     container.appendChild(a);
   }
-  function textOf(w){
-    return [w.name, w.suburb, w.state, w.postcode, w.specialty, w.summary].join(' ').toLowerCase();
+  function locationTerms(value) {
+    return String(value || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
   }
 
   function applyFilters(){
     if(mode === 'placeholder') return;
-    const suburb = (suburbInput.value || '').trim().toLowerCase();
+    const terms = locationTerms(suburbInput.value);
     const specialty = (specialtyInput.value || '').trim().toLowerCase();
     const matched = workshops.filter(w => {
-      const suburbHay = `${w.suburb || ''} ${w.state || ''} ${w.postcode || ''}`.toLowerCase();
+      const location = locationTerms([w.suburb, w.state, w.postcode].join(' '));
       const specHay = (w.specialty || '').toLowerCase();
-      const suburbOk = !suburb || suburbHay.includes(suburb) || textOf(w).includes(suburb);
+      const suburbOk = terms.every(term => location.some(word => word.startsWith(term)));
       const specOk = !specialty || specHay === specialty;
       return suburbOk && specOk;
     }).sort((a,b)=>rank[tier(b)]-rank[tier(a)]);
@@ -169,6 +169,13 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
           if(photos.children.length)li.appendChild(photos);
         }
       }
+      const map = document.createElement('a');
+      map.href = 'https://www.google.com/maps/search/?api=1&query=' +
+        encodeURIComponent([w.name, loc, 'Australia'].filter(Boolean).join(', '));
+      map.textContent = 'Find on Google Maps';
+      map.target = '_blank';
+      map.rel = 'noopener noreferrer';
+      li.appendChild(map);
       results.appendChild(li);
     });
     results.hidden = matched.length === 0;
@@ -187,7 +194,7 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
   }
 
   function showListings(data){
-    workshops = Array.isArray(data.workshops) ? data.workshops.filter(w=>w && typeof w==='object' && w.approved!==false && !['pending','rejected','unapproved','suspended'].includes(String(w.status||'').toLowerCase())) : [];
+    workshops = ['live','sample'].includes(data.status) && Array.isArray(data.workshops) ? data.workshops.filter(w=>w && typeof w==='object' && w.approved!==false && !['pending','rejected','unapproved','suspended'].includes(String(w.status||'').toLowerCase())) : [];
     if(!workshops.length){ showPlaceholder(); return; }
     mode = data.status === 'sample' ? 'sample' : 'live';
     placeholder.hidden = true;
@@ -206,6 +213,7 @@ const WORKSHOPS_DATA_URL = 'workshops.json';
     .then(showListings)
     .catch(() => showPlaceholder());
 
+  filters.addEventListener('submit', event => { event.preventDefault(); applyFilters(); });
   suburbInput.addEventListener('input', applyFilters);
   specialtyInput.addEventListener('change', applyFilters);
 })();
@@ -562,6 +570,8 @@ function intakeForm({form, button, emailButton, statusEl, modeEl, prepare, valid
   }
 
   function boot(){
+    // Keep the deep link available even if the user reloads before layout settles.
+    restoreHash();
     catalogsNeeded = document.querySelectorAll('[data-catalog-section]').length;
     directoryNeeded = !!document.getElementById('motorbikeDirectory');
     if (!pending) return;

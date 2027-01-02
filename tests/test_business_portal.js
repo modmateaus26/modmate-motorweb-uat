@@ -96,16 +96,20 @@ function fillContact(m){
     }
   });
   await test('real directory data and suburb filtering',async()=>{
-    const m=mock('workshops');m.run(site);await new Promise(setImmediate);assert.equal(m.nodes.directoryResults.children.length,1);assert.equal(m.nodes.directoryResults.children[0].querySelector('h3').textContent,'999Brakes');m.nodes.directorySuburb.value='No match';await m.nodes.directorySuburb.fire('input');assert.equal(m.nodes.directoryEmpty.hidden,false);
+    const m=mock('workshops');m.run(site);await new Promise(setImmediate);assert.equal(m.nodes.directoryResults.children.length,1);assert.equal(m.nodes.directoryResults.children[0].querySelector('h3').textContent,'999Brakes');m.nodes.directorySuburb.value='Lid NSW 214';await m.nodes.directorySuburb.fire('input');assert.equal(m.nodes.directoryResults.children.length,1);m.nodes.directorySuburb.value='No match';await m.nodes.directorySuburb.fire('input');assert.equal(m.nodes.directoryEmpty.hidden,false);
   });
   await test('paid ranking, disclosures, and safe approved-only media/actions',async()=>{
     const rows=[{name:'Basic',suburb:'Sunshine',specialty:'Dyno tuning',tier:'premium'},{name:'Featured',approved:true,tier:'featured',suburb:'Sunshine',specialty:'Dyno tuning',website:'javascript:alert(1)',phone:'0400000000'},{name:'Premium',approved:true,tier:'premium',suburb:'Sunshine',specialty:'Dyno tuning',booking:'https://example.invalid/book',photos:['/photos/approved.jpg','https://other.invalid/tracking.jpg']},{name:'Pending',approved:false,tier:'premium',suburb:'Sunshine'}];
     const m=mock('workshops',{workshops:rows});m.run(site);await new Promise(setImmediate);const items=m.nodes.directoryResults.children;assert.deepEqual(items.map(x=>x.querySelector('h3').textContent),['Premium','Featured','Basic']);
-    assert.ok(items[0].children.some(x=>x.textContent.includes('Paid placement')));assert.ok(items[1].children.some(x=>x.textContent.includes('Paid placement')));assert.equal(items[2].children.length,0);
+    assert.ok(items[0].children.some(x=>x.textContent.includes('Paid placement')));assert.ok(items[1].children.some(x=>x.textContent.includes('Paid placement')));assert.deepEqual(items[2].children.map(x=>x.textContent),['Find on Google Maps']);
     assert.equal(items[0].children.find(x=>x.className==='directory-photos').children.length,1);
     assert.equal(items[1].children.find(x=>x.className==='directory-actions').children.length,1);
   });
   await test('existing checkout destination and price labels unchanged',async()=>{
+    const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
+    for(const id of ['reportExplainer','paywallStatus','visualGarage','dynoPanel']){
+      assert.equal(home.split('id="'+id+'"').length-1,1,id);
+    }
     assert.deepEqual(F.index.report_ctas,[['https://api.shopthebuild.com.au/builds','Unlock build report'],['https://api.shopthebuild.com.au/builds','A$1.10 for one report'],['https://api.shopthebuild.com.au/builds','A$5 once for unlimited builds']]);
     const m=mock('index',{handler:()=>jsonResponse({unlocked:true,sessionId:'cs_test_mock',proof:'a'.repeat(64)})});m.ctx.PAYWALL_ENABLED=true;m.ctx.PAYWALL_API_BASE='https://api.shopthebuild.com.au';m.run(fs.readFileSync(path.join(root,'paywall.js'),'utf8'));m.ctx.shopRememberReport('QA_ONLY');await m.hooks[0].fire('click');await new Promise(setImmediate);assert.match(m.nodes.paywallStatus.textContent,/Report unlocked/);
     const merch=fs.readFileSync(path.join(root,'merch.js'),'utf8'),fn=merch.slice(merch.indexOf('  async function buy()'),merch.indexOf('  if (cartButton) cartButton.addEventListener'));

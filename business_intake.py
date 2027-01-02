@@ -339,6 +339,15 @@ def wrap_business_intake(existing_app, intake_app):
     return application
 
 
+def configure_business_intake(existing_app):
+    """Mount intake when the staging frontend origin is explicitly configured."""
+    configured_origins = os.getenv("BUSINESS_INTAKE_ORIGINS", "").strip()
+    if not configured_origins:
+        return existing_app
+    origins = [origin.strip() for origin in configured_origins.split(",")]
+    return wrap_business_intake(existing_app, create_intake_app(configured_store(), origins))
+
+
 def smtp_sender():
     """Explicit operator-configured notification delivery; never used by local QA."""
     host=os.environ["BUSINESS_SMTP_HOST"]

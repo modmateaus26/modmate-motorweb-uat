@@ -270,7 +270,10 @@
 }
 
 @media(max-width:850px){
-  .contact-section{grid-template-columns:1fr;padding:64px 20px}
+  .contact-section{grid-template-columns:minmax(0,1fr);padding:64px 20px}
+  .contact-section > *{min-width:0}
+  .contact-intro{overflow-wrap:anywhere}
+  .contact-form :is(input,select,textarea){min-width:0;max-width:100%}
   .contact-form{padding:22px}
 }
 
@@ -509,3 +512,14 @@ footer a[href^="tel:"]{white-space:nowrap}
 .directory-card a{overflow-wrap:anywhere}
 @media(max-width:1024px){nav#site-nav{max-height:calc(100dvh - 64px);overflow-y:auto !important;overscroll-behavior:contain}}
 @media(max-width:560px){.founding-offer .choose-plan{width:100%;white-space:normal}.business-actions a{width:100%}}
+
+
+/* Keep the build journey and surrounding page readable on narrow phones. */
+@media(max-width:380px){
+  #legal h2{overflow-wrap:anywhere}
+  #livePreview .baseline{grid-template-columns:minmax(0,1fr);gap:8px}
+  #livePreview .stat{padding:8px 12px;overflow-wrap:anywhere}
+  #livePreview .preview-cta{flex-direction:column}
+  #builder .planner-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #builder .planner-summary>div{min-width:0;padding:12px;overflow-wrap:anywhere}
+}

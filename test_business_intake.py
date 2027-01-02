@@ -1,6 +1,7 @@
 import concurrent.futures
 import io
 import json
+import os
 import re
 import tempfile
 import threading
@@ -8,7 +9,8 @@ import unittest
 import urllib.request
 from pathlib import Path
 from wsgiref.simple_server import make_server
-from business_intake import (PATH, PLANS, RATE_LIMIT, Store, IntakeError, create_intake_app, wrap_business_intake)
+from unittest.mock import patch
+from business_intake import (PATH, PLANS, RATE_LIMIT, Store, IntakeError, configure_business_intake, create_intake_app, wrap_business_intake)
 from business_intake_preview import create_preview
 
 ORIGIN="https://example.invalid"
@@ -70,6 +72,23 @@ class IntakeTests(unittest.TestCase):
         d["message"]="Different after duplicate"
         self.assertEqual(request(self.app,d)[0],409)
         self.assertEqual(len(self.store.list_pending()),1)
+    def test_staging_mount_is_opt_in_and_delegates_checkout(self):
+        def checkout(env, start):
+            start("200 OK", [("Content-Type", "application/json")])
+            return [b'{"delegate":"checkout"}']
+
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIs(configure_business_intake(checkout), checkout)
+
+        with patch.dict(os.environ, {
+            "BUSINESS_INTAKE_ORIGINS": ORIGIN,
+            "BUSINESS_INTAKE_DATABASE": self.database,
+            "BUSINESS_INTAKE_RATE_SECRET": "q" * 64,
+        }):
+            mounted = configure_business_intake(checkout)
+        self.assertEqual(request(mounted, contact())[0], 201)
+        self.assertEqual(request(mounted, path="/api/checkout")[2], {"delegate": "checkout"})
+
     def test_origin_preflight_and_private_routes(self):
         code,h,_=request(self.app,method="OPTIONS");self.assertEqual(code,204);self.assertEqual(h["Access-Control-Allow-Origin"],ORIGIN)
         code,h,_=request(self.app,contact(),origin="https://untrusted.invalid");self.assertEqual(code,403);self.assertNotIn("Access-Control-Allow-Origin",h)
