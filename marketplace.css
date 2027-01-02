@@ -1,0 +1,48 @@
+:root {
+  color-scheme: dark;
+  --ground: #141719;
+  --panel: #202528;
+  --text: #f4f6f7;
+  --muted: #bac3c8;
+  --line: #475156;
+  --accent: #c6ff00;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text); }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-underline-offset: .2em; }
+.site-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .7rem 1.4rem; padding: 1rem max(1rem, calc((100vw - 72rem) / 2)); border-bottom: 1px solid var(--line); }
+.brand { color: var(--text); font-weight: 800; font-size: 1.15rem; }
+nav { display: flex; gap: 1rem; }
+main { max-width: 74rem; margin: auto; padding: 1.5rem 1rem 4rem; }
+h1 { margin-bottom: .25rem; font-size: clamp(2.15rem, 6vw, 4rem); line-height: 1.1; letter-spacing: -.04em; }
+h2, h3 { line-height: 1.2; }
+.search, #listing-form { display: grid; align-items: end; gap: .9rem; }
+.search { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; margin: 1.5rem 0; }
+#listing-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wide { grid-column: 1 / -1; }
+label { display: grid; gap: .3rem; }
+input, select, textarea, button { font: inherit; border-radius: .45rem; padding: .57rem .8rem; }
+input, select, textarea { min-width: 0; width: 100%; color: var(--text); background: var(--ground); border: 1px solid var(--line); }
+input[type=checkbox] { width: 1.1rem; height: 1.1rem; }
+.consent { display: flex; align-items: center; }
+button { background: var(--accent); color: #141719; font-weight: 750; border: 1px solid transparent; cursor: pointer; }
+button.secondary { background: var(--ground); color: var(--text); border-color: var(--line); }
+button:disabled { opacity: .55; cursor: wait; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: .2rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.card, .seller { background: var(--panel); border: 1px solid var(--line); border-radius: .7rem; }
+.card { overflow: hidden; }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.card-body, .seller { padding: 1rem; }
+.card p { margin: .55rem 0; overflow-wrap: anywhere; }
+.card h3, .seller h2 { margin: 0 0 .55rem; overflow-wrap: anywhere; }
+.card-subtitle, #listing-status, #seller-status { color: var(--muted); }
+.price { color: var(--accent); font-size: 1.22rem; font-weight: 800; }
+.actions, .photos { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .7rem; }
+.photos a { min-width: 2.1rem; text-align: center; }
+#more, .seller { margin-top: 1.5rem; }
+@media (max-width: 600px) {
+  .search, #listing-form { grid-template-columns: 1fr; }
+}

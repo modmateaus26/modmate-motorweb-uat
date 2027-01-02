@@ -644,8 +644,10 @@ if os.environ.get('BUILD_DATABASE_URL'):
 
 
 def application(environ, start_response):
-    if build_app and environ.get('PATH_INFO') in {
-            '/builds','/builds.js','/builds.css','/login','/logout','/callback','/api/builds'}:
+    build_path = environ.get('PATH_INFO') or '/'
+    if build_app and (build_path in {
+            '/builds','/builds.js','/builds.css','/login','/logout','/callback','/api/builds'}
+            or build_store.handles_marketplace(build_path)):
         return build_app(environ,start_response)
     request_origin = environ.get('HTTP_ORIGIN', '')
     allow_origin = request_origin if request_origin in ALLOWED_ORIGINS else DEFAULT_ORIGIN
