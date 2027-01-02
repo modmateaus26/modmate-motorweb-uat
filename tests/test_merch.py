@@ -533,5 +533,149 @@ class MerchWebhookTests(unittest.TestCase):
         self.assertNotEqual(first, merch.printful_external_id(session_id + 'x'))
 
 
+DROP01_CATALOG = (
+    ('drop01-tee-1', 'S', 5500, 5744860911),
+    ('drop01-tee-1', 'M', 5500, 5744860913),
+    ('drop01-tee-1', 'L', 5500, 5744860914),
+    ('drop01-tee-1', 'XL', 5500, 5744860915),
+    ('drop01-tee-1', '2XL', 5500, 5744860916),
+    ('drop01-tee-2', 'S', 5500, 5744860628),
+    ('drop01-tee-2', 'M', 5500, 5744860629),
+    ('drop01-tee-2', 'L', 5500, 5744860630),
+    ('drop01-tee-2', 'XL', 5500, 5744860631),
+    ('drop01-tee-2', '2XL', 5500, 5744860632),
+    ('drop01-tee-3', 'S', 5500, 5744860930),
+    ('drop01-tee-3', 'M', 5500, 5744860931),
+    ('drop01-tee-3', 'L', 5500, 5744860932),
+    ('drop01-tee-3', 'XL', 5500, 5744860933),
+    ('drop01-tee-3', '2XL', 5500, 5744860934),
+    ('drop01-tee-5', 'S', 5500, 5744861050),
+    ('drop01-tee-5', 'M', 5500, 5744861051),
+    ('drop01-tee-5', 'L', 5500, 5744861052),
+    ('drop01-tee-5', 'XL', 5500, 5744861053),
+    ('drop01-tee-5', '2XL', 5500, 5744861054),
+    ('drop01-jumper-1', 'S', 7900, 5744861104),
+    ('drop01-jumper-1', 'M', 7900, 5744861105),
+    ('drop01-jumper-1', 'L', 7900, 5744861106),
+    ('drop01-jumper-1', 'XL', 7900, 5744861107),
+    ('drop01-jumper-1', '2XL', 7900, 5744861108),
+    ('drop01-jumper-2', 'S', 8900, 5744861140),
+    ('drop01-jumper-2', 'M', 8900, 5744861141),
+    ('drop01-jumper-2', 'L', 8900, 5744861142),
+    ('drop01-jumper-2', 'XL', 8900, 5744861143),
+    ('drop01-jumper-2', '2XL', 8900, 5744861144),
+    ('drop01-jumper-5', 'S', 7900, 5744861253),
+    ('drop01-jumper-5', 'M', 7900, 5744861254),
+    ('drop01-jumper-5', 'L', 7900, 5744861255),
+    ('drop01-jumper-5', 'XL', 7900, 5744861256),
+    ('drop01-jumper-5', '2XL', 7900, 5744861257),
+)
+
+
+class Drop01CheckoutTests(unittest.TestCase):
+    def setUp(self):
+        self._saved = {key: os.environ.get(key) for key in TRACKED}
+        for key in TRACKED:
+            os.environ.pop(key, None)
+        os.environ['MERCH_ENABLED'] = 'true'
+        os.environ['STRIPE_SECRET_KEY'] = 'sk_test_example'
+
+    def tearDown(self):
+        for key, value in self._saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+    def _checkout(self, items):
+        stripe_body = {'id': 'cs_test_drop01', 'url': 'https://checkout.stripe.com/c/pay/cs_test_drop01'}
+        with patch('urllib.request.urlopen', return_value=JsonResponse(stripe_body)) as urlopen:
+            status, body = post_json(merch.PATH, {'items': items, **RETURN_URLS})
+        posted = ''
+        if urlopen.call_args:
+            posted = urllib.parse.unquote_plus(urlopen.call_args.args[0].data.decode())
+        return status, json.loads(body), posted, urlopen
+
+    def test_drop01_end_constant_matches_go_live_plus_fourteen_days(self):
+        self.assertEqual(merch.DROP01_ENDS_AT, '2027-01-10T00:00:00+11:00')
+        self.assertTrue(merch.drop01_is_open())
+
+    def test_checkout_uses_allowlist_prices_and_printful_variants(self):
+        for sku, size, cents, variant in DROP01_CATALOG:
+            with self.subTest(sku=sku, size=size):
+                status, payload, posted, urlopen = self._checkout([
+                    {
+                        'sku': sku,
+                        'colour': 'black',
+                        'size': size,
+                        'quantity': 1,
+                        'cents': 1,
+                        'price': 1,
+                        'priceCents': 1,
+                    },
+                ])
+                self.assertEqual(status, '200 OK')
+                self.assertEqual(payload['url'], 'https://checkout.stripe.com/c/pay/cs_test_drop01')
+                self.assertIn(f'unit_amount]={cents}', posted)
+                self.assertNotIn('unit_amount]=1', posted)
+                self.assertIn(f'metadata[printful_items]={variant}:1', posted)
+                self.assertIn('currency]=aud', posted)
+                urlopen.assert_called_once()
+
+    def test_xxl_alias_maps_to_drop_2xl_variant(self):
+        lines = merch.normalise_items([
+            {'sku': 'drop01-tee-1', 'colour': 'black', 'size': 'XXL', 'quantity': 1},
+        ])
+        self.assertEqual(lines[0]['size'], '2XL')
+        self.assertEqual(lines[0]['sync_variant_id'], 5744860916)
+        self.assertEqual(lines[0]['cents'], 5500)
+
+    def test_drop_shipping_still_uses_existing_threshold(self):
+        under = merch.normalise_items([
+            {'sku': 'drop01-tee-1', 'colour': 'black', 'size': 'M', 'quantity': 1},
+        ])
+        self.assertEqual(merch.item_subtotal_cents(under), 5500)
+        self.assertEqual(merch.shipping_cents(under), 995)
+        over = merch.normalise_items([
+            {'sku': 'drop01-jumper-2', 'colour': 'black', 'size': 'L', 'quantity': 1},
+            {'sku': 'drop01-tee-5', 'colour': 'black', 'size': 'S', 'quantity': 1},
+        ])
+        self.assertEqual(merch.item_subtotal_cents(over), 14400)
+        self.assertEqual(merch.shipping_cents(over), 0)
+
+    def test_closed_drop_rejects_drop_skus_and_keeps_regular_merch(self):
+        with patch.object(merch, 'DROP01_ENDS_AT', '2020-01-01T00:00:00+11:00'):
+            self.assertFalse(merch.drop01_is_open())
+            status, body = post_json(merch.PATH, {
+                'items': [{'sku': 'drop01-tee-1', 'colour': 'black', 'size': 'M', 'quantity': 1}],
+                **RETURN_URLS,
+            })
+            self.assertEqual(status, '400 Bad Request')
+            self.assertEqual(json.loads(body)['error'], 'Drop 01 is closed.')
+            status, payload, posted, _ = self._checkout([
+                {'sku': 'tee', 'colour': 'black', 'size': 'M', 'quantity': 1},
+            ])
+            self.assertEqual(status, '200 OK')
+            self.assertIn('unit_amount]=4000', posted)
+            self.assertEqual(payload['url'], 'https://checkout.stripe.com/c/pay/cs_test_drop01')
+
+    def test_drop_rejects_other_colours_and_missing_size(self):
+        status, body = post_json(merch.PATH, {
+            'items': [{'sku': 'drop01-jumper-1', 'colour': 'navy', 'size': 'M'}],
+            **RETURN_URLS,
+        })
+        self.assertEqual(status, '400 Bad Request')
+        self.assertEqual(json.loads(body)['error'], 'That colour is not available.')
+        status, body = post_json(merch.PATH, {
+            'items': [{'sku': 'drop01-jumper-1', 'colour': 'black'}],
+            **RETURN_URLS,
+        })
+        self.assertEqual(status, '400 Bad Request')
+        self.assertEqual(json.loads(body)['error'], 'Choose a size.')
+
+    def test_build_report_price_helper_is_unchanged(self):
+        self.assertEqual(app.stripe_price_aud(), 500)
+
+
 if __name__ == '__main__':
     unittest.main()

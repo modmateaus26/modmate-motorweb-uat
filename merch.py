@@ -7,6 +7,7 @@ Checkout collects an Australian shipping address and a phone number, then
 charges Standard Australian Shipping unless the item subtotal is at least
 A$100. Paid Checkout Sessions are submitted to Printful for fulfilment.
 """
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -26,6 +27,14 @@ STICKER_CENTS = 700
 MUG_CENTS = 2400
 STANDARD_SHIPPING_CENTS = 995
 FREE_SHIPPING_THRESHOLD_CENTS = 10000
+
+# Drop 01 closes at this timestamp. Keep it aligned with window.DROP01_ENDS_AT
+# on the merch page. Default is 14 days after go-live on 27 December 2026.
+DROP01_ENDS_AT = '2027-01-10T00:00:00+11:00'
+DROP01_TEE_CENTS = 5500
+DROP01_JUMPER1_CENTS = 7900
+DROP01_JUMPER2_CENTS = 8900
+DROP01_JUMPER5_CENTS = 7900
 
 GARMENT_SIZES = ('S', 'M', 'L', 'XL', '2XL')
 COLOUR_NAMES = {
@@ -132,6 +141,78 @@ PRODUCTS = {
         'variants': MUG_VARIANTS,
     },
 }
+DROP01_TEE1_VARIANTS = {
+    'black': _garment_sizes(5744860911, 5744860913, 5744860914, 5744860915, 5744860916),
+}
+DROP01_TEE2_VARIANTS = {
+    'black': _garment_sizes(5744860628, 5744860629, 5744860630, 5744860631, 5744860632),
+}
+DROP01_TEE3_VARIANTS = {
+    'black': _garment_sizes(5744860930, 5744860931, 5744860932, 5744860933, 5744860934),
+}
+DROP01_TEE5_VARIANTS = {
+    'black': _garment_sizes(5744861050, 5744861051, 5744861052, 5744861053, 5744861054),
+}
+DROP01_JUMPER1_VARIANTS = {
+    'black': _garment_sizes(5744861104, 5744861105, 5744861106, 5744861107, 5744861108),
+}
+DROP01_JUMPER2_VARIANTS = {
+    'black': _garment_sizes(5744861140, 5744861141, 5744861142, 5744861143, 5744861144),
+}
+DROP01_JUMPER5_VARIANTS = {
+    'black': _garment_sizes(5744861253, 5744861254, 5744861255, 5744861256, 5744861257),
+}
+PRODUCTS.update({
+    'drop01-tee-1': {
+        'name': 'STB Badge / From Spec to Street Tee',
+        'colour': 'black',
+        'cents': DROP01_TEE_CENTS,
+        'variants': DROP01_TEE1_VARIANTS,
+        'drop': True,
+    },
+    'drop01-tee-2': {
+        'name': 'Build Spec Lockup Sleeve Tee',
+        'colour': 'black',
+        'cents': DROP01_TEE_CENTS,
+        'variants': DROP01_TEE2_VARIANTS,
+        'drop': True,
+    },
+    'drop01-tee-3': {
+        'name': 'STB Minimal Tee',
+        'colour': 'black',
+        'cents': DROP01_TEE_CENTS,
+        'variants': DROP01_TEE3_VARIANTS,
+        'drop': True,
+    },
+    'drop01-tee-5': {
+        'name': 'Build Sheet Tee',
+        'colour': 'black',
+        'cents': DROP01_TEE_CENTS,
+        'variants': DROP01_TEE5_VARIANTS,
+        'drop': True,
+    },
+    'drop01-jumper-1': {
+        'name': 'STB From Spec to Street Hoodie',
+        'colour': 'black',
+        'cents': DROP01_JUMPER1_CENTS,
+        'variants': DROP01_JUMPER1_VARIANTS,
+        'drop': True,
+    },
+    'drop01-jumper-2': {
+        'name': 'Build Spec Lockup Sleeve Hoodie',
+        'colour': 'black',
+        'cents': DROP01_JUMPER2_CENTS,
+        'variants': DROP01_JUMPER2_VARIANTS,
+        'drop': True,
+    },
+    'drop01-jumper-5': {
+        'name': 'Build Sheet Hoodie',
+        'colour': 'black',
+        'cents': DROP01_JUMPER5_CENTS,
+        'variants': DROP01_JUMPER5_VARIANTS,
+        'drop': True,
+    },
+})
 SKU_ALIASES = {
     'jumper': 'hoodie',
     'hat': 'cap',
@@ -219,6 +300,20 @@ def merch_enabled():
     return str(raw).strip().lower() in _TRUE
 
 
+def drop01_ends_at():
+    return datetime.fromisoformat(DROP01_ENDS_AT)
+
+
+def drop01_is_open(now=None):
+    current = now or datetime.now(timezone.utc)
+    ends = drop01_ends_at()
+    if ends.tzinfo is None:
+        ends = ends.replace(tzinfo=timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    return current < ends
+
+
 def _quantity(value):
     try:
         quantity = int(value)
@@ -280,6 +375,8 @@ def normalise_items(items):
         product = PRODUCTS.get(sku)
         if product is None:
             raise ValueError('Unknown item.')
+        if product.get('drop') and not drop01_is_open():
+            raise ValueError('Drop 01 is closed.')
         colour = _canonical_colour(sku, raw.get('colour') or raw.get('color') or product['colour'])
         variants = product['variants'].get(colour)
         if variants is None:
