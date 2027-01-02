@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-AU" data-show="motorbike">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0B0B0C">
+  <meta name="description" content="ShopTheBuild motorbike catalogue, Australian custom builders directory, bike build guides and an in-browser planner.">
+  <link rel="canonical" href="https://www.shopthebuild.com.au/motorbikes.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShopTheBuild">
+  <meta property="og:title" content="Motorbikes | ShopTheBuild">
+  <meta property="og:description" content="ShopTheBuild motorbike catalogue, Australian custom builders directory, bike build guides and an in-browser planner.">
+  <meta property="og:url" content="https://www.shopthebuild.com.au/motorbikes.html">
+  <meta property="og:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
+  <meta property="og:image:alt" content="Red Holden Commodore VF SS V Redline sedan">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Motorbikes | ShopTheBuild">
+  <meta name="twitter:description" content="ShopTheBuild motorbike catalogue, Australian custom builders directory, bike build guides and an in-browser planner.">
+  <meta name="twitter:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
+  <title>Motorbikes | ShopTheBuild</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800;1,125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site-v2.css?v=business1">
+  <link rel="stylesheet" href="command-deck.css?v=portal-contrast1">
+  <link rel="stylesheet" href="catalog-page.css?v=portal-contrast1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+  (function () {
+    var raw = location.hash || '';
+    var id = '';
+    try { id = decodeURIComponent(raw.replace(/^#/, '')); }
+    catch (error) { id = raw.replace(/^#/, ''); }
+    if (!id) return;
+    window.__stbPendingHash = id;
+    try {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (error) {}
+  })();
+  </script>
+</head>
+<body class="command-deck-page">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="ShopTheBuild home"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></a>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
+    <nav id="site-nav">
+      <div class="nav-links">
+        <a href="catalog.html">Parts</a>
+        <a href="events.html">Events</a>
+        <a href="motorbikes.html" aria-current="page">Motorbikes</a>
+        <a href="workshops.html">Workshops</a>
+        <a href="guides.html">Build guides</a>
+        <a href="merch.html">Merch</a>
+        <a href="business.html">Business Portal</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section id="motorbike" data-panel="motorbike">
+      <div class="section-hero">
+        <p class="eyebrow">MOTORBIKE</p>
+        <h1>Chopper, Harley-Davidson and performance parts.</h1>
+        <p class="parts-lead">Custom chopper and performance-bike guides, an Australian builders directory, and a planner. Motorbike parts are published after a product page, price and fitment are checked.</p>
+      </div>
+      <div class="parts-band">
+        <div class="catalog-anchors"><span id="chopper"></span><span id="harley-davidson"></span><span id="motorbike-performance"></span></div>
+        <div class="catalog-app" data-catalog-section="motorbike" data-catalog-base="">
+          <div class="catalog-toolbar">
+            <div class="stage-tabs" data-role="filters" role="tablist" aria-label="Motorbike categories"></div>
+            <label class="catalog-search">Search parts<input type="search" data-role="search" placeholder="Search checked parts"></label>
+          </div>
+          <div class="stage-tabs subfilters" data-role="subfilters" role="tablist" aria-label="Performance areas" hidden></div>
+          <p class="example-banner">Checked parts only. A part stays off this list until its product page, fitment and price have been read.</p>
+          <p class="catalog-status" data-role="status" role="status"></p>
+          <div class="parts-grid" data-role="grid"></div>
+          <nav class="pager" data-role="pager" aria-label="Motorbike catalogue pages"></nav>
+        </div>
+        <aside class="listing-teaser" id="motorbike-builders">
+          <p class="eyebrow">MOTORBIKE BUILDERS</p>
+          <h3>Builders directory</h3>
+          <p>Australian custom motorbike builders with a public workshop page. A shop is listed after its details are confirmed.</p>
+          <a class="primary-link" href="#motorbike-workshops" id="builder-autobahn">Browse builders</a>
+        </aside>
+      </div>
+      <section class="parts-band" id="motorbike-workshops">
+        <p class="eyebrow">AUSTRALIAN CUSTOM MOTORBIKE BUILDERS</p>
+        <h2>Custom motorbike builders directory</h2>
+        <p class="parts-lead directory-note">Browse Australian custom motorbike builders and specialists.</p>
+        <div id="motorbikeDirectory"></div>
+      </section>
+      <section class="guide-section" id="motorbike-guides">
+        <div class="guide-heading">
+          <div>
+            <p class="eyebrow">MOTORBIKE BUILD GUIDES</p>
+            <h2>Start with a plan, then talk to a builder.</h2>
+          </div>
+          <p>Three ShopTheBuild starter guides for custom and performance bikes in Australia. They explain an order of work. They are not a quote or a fitment check.</p>
+        </div>
+        <div class="guide-list">
+          <a href="guides/harley-custom-chopper.html"><span>HARLEY · CHOPPER</span><strong>Plan a custom Harley chopper</strong><small>Frame, brakes, tyres and road use before the finishing parts.</small><b>Read guide ↗</b></a>
+          <a href="guides/cafe-racer-scrambler.html"><span>CAFÉ RACER · SCRAMBLER</span><strong>Build a café racer or scrambler</strong><small>Keep handling, brakes and a realistic budget in the plan.</small><b>Read guide ↗</b></a>
+          <a href="guides/performance-street-bike.html"><span>STREET PERFORMANCE</span><strong>Order a street-bike performance build</strong><small>Tyres, brakes, fuelling and heat before a louder exhaust.</small><b>Read guide ↗</b></a>
+        </div>
+      </section>
+      <section class="parts-band" id="motorbike-planner">
+        <p class="eyebrow">MOTORBIKE BUILD PLANNER</p>
+        <h2>Price a bike build in this browser.</h2>
+        <p class="parts-lead">Choose a style, tick the stages you want, and save the build on this device. Nothing is sent to a server. The figures are planning ranges, not a quote from a builder.</p>
+        <div id="bikePlanner"></div>
+      </section>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="index.html" aria-label="ShopTheBuild home"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></a>
+    <p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a> · <a href="tel:+61411125773">0411 125 773</a></p>
+    <p>Planning aid. Not mechanical, engineering or legal advice.</p>
+    <p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="events.html">Events</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="contact.html">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p>
+  </footer>
+  <script src="analytics-config.js"></script>
+  <script src="part-card.js?v=2"></script>
+  <script src="catalog-data.js?v=1"></script>
+  <script src="catalog.js?v=2"></script>
+  <script src="motorbike.js?v=4"></script>
+  <script src="site-v2.js?v=13-business"></script>
+</body>
+</html>

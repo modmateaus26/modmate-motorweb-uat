@@ -1,0 +1,34 @@
+{
+  "status": "sample",
+  "updated": "2026-11-28",
+  "note": "FICTIONAL demo data only. These are not real workshops. Do not publish this file as the live directory.",
+  "workshops": [
+    {
+      "id": "sample-northside-tuning",
+      "name": "Northside Sample Tuning (SAMPLE — not a real workshop)",
+      "suburb": "Exampletown",
+      "state": "VIC",
+      "postcode": "3999",
+      "specialty": "Performance tuning",
+      "summary": "Fictional example used to preview the directory layout. No real business exists at this name or suburb."
+    },
+    {
+      "id": "sample-fab-exhaust",
+      "name": "Fictional Fab & Exhaust Co (SAMPLE — not a real workshop)",
+      "suburb": "Demo Bay",
+      "state": "VIC",
+      "postcode": "3998",
+      "specialty": "Exhaust fabrication",
+      "summary": "Fictional example of a fabrication shop card. Not a real listing and not available to book."
+    },
+    {
+      "id": "sample-placeholder-performance",
+      "name": "Placeholder Performance (SAMPLE — not a real workshop)",
+      "suburb": "Sampleville",
+      "state": "VIC",
+      "postcode": "3997",
+      "specialty": "Suspension and brakes",
+      "summary": "Fictional example used to test suburb and specialty filters. Replace with approved, opted-in workshops only."
+    }
+  ]
+}

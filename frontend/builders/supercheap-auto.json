@@ -1,0 +1,79 @@
+{
+  "id": "supercheap-auto",
+  "name": "Supercheap Auto",
+  "kindLabel": "Car retailer",
+  "location": "",
+  "phone": "",
+  "email": "",
+  "website": "https://www.supercheapauto.com.au",
+  "about": "",
+  "banner": "Example listing, not affiliated with or endorsed by Supercheap Auto; items and prices are placeholders",
+  "pricingNote": "Example pricing",
+  "parts": [
+    {
+      "id": "sca-oil",
+      "name": "Example engine oil, 5 litre",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 48,
+      "description": "Example item only. Not a real Supercheap Auto product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.supercheapauto.com.au/search?q=engine%20oil"
+    },
+    {
+      "id": "sca-pads",
+      "name": "Example brake pad set",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 89,
+      "description": "Example item only. Not a real Supercheap Auto product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.supercheapauto.com.au/search?q=brake%20pads"
+    },
+    {
+      "id": "sca-filter",
+      "name": "Example panel air filter",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 32,
+      "description": "Example item only. Not a real Supercheap Auto product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.supercheapauto.com.au/search?q=air%20filter"
+    },
+    {
+      "id": "sca-plugs",
+      "name": "Example spark plug set",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 36,
+      "description": "Example item only. Not a real Supercheap Auto product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.supercheapauto.com.au/search?q=spark%20plugs"
+    },
+    {
+      "id": "sca-mats",
+      "name": "Example rubber floor mats",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 55,
+      "description": "Example item only. Not a real Supercheap Auto product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.supercheapauto.com.au/search?q=floor%20mats"
+    }
+  ]
+}

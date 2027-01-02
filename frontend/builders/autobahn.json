@@ -1,0 +1,74 @@
+{
+  "id": "autobahn",
+  "name": "Autobahn",
+  "kindLabel": "Motorbike builder",
+  "location": "",
+  "phone": "",
+  "email": "",
+  "website": "",
+  "about": "",
+  "banner": "Example listing, items to be supplied by Autobahn",
+  "pricingNote": "Example pricing",
+  "parts": [
+    {
+      "id": "autobahn-springer",
+      "name": "Example springer front end",
+      "category": "Chopper",
+      "subcategory": "",
+      "price": 2600,
+      "description": "Example item only. Not a confirmed Autobahn product.",
+      "photo": "",
+      "section": "motorbike",
+      "example": true,
+      "generated": false
+    },
+    {
+      "id": "autobahn-ape-hangers",
+      "name": "Example ape hanger bars",
+      "category": "Chopper",
+      "subcategory": "",
+      "price": 640,
+      "description": "Example item only. Not a confirmed Autobahn product.",
+      "photo": "",
+      "section": "motorbike",
+      "example": true,
+      "generated": false
+    },
+    {
+      "id": "autobahn-forward-controls",
+      "name": "Example forward controls",
+      "category": "Chopper",
+      "subcategory": "",
+      "price": 720,
+      "description": "Example item only. Not a confirmed Autobahn product.",
+      "photo": "",
+      "section": "motorbike",
+      "example": true,
+      "generated": false
+    },
+    {
+      "id": "autobahn-exhaust",
+      "name": "Example custom exhaust",
+      "category": "Chopper",
+      "subcategory": "",
+      "price": 1500,
+      "description": "Example item only. Not a confirmed Autobahn product.",
+      "photo": "",
+      "section": "motorbike",
+      "example": true,
+      "generated": false
+    },
+    {
+      "id": "autobahn-solo-seat",
+      "name": "Example solo seat",
+      "category": "Chopper",
+      "subcategory": "",
+      "price": 480,
+      "description": "Example item only. Not a confirmed Autobahn product.",
+      "photo": "",
+      "section": "motorbike",
+      "example": true,
+      "generated": false
+    }
+  ]
+}

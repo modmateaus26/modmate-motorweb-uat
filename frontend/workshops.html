@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0B0B0C">
+  <meta name="description" content="Find approved Australian workshops and local automotive specialists.">
+  <link rel="canonical" href="https://www.shopthebuild.com.au/workshops.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShopTheBuild">
+  <meta property="og:title" content="Workshops | ShopTheBuild">
+  <meta property="og:description" content="Find approved Australian workshops and local automotive specialists.">
+  <meta property="og:url" content="https://www.shopthebuild.com.au/workshops.html">
+  <meta property="og:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
+  <meta property="og:image:alt" content="Red Holden Commodore VF SS V Redline sedan">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Workshops | ShopTheBuild">
+  <meta name="twitter:description" content="Find approved Australian workshops and local automotive specialists.">
+  <meta name="twitter:image" content="https://www.shopthebuild.com.au/photos/vf-ss.jpg">
+  <title>Workshops | ShopTheBuild</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,800;1,125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="workshops.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site-v2.css?v=business1">
+  <link rel="stylesheet" href="command-deck.css?v=portal-contrast1">
+  <link rel="stylesheet" href="home.css?v=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+  (function () {
+    var raw = location.hash || '';
+    var id = '';
+    try { id = decodeURIComponent(raw.replace(/^#/, '')); }
+    catch (error) { id = raw.replace(/^#/, ''); }
+    function redirectListing() {
+      var hash = location.hash || '';
+      try { hash = decodeURIComponent(hash.slice(1)); } catch (error) { hash = hash.slice(1); }
+      if (hash !== 'list-workshop') return false;
+      var target = new URL('business.html#list-workshop', location.href);
+      new URLSearchParams(location.search).forEach(function(value,key) {
+        if (/^utm_[a-z0-9_]+$/i.test(key) || ['gclid','fbclid','msclkid'].includes(key)) target.searchParams.append(key,value);
+      });
+      location.replace(target.href);
+      return true;
+    }
+    if (redirectListing()) return;
+    window.addEventListener('hashchange', redirectListing);
+    if (!id) return;
+    window.__stbPendingHash = id;
+    try {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (error) {}
+  })();
+  </script>
+</head>
+<body class="command-deck-page">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="ShopTheBuild home"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></a>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-toggle-bars" aria-hidden="true"></span></button>
+    <nav id="site-nav">
+      <div class="nav-links">
+        <a href="catalog.html">Parts</a>
+        <a href="events.html">Events</a>
+        <a href="motorbikes.html">Motorbikes</a>
+        <a href="workshops.html" aria-current="page">Workshops</a>
+        <a href="guides.html">Build guides</a>
+        <a href="merch.html">Merch</a>
+        <a href="business.html">Business Portal</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="page-hero">
+      <p class="eyebrow">WORKSHOP DIRECTORY</p>
+      <h1>Find a local specialist</h1>
+      <p class="lede">Browse workshops that have applied and been approved to appear here. Check reviews, experience with your vehicle and a written quote before booking.</p>
+    </section>
+    <section class="page-main">
+      <article class="card c-work" id="workshops">
+        <div class="mini spec-preview" aria-hidden="true"><div class="mini-row"><span>Performance tuning · Dyno · 4WD</span><span class="mini-meta">Specialty</span></div></div>
+        <div class="workshop-directory" id="workshopDirectory">
+          <p class="directory-banner" id="directoryBanner" hidden></p>
+          <form class="workshop-finder-form" id="directoryFilters" hidden>
+            <label for="directorySuburb">Suburb or postcode<input id="directorySuburb" type="search" placeholder="e.g. Sunshine North" autocomplete="off"></label>
+            <label for="directorySpecialty">Specialty<select id="directorySpecialty"><option value="">All specialties</option><option>Performance tuning</option><option>Exhaust fabrication</option><option>Suspension and brakes</option><option>Dyno tuning</option><option>Auto electrical</option><option>4WD upgrades</option><option>General performance workshop</option></select></label>
+          </form>
+          <div class="directory-placeholder" id="directoryPlaceholder">
+            <p class="directory-launch">Approved workshops are listed here</p>
+            <p>Browse approved specialists as they become available.</p>
+
+          </div>
+          <ul class="directory-results" id="directoryResults" hidden></ul>
+          <p class="directory-empty" id="directoryEmpty" hidden>No approved workshops match those filters yet. Try another suburb or specialty.</p>
+        </div>
+      </article>
+    </section>
+
+
+  </main>
+  <footer>
+    <a class="brand" href="index.html" aria-label="ShopTheBuild home"><img class="brand-lockup" src="brand-lockup.svg" alt="ShopTheBuild" width="867" height="160"></a>
+    <p>ShopTheBuild · Melbourne, VIC · <a href="mailto:hello@shopthebuild.com.au">hello@shopthebuild.com.au</a> · <a href="tel:+61411125773">0411 125 773</a></p>
+    <p>Planning aid. Not mechanical, engineering or legal advice.</p>
+    <p><a href="about.html">About</a> · <a href="catalog.html">Parts</a> · <a href="merch.html">Merch</a> · <a href="events.html">Events</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="contact.html">Contact</a> · <a href="https://www.facebook.com/profile.php?id=61597309124080">Facebook</a></p>
+  </footer>
+  <script src="analytics-config.js"></script>
+  <script src="site-v2.js?v=13-business"></script>
+</body>
+</html>

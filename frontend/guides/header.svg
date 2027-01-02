@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-label="ShopTheBuild guide header">
+  <rect width="1200" height="480" fill="#2B2D31"/>
+  <rect x="28" y="28" width="1144" height="424" rx="18" fill="none" stroke="#C6FF00" stroke-width="3"/>
+  <path d="M180 300h120l70-80h220l80 80h180" fill="none" stroke="#C6FF00" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="340" cy="300" r="28" fill="none" stroke="#C6FF00" stroke-width="8"/>
+  <circle cx="760" cy="300" r="28" fill="none" stroke="#C6FF00" stroke-width="8"/>
+  <text x="72" y="420" fill="#C6FF00" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">SHOPTHEBUILD</text>
+</svg>

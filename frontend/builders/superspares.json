@@ -1,0 +1,79 @@
+{
+  "id": "superspares",
+  "name": "Super Spares",
+  "kindLabel": "Car retailer",
+  "location": "",
+  "phone": "",
+  "email": "",
+  "website": "https://www.superspares.com.au",
+  "about": "",
+  "banner": "Example listing — not affiliated with or endorsed by Super Spares. Items and prices are placeholders.",
+  "pricingNote": "Example pricing",
+  "parts": [
+    {
+      "id": "ss-oil",
+      "name": "Example engine oil, 5 litre",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 49,
+      "description": "Example item only. Not a real Super Spares product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.superspares.com.au/?rf=kw&kw=engine%20oil"
+    },
+    {
+      "id": "ss-filter",
+      "name": "Example oil filter",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 18,
+      "description": "Example item only. Not a real Super Spares product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.superspares.com.au/?rf=kw&kw=oil%20filter"
+    },
+    {
+      "id": "ss-pads",
+      "name": "Example brake pad set",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 79,
+      "description": "Example item only. Not a real Super Spares product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.superspares.com.au/?rf=kw&kw=brake%20pads"
+    },
+    {
+      "id": "ss-wipers",
+      "name": "Example wiper blade pair",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 36,
+      "description": "Example item only. Not a real Super Spares product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.superspares.com.au/?rf=kw&kw=wiper%20blades"
+    },
+    {
+      "id": "ss-coolant",
+      "name": "Example coolant, 5 litre",
+      "category": "Car parts",
+      "subcategory": "",
+      "price": 28,
+      "description": "Example item only. Not a real Super Spares product or price.",
+      "photo": "",
+      "section": "car",
+      "example": true,
+      "generated": false,
+      "buyLink": "https://www.superspares.com.au/?rf=kw&kw=coolant"
+    }
+  ]
+}
