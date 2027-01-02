@@ -13,6 +13,7 @@ from ai_build_policy import (AI_GUIDANCE_NOTICE, ai_guidance_mode, build_request
 from build_database import connect
 from commercial import Ledger, Stripe, eligible, log_failure, stripe_secret, ORIGIN, PURPOSE
 from customer_auth import wrap_auth
+from marketplace import Marketplace, handles as is_marketplace_path
 
 GUIDANCE_PAGE = (
     '<p><strong>AI-generated build guidance.</strong> Recommendations are not independently '
@@ -25,6 +26,9 @@ class Store:
     def __init__(self, path, provider, lookup, inventory, generate=generate_build):
         self.ledger = Ledger(path, provider)
         self.sessions = Sessions(path)
+        self.marketplace = (
+            Marketplace(path, self.sessions, ORIGIN) if os.getenv('MARKETPLACE_ENABLED') == 'true' else None
+        )
         self.inventory, self.lookup, self.generate = inventory, lookup, generate
         with closing(connect(path)) as db, db:
             db.execute("""CREATE TABLE IF NOT EXISTS recovery_cursor
@@ -122,7 +126,12 @@ class Store:
             return result
         return self.ledger.generate(owner,v,produce)
 
+    def handles_marketplace(self, path):
+        return self.marketplace is not None and is_marketplace_path(path)
+
     def __call__(self, env, start):
+        if self.handles_marketplace(env.get('PATH_INFO') or '/'):
+            return self.marketplace(env, start)
         def reply(status, body, mime='application/json'):
             start(status,[('Content-Type',mime),('Cache-Control','no-store'),
                           ('Referrer-Policy','same-origin'),('X-Content-Type-Options','nosniff'),
@@ -135,6 +144,9 @@ class Store:
                              '/builds.js':('builds.js','text/javascript'),
                              '/builds.css':('builds.css','text/css')}[path]
                 body = Path(__file__).with_name(name).read_bytes()
+                if path == '/builds' and self.marketplace is not None:
+                    body = body.replace(b'<!-- marketplace-link -->',
+                                        b'<p><a href="/marketplace">Second-hand parts marketplace</a></p>')
                 reviewed = bool(self.inventory.get('factory') and self.inventory.get('parts'))
                 guidance = ai_guidance_mode()
                 if path == '/builds' and os.getenv('BUILD_SALES_OPEN') != 'true':
