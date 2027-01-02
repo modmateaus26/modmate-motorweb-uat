@@ -15,6 +15,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import printful_range
+
 PATH = '/api/create-merch-checkout-session'
 PRINTFUL_ORDERS_URL = 'https://api.printful.com/orders?confirm=true'
 PRINTFUL_STORE_ID = '19293393'
@@ -266,6 +268,32 @@ def _colour_name(colour):
     return COLOUR_NAMES.get(colour, colour.replace('-', ' ').title())
 
 
+def _normalise_range_line(sku, raw, quantity):
+    product = printful_range.PRODUCTS[sku]
+    if _canonical_colour(sku, raw.get('colour') or raw.get('color') or 'black') != 'black':
+        raise ValueError('That colour is not available.')
+    size = str(raw.get('size') or raw.get('option') or '').strip()
+    if 'one-size' in product['variants']:
+        size = SIZE_ALIASES.get(size.lower(), size.lower()) if size else 'one-size'
+    else:
+        size = SIZE_ALIASES.get(size.upper(), size.upper())
+    variant = product['variants'].get(size)
+    if variant is None:
+        raise ValueError('That size is not available.')
+    external_id, cents = variant
+    return {
+        'sku': sku,
+        'name': product['name'],
+        'detail': 'Black, one size' if size == 'one-size' else f'Black, size {size}',
+        'cents': cents,
+        'quantity': quantity,
+        'colour': 'black',
+        'size': size,
+        'external_variant_id': external_id,
+        'printful_store_id': printful_range.STORE_ID,
+    }
+
+
 def normalise_items(items):
     """Return chargeable lines, or raise ValueError with a short message."""
     if not isinstance(items, list) or not items:
@@ -277,6 +305,12 @@ def normalise_items(items):
         if not isinstance(raw, dict):
             raise ValueError('Invalid item.')
         sku = _canonical_sku(raw.get('sku') or raw.get('id'))
+        quantity = _quantity(raw.get('quantity', 1))
+        if quantity is None:
+            raise ValueError('Quantity is not available.')
+        if sku in printful_range.PRODUCTS:
+            lines.append(_normalise_range_line(sku, raw, quantity))
+            continue
         product = PRODUCTS.get(sku)
         if product is None:
             raise ValueError('Unknown item.')
@@ -284,9 +318,6 @@ def normalise_items(items):
         variants = product['variants'].get(colour)
         if variants is None:
             raise ValueError('That colour is not available.')
-        quantity = _quantity(raw.get('quantity', 1))
-        if quantity is None:
-            raise ValueError('Quantity is not available.')
         size = _canonical_size(sku, raw.get('size') or raw.get('option'))
         sync_variant_id = variants.get(size)
         if sync_variant_id is None:
@@ -308,6 +339,8 @@ def normalise_items(items):
             'size': size,
             'sync_variant_id': sync_variant_id,
         })
+    if len({line.get('printful_store_id', PRINTFUL_STORE_ID) for line in lines}) != 1:
+        raise ValueError('Please check out the two merch ranges separately.')
     return lines
 
 
@@ -322,6 +355,8 @@ def shipping_cents(lines):
 
 
 def printful_items_metadata(lines):
+    if lines[0].get('printful_store_id') == printful_range.STORE_ID:
+        return '|'.join(f"{line['external_variant_id']}:{line['quantity']}" for line in lines)
     return '|'.join(f"{line['sync_variant_id']}:{line['quantity']}" for line in lines)
 
 
@@ -354,6 +389,8 @@ def checkout_body(lines, success_url, cancel_url):
         'shipping_options[0][shipping_rate_data][fixed_amount][currency]': 'aud',
         'shipping_options[0][shipping_rate_data][display_name]': shipping_name,
     }
+    if lines[0].get('printful_store_id') == printful_range.STORE_ID:
+        fields['metadata[printful_store_id]'] = printful_range.STORE_ID
     for index, line in enumerate(lines):
         prefix = f'line_items[{index}]'
         fields[f'{prefix}[quantity]'] = str(line['quantity'])
@@ -364,10 +401,60 @@ def checkout_body(lines, success_url, cancel_url):
     return urllib.parse.urlencode(fields).encode()
 
 
+def _range_token():
+    token = os.environ.get(printful_range.TOKEN_ENV, '').strip()
+    if not token:
+        raise PrintfulConfigError('New Printful store token is missing.')
+    return token
+
+
+def _range_get(path, token):
+    request = urllib.request.Request(
+        'https://api.printful.com' + path,
+        headers={'Authorization': f'Bearer {token}', 'X-PF-Store-Id': printful_range.STORE_ID},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=3) as response:
+            data = json.load(response)
+        if data.get('code') != 200 or not isinstance(data.get('result'), dict):
+            raise ValueError('Invalid Printful response.')
+        return data['result']
+    except (OSError, ValueError, AttributeError) as exc:
+        raise PrintfulError('New Printful store unavailable.') from exc
+
+
+def verify_range_stock(lines):
+    """Recheck the exact published products before opening a new-range checkout."""
+    token = _range_token()
+    checked = {}
+    for line in lines:
+        product_id = printful_range.PRODUCTS[line['sku']]['product_id']
+        if product_id not in checked:
+            result = _range_get(f'/store/products/{product_id}', token)
+            product = result.get('sync_product')
+            variants = result.get('sync_variants')
+            if not isinstance(product, dict) or product.get('id') != product_id or not isinstance(variants, list):
+                raise PrintfulError('Printful returned an invalid product.')
+            checked[product_id] = {
+                variant.get('external_id') for variant in variants
+                if isinstance(variant, dict) and variant.get('synced') is True
+                and variant.get('availability_status') == 'active'
+                and variant.get('is_ignored') is not True
+            }
+        if line['external_variant_id'] not in checked[product_id]:
+            raise ValueError(f"{line['name']} ({line['size']}) is currently unavailable.")
+
+
 def create_session(lines, success_url, cancel_url):
     secret = (os.environ.get('STRIPE_SECRET_KEY') or '').strip()
     if not secret:
         return None
+    if lines[0].get('printful_store_id') == printful_range.STORE_ID:
+        try:
+            verify_range_stock(lines)
+        except (PrintfulConfigError, PrintfulError) as exc:
+            # The existing checkout handler responds to provider failures.
+            raise ValueError('Printful checkout is temporarily unavailable.') from exc
     request = urllib.request.Request(
         'https://api.stripe.com/v1/checkout/sessions',
         data=checkout_body(lines, success_url, cancel_url),
@@ -398,7 +485,7 @@ def au_state_code(value):
     return AU_STATE_CODES.get(compact, compact if compact in AU_STATE_CODES.values() else raw)
 
 
-def parse_printful_items(raw):
+def parse_printful_items(raw, store_id=PRINTFUL_STORE_ID):
     items = []
     for part in str(raw or '').split('|'):
         piece = part.strip()
@@ -407,10 +494,15 @@ def parse_printful_items(raw):
         if ':' not in piece:
             raise ValueError('Invalid Printful items.')
         variant, quantity = piece.split(':', 1)
-        items.append({
-            'sync_variant_id': int(variant),
-            'quantity': int(quantity),
-        })
+        quantity = int(quantity)
+        if not 1 <= quantity <= MAX_QTY:
+            raise ValueError('Invalid Printful quantity.')
+        if store_id == printful_range.STORE_ID:
+            if variant not in printful_range.EXTERNAL_VARIANT_IDS:
+                raise ValueError('Unknown Printful variant.')
+            items.append({'external_variant_id': variant, 'quantity': quantity})
+        else:
+            items.append({'sync_variant_id': int(variant), 'quantity': quantity})
     if not items:
         raise ValueError('Invalid Printful items.')
     return items
@@ -478,7 +570,17 @@ def _already_exists(status, message):
 
 
 def submit_printful_order(session):
-    token = (os.environ.get('PRINTFUL_API_TOKEN') or '').strip()
+    meta = session.get('metadata') if isinstance(session.get('metadata'), dict) else {}
+    store_id = meta.get('printful_store_id', PRINTFUL_STORE_ID)
+    if store_id == printful_range.STORE_ID:
+        # A Stripe sandbox event must never purchase real fulfilment.
+        if session.get('livemode') is not True:
+            raise PrintfulError('Live payment required for fulfilment.')
+        token = _range_token()
+    elif store_id == PRINTFUL_STORE_ID:
+        token = (os.environ.get('PRINTFUL_API_TOKEN') or '').strip()
+    else:
+        raise PrintfulError('Unknown Printful store.')
     if not token:
         print(
             'PRINTFUL_API_TOKEN is not set; paid merch order cannot be submitted to Printful.',
@@ -488,11 +590,10 @@ def submit_printful_order(session):
     session_id = str(session.get('id') or '').strip()
     if not session_id:
         raise PrintfulError('checkout session id missing')
-    meta = session.get('metadata') if isinstance(session.get('metadata'), dict) else {}
     payload = {
         'external_id': printful_external_id(session_id),
         'recipient': recipient_from_session(session),
-        'items': parse_printful_items(meta.get('printful_items')),
+        'items': parse_printful_items(meta.get('printful_items'), store_id),
     }
     request = urllib.request.Request(
         PRINTFUL_ORDERS_URL,
@@ -500,7 +601,7 @@ def submit_printful_order(session):
         headers={
             'Authorization': f'Bearer {token}',
             'Content-Type': 'application/json',
-            'X-PF-Store-Id': PRINTFUL_STORE_ID,
+            'X-PF-Store-Id': store_id,
         },
         method='POST',
     )
@@ -510,7 +611,13 @@ def submit_printful_order(session):
     except urllib.error.HTTPError as exc:
         message = _printful_error_text(exc)
         if _already_exists(exc.code, message):
-            return True
+            if store_id != printful_range.STORE_ID:
+                return True
+            existing = _range_get(f"/orders/@{payload['external_id']}", token)
+            if existing.get('external_id') == payload['external_id'] and existing.get('status') in {
+                'pending', 'inprocess', 'onhold', 'partial', 'fulfilled',
+            }:
+                return True
         raise PrintfulError(f'Printful order failed ({exc.code})') from exc
     except (OSError, ValueError) as exc:
         raise PrintfulError('Printful order failed') from exc
